@@ -154,7 +154,7 @@
 <script type="module">
 import { auth, watchMember } from './fb.js';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText } from './board.js?v=3';
+         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText } from './board.js?v=4';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -163,7 +163,7 @@ let urls = [];   // 만들어 둔 사진 주소 (화면 바뀔 때 정리)
 
 function toast(t){ $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 2600) }
 const canRead = b => b === 'notice' || b === 'donation' || (b === 'gallery' && me.role.approved) || (b === 'files' && me.role.staff);
-const canWrite = b => BOARDS[b].adminOnly ? me.role.admin : me.role.staff;   // 후원금 보고는 관리자만 써요
+const canWrite = b => BOARDS[b].adminOnly ? me.role.admin : me.role.staff;   // adminOnly 게시판은 관리자만 써요
 const myName = () => (me.profile && me.profile.name) || (me.user && me.user.displayName) || '선생님';
 const canEdit = (b, p) => canWrite(b) && (p.authorUid === me.user.uid || me.role.admin);
 

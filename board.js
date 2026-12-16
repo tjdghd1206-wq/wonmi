@@ -12,7 +12,7 @@ export const BOARDS = {
   notice:  { col: 'notices', name: '공지사항',     icon: '📢', who: '누구나 볼 수 있어요' },
   gallery: { col: 'gallery', name: '활동 갤러리',  icon: '📷', who: '승인된 회원만 볼 수 있어요' },
   files:   { col: 'files',   name: '선생님 자료실', icon: '📁', who: '선생님·관리자만 볼 수 있어요' },
-  donation:{ col: 'donations', name: '후원금 보고', icon: '💝', who: '누구나 볼 수 있어요 · 후원금 수입과 사용 내역을 투명하게 알려 드려요', adminOnly: true }
+  donation:{ col: 'donations', name: '후원금 보고', icon: '💝', who: '누구나 볼 수 있어요 · 후원금 수입과 사용 내역을 투명하게 알려 드려요' }
 };
 export const MAX_FILE = 10 * 1024 * 1024;   // 파일 하나 최대 10MB
 export const MAX_FILES = 5;                 // 글 하나에 파일 5개까지

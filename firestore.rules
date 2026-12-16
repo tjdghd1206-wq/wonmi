@@ -78,12 +78,12 @@ service cloud.firestore {
       allow delete: if canDeletePost();
     }
 
-    // 후원금 보고: 누구나 읽기, 쓰기·수정·삭제는 관리자(센터장·관리자)만
+    // 후원금 보고: 누구나 읽기, 쓰기는 선생님·관리자 (수정·삭제는 글쓴이나 관리자)
     match /donations/{id} {
       allow read: if true;
-      allow create: if isAdmin() && validPost() && request.resource.data.authorUid == request.auth.uid;
-      allow update: if isAdmin() && validPost() && request.resource.data.authorUid == resource.data.authorUid;
-      allow delete: if isAdmin();
+      allow create: if canCreatePost();
+      allow update: if canEditPost();
+      allow delete: if canDeletePost();
     }
 
     // 첨부 파일·사진 조각: 그 게시판을 볼 수 있는 사람만 읽기
@@ -96,6 +96,23 @@ service cloud.firestore {
         && request.resource.data.b is bytes
         && request.resource.data.b.size() <= 1000000;
       allow delete: if isStaff();
+    }
+
+    // 아동 명단: 선생님·관리자가 볼 수 있고(달란트에서 아동 고르기), 등록·수정·삭제는 관리자만
+    function validChild() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'grade', 'birth', 'gender', 'status', 'memo', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 20
+        && d.grade in ['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3']
+        && d.status in ['재원', '퇴소']
+        && (!('birth' in d) || (d.birth is string && d.birth.size() <= 10))
+        && (!('gender' in d) || d.gender in ['', '남', '여'])
+        && (!('memo' in d) || (d.memo is string && d.memo.size() <= 200));
+    }
+    match /children/{id} {
+      allow read: if isStaff();
+      allow create, update: if isAdmin() && validChild();
+      allow delete: if isAdmin();
     }
 
     // 달란트 기록: 승인된 선생님과 관리자만 보고 고칠 수 있어요

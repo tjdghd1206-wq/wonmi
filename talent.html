@@ -361,7 +361,7 @@
   <div class="row2"><button class="btn btn-p" style="flex:1" onclick="detailApply(1)">+ 지급</button><button class="btn btn-v" style="flex:1" onclick="detailApply(-1)">− 차감</button></div>
   <span class="lbl">최근 내역</span>
   <div class="hist" id="dHist"></div>
-  <div class="row2" style="margin-top:16px"><button class="btn btn-l" onclick="openKidForm(curKid)">정보 수정</button><span style="flex:1"></span><button class="btn btn-d" onclick="deleteKid()">아동 삭제</button></div>
+  <div class="row2" style="margin-top:16px"><button class="btn btn-l" onclick="openKidForm(curKid)">명단 연결 바꾸기</button><span style="flex:1"></span><button class="btn btn-d" onclick="deleteKid()">아동 삭제</button></div>
 </div></div>
 
 <!-- 아동 추가/수정 모달 -->
@@ -369,11 +369,9 @@
   <button class="x" onclick="closeM()">×</button>
   <h3 id="kfTitle">아동 추가</h3>
   <form id="kidForm">
-    <label class="lbl" for="kfName">이름</label><input class="in" id="kfName" style="width:100%" required maxlength="20">
-    <label class="lbl" for="kfGrade">학년</label>
-    <select class="in" id="kfGrade" style="width:100%">
-      <option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중1</option><option>중2</option><option>중3</option>
-    </select>
+    <label class="lbl" for="kfChild">아동 선택 <small style="color:var(--muted)">(아동 명단에서)</small></label>
+    <select class="in" id="kfChild" style="width:100%" required></select>
+    <p id="kfHelp" style="color:var(--muted);font-size:13px;margin-top:6px">이름·학년은 관리자 페이지의 <b>아동 명단</b>에서 바꿀 수 있어요.</p>
     <label class="lbl" for="kfStart">시작 달란트 <small style="color:var(--muted)">(추가할 때만)</small></label><input class="in" id="kfStart" type="number" value="0" style="width:100%">
     <button class="btn btn-p" style="width:100%;margin-top:18px">저장</button>
   </form>
@@ -453,7 +451,7 @@ const fmtDate = t => { const d=new Date(t); return `${d.getMonth()+1}/${d.getDat
 const ym = t => { const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` };
 const balance = id => D.tx.reduce((s,t) => t.kidId===id ? s+t.amt : s, 0);
 const kidById = id => D.kids.find(k => k.id===id);
-const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3'];
+const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3'];
 
 /* ====== 입장 (선생님·관리자 권한이 확인되면 바로 열려요) ====== */
 let unlocked = false;
@@ -511,7 +509,7 @@ function renderKids(){
   $('kids').innerHTML = list.length ? list.map(k => `
     <div class="kid ${sel.has(k.id)?'sel':''}">
       <input type="checkbox" class="chk" ${sel.has(k.id)?'checked':''} onchange="toggleSel('${k.id}')" aria-label="${esc(k.name)} 선택">
-      <span class="nm" onclick="openKid('${k.id}')">${esc(k.name)}</span>
+      <span class="nm" onclick="openKid('${k.id}')">${esc(k.name)}${!k.childId && ROSTER.length ? ' <small style="color:#D98A00;font-size:11px;font-weight:700" title="더보기 → 명단 연결 바꾸기에서 아동 명단과 연결해 주세요">명단 연결 필요</small>' : ''}</span>
       <div class="gr">${esc(k.grade)}</div>
       <div class="bal"><span class="coin">달</span><b>${fmt(balance(k.id))}</b><span>달란트</span></div>
       <div class="acts">
@@ -566,24 +564,49 @@ function deleteKid(){
   save(); closeM(); render(); toast(`${k.name} 아동을 삭제했어요`, false);
 }
 
+/* ====== 아동 명단 (관리자 페이지에서 등록한 아동) ====== */
+let ROSTER = [];   // [{id, name, grade, status, ...}]
+const rosterById = id => ROSTER.find(c => c.id === id);
+window.setRoster = list => {
+  ROSTER = list.sort((a,b) => GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade) || a.name.localeCompare(b.name,'ko'));
+  syncRoster();
+};
+/* 명단에서 이름·학년이 바뀌면 달란트 쪽도 맞춰요 */
+function syncRoster(){
+  let changed = false;
+  for(const k of D.kids){
+    const c = k.childId && rosterById(k.childId);
+    if(c && (c.name !== k.name || c.grade !== k.grade)){ k.name = c.name; k.grade = c.grade; changed = true }
+  }
+  if(changed) save();
+  if(unlocked){ render(); if(curKid) renderDetail() }
+}
+
 /* ====== 아동 추가/수정 ====== */
 let editKid = null;
 function openKidForm(id){
   editKid = id || null; const k = id && kidById(id);
-  $('kfTitle').textContent = k ? '정보 수정' : '아동 추가';
-  $('kfName').value = k ? k.name : ''; $('kfGrade').value = k ? k.grade : '초1';
+  $('kfTitle').textContent = k ? '명단 연결 바꾸기' : '아동 추가';
+  const used = new Set(D.kids.filter(x => x.id !== editKid).map(x => x.childId).filter(Boolean));
+  const opts = ROSTER.filter(c => c.status !== '퇴소' && !used.has(c.id));
+  $('kfChild').innerHTML = opts.length
+    ? `<option value="">— 아동을 골라 주세요 —</option>` + opts.map(c => `<option value="${c.id}" ${k && k.childId === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.grade)})</option>`).join('')
+    : `<option value="">고를 수 있는 아동이 없어요</option>`;
+  $('kfHelp').innerHTML = ROSTER.length
+    ? (opts.length ? '이름·학년은 관리자 페이지의 <b>아동 명단</b>에서 바꿀 수 있어요.' : '명단의 아동이 모두 달란트에 추가돼 있어요. 새 아동은 관리자가 <b>아동 명단</b>에 먼저 등록해 주세요.')
+    : '아직 아동 명단이 비어 있어요. 관리자가 <b>관리자 페이지 → 👧 아동 명단</b>에서 먼저 등록해 주세요.';
   $('kfStart').value = 0; $('kfStart').disabled = !!k;
-  openM('mKidForm'); setTimeout(()=>$('kfName').focus(), 50);
+  openM('mKidForm'); setTimeout(()=>$('kfChild').focus(), 50);
 }
 $('kidForm').onsubmit = e => {
   e.preventDefault();
-  const name = $('kfName').value.trim(); if(!name) return;
-  if(editKid){ Object.assign(kidById(editKid), {name, grade:$('kfGrade').value}); save(); closeM(); render(); openKid(editKid); return }
-  const k = {id:uid(), name, grade:$('kfGrade').value}; D.kids.push(k);
+  const c = rosterById($('kfChild').value); if(!c) return toast('아동을 골라 주세요', false);
+  if(editKid){ Object.assign(kidById(editKid), {childId:c.id, name:c.name, grade:c.grade}); save(); closeM(); render(); openKid(editKid); return }
+  const k = {id:uid(), childId:c.id, name:c.name, grade:c.grade}; D.kids.push(k);
   const st = Number($('kfStart').value); if(st) addTx(k.id, st, '시작 달란트');
   save(); render();
-  $('kfName').value=''; $('kfStart').value=0; $('kfName').focus();
-  toast(`${name} 아동을 추가했어요 (계속 입력할 수 있어요)`, false);
+  openKidForm(null);   // 다음 아동을 바로 고를 수 있게 목록 새로 채우기
+  toast(`${c.name} 아동을 추가했어요 (계속 고를 수 있어요)`, false);
 };
 
 /* ====== 시장 ====== */
@@ -798,12 +821,22 @@ watchMember((user, profile, admin) => {
       : profile.status === 'rejected' ? '가입이 승인되지 않았어요. 센터에 문의해 주세요.'
       : '회원 구분이 <b>선생님</b>인 회원만 이용할 수 있어요.';
     if(unsub){ unsub(); unsub = null } ready = false; synced = null;
+    if(rosterUnsub){ rosterUnsub(); rosterUnsub = null }
     return showGate('<b>선생님·관리자만 이용할 수 있어요.</b><br>' + why);
   }
   document.querySelector('.teacher-name')?.remove();
   document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m teacher-name" style="color:var(--muted);font-size:14px">${esc(profile?.name || "")} ${profile?.type === "선생님" ? "선생님" : "(관리자)"}</span>`);
-  if(!opened){ opened = true; startCloud() }
+  if(!opened){ opened = true; startCloud(); startRoster() }
 });
+
+/* ====== 아동 명단 불러오기 (관리자 페이지에서 등록) ====== */
+let rosterUnsub = null;
+function startRoster(){
+  if(rosterUnsub) return;
+  rosterUnsub = onSnapshot(collection(db, 'children'),
+    snap => window.setRoster(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+    err => console.warn('아동 명단을 불러오지 못했어요', err));
+}
 
 /* ====== 공용 저장소 연결 ====== */
 // talent/meta        : 아동·상품·사유·정산 설정·정산 기록
@@ -853,6 +886,7 @@ function startCloud(){
     if(!snap.metadata.hasPendingWrites) syncMark('ok');
     if(!ready){ ready = true; showLock() }
     else if(unlocked){ render(); if(curKid) renderDetail() }
+    syncRoster();   // 명단에서 바뀐 이름·학년 맞추기
   }, err => { console.warn(err); showGate('<b>달란트 기록을 불러오지 못했어요.</b><br>승인된 선생님 계정인지 확인하고 새로고침해 주세요.') });
 }
 

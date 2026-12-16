@@ -28,6 +28,7 @@ export const db   = getFirestore(app);
 export const TYPES = ['센터장', '관리자', '선생님', '학부모', '자원봉사자', '후원자', '지역주민'];   // 센터장·관리자는 관리자 권한도 가져요
 export const NEEDS_APPROVAL = TYPES;               // 모든 회원은 관리자 승인 후 이용 (구분도 관리자가 정해요)
 export const STATUS_LABEL = { pending: '승인 대기', approved: '승인됨', rejected: '거절됨' };
+export const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3'];   // 아동 학년 (달란트·아동 명단 공통)
 
 /* 로그인 상태가 바뀔 때마다 (user, profile, isAdmin) 를 알려 줘요 */
 export function watchMember(cb){
