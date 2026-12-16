@@ -457,6 +457,7 @@ const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3'];
 /* ====== 잠금 ====== */
 let unlocked = false;
 function showLock(){
+  $('lockForm').classList.remove('hide');
   $('app').classList.add('hide'); $('lockView').classList.remove('hide');
   const first = !D.pin;
   $('lockMsg').textContent = first ? '처음 사용하시네요! 선생님용 비밀번호를 정해 주세요 (4자 이상)' : '선생님 전용 페이지예요';
@@ -797,21 +798,33 @@ let reasonsSig = '';
 function fillReasonSelectOnce(){ const s = JSON.stringify(D.reasons); if(s!==reasonsSig){ reasonsSig = s; fillReasonSelect() } }
 $('q').oninput = renderKids; $('sort').onchange = renderKids;
 
-/* ====== 선생님 회원 확인 ====== */
-// 홈페이지에서 네이버로 로그인하고 회원 구분이 '선생님'인 경우에만 들어올 수 있어요.
-function teacherSession(){
-  try{ const s = JSON.parse(localStorage.getItem('wm_session')); return s && s.type === '선생님' ? s : null }catch(e){ return null }
-}
-function showGate(){
+/* ====== 선생님 회원 확인 (Firebase) ====== */
+function showGate(html){
+  unlocked = false; closeM();
   $('app').classList.add('hide'); $('lockView').classList.remove('hide');
   $('lockForm').classList.add('hide');
-  $('lockMsg').innerHTML = '<b>선생님 회원만 이용할 수 있어요.</b><br>홈페이지에서 <b>네이버로 로그인</b>한 뒤<br>회원 구분을 <b>선생님</b>으로 가입해 주세요.';
+  $('lockMsg').innerHTML = html;
 }
-const teacher = teacherSession();
-if(teacher){
-  document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m" style="color:var(--muted);font-size:14px">${esc(teacher.name)} 선생님</span>`);
-  showLock();
-} else showGate();
+showGate('회원 정보를 확인하고 있어요…');
+</script>
+<script type="module">
+import { watchMember } from './fb.js';
+let opened = false;
+watchMember((user, profile) => {
+  const teacher = profile && profile.status === 'approved' && profile.type === '선생님';
+  if(!teacher){
+    opened = false;
+    const why = !user ? '홈페이지에서 <b>로그인</b>해 주세요.'
+      : !profile ? '회원 정보를 찾을 수 없어요. 센터에 문의해 주세요.'
+      : profile.status === 'pending' ? '<b>센터 승인을 기다리고 있어요.</b><br>승인되면 이용할 수 있어요.'
+      : profile.status === 'rejected' ? '가입이 승인되지 않았어요. 센터에 문의해 주세요.'
+      : '회원 구분이 <b>선생님</b>인 회원만 이용할 수 있어요.';
+    return showGate('<b>선생님 회원만 이용할 수 있어요.</b><br>' + why);
+  }
+  document.querySelector('.teacher-name')?.remove();
+  document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m teacher-name" style="color:var(--muted);font-size:14px">${esc(profile.name)} 선생님</span>`);
+  if(!opened){ opened = true; showLock() }
+});
 </script>
 </body>
 </html>

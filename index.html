@@ -230,6 +230,10 @@
   .mtop{text-align:center;padding:28px 28px 0;position:relative}
   .mtop img{height:56px;border-radius:10px}
   .mtop .close{position:absolute;top:14px;right:16px;background:none;border:0;font-size:26px;color:var(--muted)}
+  .meinfo{background:var(--bg);border-radius:12px;padding:12px 16px;margin:10px 0 14px;font-size:14px}
+  .meinfo div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+  .meinfo span{color:var(--muted)}
+  .st-pending{color:#D98A00}.st-approved{color:#2E9E6A}.st-rejected{color:#D23A3A}
   .mtitle{text-align:center;font-size:24px;color:var(--purple);padding:10px 28px 0}
   .mdesc{text-align:center;color:var(--muted);font-size:14px;padding:4px 28px 0}
   .sns{padding:20px 28px 0}
@@ -327,6 +331,7 @@
       <span data-auth="out"><button onclick="openAuth()">로그인</button><span class="sep">|</span><button onclick="openSignup()">회원가입</button></span>
       <span data-auth="in" class="hide"><span class="who"><span class="uname"></span>님</span><span class="sep">|</span><button onclick="showMyInfo()">내 정보</button><span class="sep">|</span><button onclick="logout()">로그아웃</button></span>
       <span data-role="teacher" class="hide"><span class="sep">|</span><a href="talent.html">선생님 · 달란트 관리</a></span>
+      <span data-role="admin" class="hide"><span class="sep">|</span><a href="admin.html">⚙ 관리자</a></span>
       <span class="sep">|</span>
       <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a>
     </div>
@@ -363,6 +368,7 @@
     <li><button>커뮤니티</button><div class="dsub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a></div></li>
   </ul>
   <a href="talent.html" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">🔒 선생님 · 달란트 관리</a>
+  <a href="admin.html" data-role="admin" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">⚙ 관리자 (회원 승인)</a>
 </aside>
 
 <div class="hero">
@@ -538,7 +544,7 @@
   <div class="wrap">
     <div><b>원미지역아동센터</b><br>아이들이 웃으며 자라는 우리 동네 두 번째 집</div>
     <div>
-      <div class="links"><a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><a href="talent.html" data-role="teacher" class="hide">교사용 달란트 관리</a></div>
+      <div class="links"><a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><a href="talent.html" data-role="teacher" class="hide">교사용 달란트 관리</a><a href="admin.html" data-role="admin" class="hide">관리자</a></div>
       주소 경기도 부천시 원미구 원미로124번길 33-19 (우)14565 · 전화 032-614-8439<br>
       시설신고번호 <span class="fill">[번호]</span> · 개인정보보호책임자 <span class="fill">[이름]</span><br>
       © 2026 원미지역아동센터. All rights reserved.
@@ -551,73 +557,58 @@
   <button class="f2" id="toTop" onclick="scrollTo({top:0,behavior:'smooth'})" aria-label="맨 위로">↑</button>
 </div>
 
-<!-- 로그인 / 회원가입 모달 (네이버 하나로) -->
-<div class="modal" id="auth" role="dialog" aria-modal="true" aria-label="네이버로 로그인">
+<!-- 로그인 / 회원가입 모달 (Firebase · 관리자 승인제) -->
+<div class="modal" id="auth" role="dialog" aria-modal="true" aria-label="로그인">
   <div class="mbox">
     <div class="mtop">
       <button class="close" onclick="closeAuth()" aria-label="닫기">×</button>
       <img src="logo.png" alt="">
     </div>
 
-    <!-- 1. 네이버 로그인 -->
-    <div id="stepLogin">
-      <h3 class="mtitle">원미지역아동센터 회원</h3>
-      <p class="mdesc">네이버로 간편하게 가입하거나, 홈페이지 아이디를 만들 수 있어요.</p>
-      <div class="sns">
-        <button type="button" class="btn-naver" onclick="naverLoginStart()"><span class="n">N</span> 네이버로 로그인 · 회원가입</button>
-        <div id="naverIdLogin"></div>
-        <div class="msg" id="nMsg"></div>
-      </div>
-      <div class="or">또는 홈페이지 아이디로</div>
-      <form id="fLogin" onsubmit="return doLogin(event)" style="padding-top:14px">
-        <div class="fld"><label for="lId">아이디</label><input id="lId" autocomplete="username" required></div>
-        <div class="fld"><label for="lPw">비밀번호</label><input id="lPw" type="password" autocomplete="current-password" required></div>
-        <div class="msg" id="lMsg"></div>
-        <button class="btn btn-main" type="submit">로그인</button>
-        <div class="mfoot"><a href="#" onclick="openSignup();return false">홈페이지 회원가입</a>|<a href="#" onclick="alert('아이디·비밀번호를 잊었다면 센터(032-614-8439)로 문의해 주세요.');return false">아이디·비밀번호 찾기</a></div>
-      </form>
-    </div>
+    <!-- 로그인 -->
+    <form id="fLogin" onsubmit="return doLogin(event)">
+      <h3 class="mtitle" style="padding:0 0 4px">로그인</h3>
+      <div class="fld"><label for="lEmail">이메일</label><input id="lEmail" type="email" autocomplete="email" required></div>
+      <div class="fld"><label for="lPw">비밀번호</label><input id="lPw" type="password" autocomplete="current-password" required></div>
+      <div class="msg" id="lMsg"></div>
+      <button class="btn btn-main" type="submit">로그인</button>
+      <div class="mfoot"><a href="#" onclick="openSignup();return false">회원가입</a>|<a href="#" onclick="doReset();return false">비밀번호 찾기</a></div>
+      <p class="demo">네이버로 가입하기는 준비 중이에요.</p>
+    </form>
 
-    <!-- 2-1. 홈페이지 자체 회원가입 -->
+    <!-- 회원가입 -->
     <form id="fSignup" class="hide" onsubmit="return doSignup(event)">
-      <h3 class="mtitle" style="padding:0">홈페이지 회원가입</h3>
-      <button type="button" class="btn-naver" onclick="naverLoginStart()" style="margin-bottom:4px"><span class="n">N</span> 네이버로 간편 가입</button>
-      <div class="msg" id="nMsg2"></div>
-      <div class="or" style="margin:6px 0 14px">또는 홈페이지 아이디 만들기</div>
+      <h3 class="mtitle" style="padding:0">회원가입</h3>
+      <p class="mdesc" style="padding:0 0 14px"><b>학부모·선생님</b>은 센터 승인 후 이용할 수 있어요.</p>
       <div class="fld"><label for="sName">이름</label><input id="sName" autocomplete="name" required maxlength="20"></div>
       <div class="fld"><label for="sType">회원 구분</label>
         <select id="sType"><option>학부모</option><option>선생님</option><option>자원봉사자</option><option>후원자</option><option>지역주민</option></select></div>
-      <div class="fld"><label for="sId">아이디 (영문·숫자 4~16자)</label><input id="sId" autocomplete="username" required></div>
-      <div class="fld"><label for="sPw">비밀번호 (8자 이상)</label><input id="sPw" type="password" autocomplete="new-password" required></div>
+      <div class="fld"><label for="sEmail">이메일 (로그인 아이디로 써요)</label><input id="sEmail" type="email" autocomplete="email" required></div>
+      <div class="fld"><label for="sPw">비밀번호 (8자 이상)</label><input id="sPw" type="password" autocomplete="new-password" required minlength="8"></div>
       <div class="fld"><label for="sPw2">비밀번호 확인</label><input id="sPw2" type="password" autocomplete="new-password" required></div>
-      <label class="chk"><input type="checkbox" id="sAgree"> 개인정보(이름, 회원 구분) 수집·이용에 동의합니다 (필수)</label>
+      <label class="chk"><input type="checkbox" id="sAgree"> 개인정보(이름, 이메일, 회원 구분) 수집·이용에 동의합니다 (필수)</label>
       <div class="msg" id="sMsg"></div>
-      <button class="btn btn-main" type="submit">가입하기</button>
-      <div class="mfoot"><a href="#" onclick="showStep('stepLogin');return false">← 로그인으로 돌아가기</a></div>
+      <button class="btn btn-main" type="submit" id="sBtn">가입 신청</button>
+      <div class="mfoot"><a href="#" onclick="showStep('fLogin');return false">← 로그인으로 돌아가기</a></div>
     </form>
 
-    <!-- 2. 처음 온 회원: 가입 정보 -->
-    <form id="fJoin" class="hide" onsubmit="return doJoin(event)">
-      <h3 class="mtitle" style="padding:0">회원가입</h3>
-      <p class="mdesc" style="padding:0 0 14px">네이버 본인 확인이 끝났어요. 아래 내용만 확인해 주세요.</p>
-      <div class="fld"><label for="jName">이름</label><input id="jName" required maxlength="20"></div>
-      <div class="fld"><label for="jType">회원 구분</label>
-        <select id="jType"><option>학부모</option><option>선생님</option><option>자원봉사자</option><option>후원자</option><option>지역주민</option></select></div>
-      <label class="chk"><input type="checkbox" id="jAgree"> 개인정보(이름, 회원 구분) 수집·이용에 동의합니다 (필수)</label>
-      <div class="msg" id="jMsg"></div>
-      <button class="btn btn-main" type="submit">가입 완료</button>
-    </form>
+    <!-- 가입 완료 안내 -->
+    <div id="stepDone" class="hide" style="padding:20px 28px 30px;text-align:center">
+      <div style="font-size:46px">📮</div>
+      <h3 class="mtitle" id="doneTitle" style="padding:6px 0"></h3>
+      <p class="mdesc" id="doneDesc" style="padding:0 0 18px"></p>
+      <button class="btn btn-main" onclick="closeAuth()">확인</button>
+    </div>
 
-    <!-- 3. 내 정보 -->
+    <!-- 내 정보 -->
     <form id="fMe" class="hide" onsubmit="return saveMe(event)">
       <h3 class="mtitle" style="padding:0">내 정보</h3>
-      <p class="mdesc" style="padding:0 0 14px" id="meVia"></p>
+      <div class="meinfo" id="meInfo"></div>
       <div class="fld"><label for="mName">이름</label><input id="mName" required maxlength="20"></div>
-      <div class="fld"><label for="mType">회원 구분</label>
-        <select id="mType"><option>학부모</option><option>선생님</option><option>자원봉사자</option><option>후원자</option><option>지역주민</option></select></div>
       <div class="msg" id="mMsg"></div>
-      <button class="btn btn-main" type="submit">저장</button>
-      <div class="mfoot"><a href="#" onclick="logout();return false">로그아웃</a></div>
+      <button class="btn btn-main" type="submit">이름 저장</button>
+      <div class="mfoot"><a href="#" onclick="doResend();return false" id="mVerify">인증 메일 다시 받기</a>|<a href="#" onclick="logout();return false">로그아웃</a></div>
+      <p class="demo">회원 구분을 바꾸려면 센터에 요청해 주세요.</p>
     </form>
   </div>
 </div>
@@ -666,149 +657,104 @@ function renderCal(){
 function moveCal(n){cm+=n; if(cm<0){cm=11;cy--} if(cm>11){cm=0;cy++} renderCal()}
 renderCal();
 
-/* ---------- 회원 (네이버 로그인 · 회원가입) ----------
-   회원 정보는 아직 서버 없이 이 브라우저에만 저장돼요.
-   회원 구분이 '선생님'이면 달란트 관리 메뉴가 보여요. */
-const mem = {};
-const store = {
-  get(k){ try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return mem[k] ?? null } },
-  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){ mem[k] = v } },
-  del(k){ try{ localStorage.removeItem(k) }catch(e){} delete mem[k] }
-};
-const TEACHER = '선생님';
+</script>
+<script type="module">
+/* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
+import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL } from './fb.js';
+
 const $id = id => document.getElementById(id);
-function members(){ return store.get('wm_members') || {} }
-function currentUser(){ return store.get('wm_session') }
-function isTeacher(){ const s = currentUser(); return !!s && s.type === TEACHER }
-function setSession(nid, m, via){ store.set('wm_session', { id:(via||'naver')+':'+nid, name:m.name, type:m.type }); renderAuth() }
-function users(){ return store.get('wm_users') || {} }
-// 홈페이지 자체 가입용 간단한 해시 (서버 연결 전 시연 단계)
-function hash(s){ let h=5381; for(const ch of s) h=((h<<5)+h+ch.charCodeAt(0))|0; return 'h'+(h>>>0).toString(36) }
+let me = { user:null, profile:null, admin:false };
 
 function msg(id, text, ok){ const m=$id(id); m.textContent=text; m.className='msg'+(ok?' ok':'') }
-function showStep(step){ ['stepLogin','fSignup','fJoin','fMe'].forEach(id => $id(id).classList.toggle('hide', id !== step)) }
-function openAuth(){ drawer(false); showStep('stepLogin'); $id('auth').classList.add('on') }
-function openSignup(){ drawer(false); showStep('fSignup'); $id('auth').classList.add('on') }
-
-/* 홈페이지 자체 회원가입 · 로그인 */
-function doSignup(e){
-  e.preventDefault();
-  const name=$id('sName').value.trim(), id=$id('sId').value.trim(), pw=$id('sPw').value;
-  if(!name) return msg('sMsg','이름을 입력해 주세요.'),false;
-  if(!/^[a-zA-Z0-9]{4,16}$/.test(id)) return msg('sMsg','아이디는 영문·숫자 4~16자로 입력해 주세요.'),false;
-  if(pw.length<8) return msg('sMsg','비밀번호는 8자 이상이어야 해요.'),false;
-  if(pw!==$id('sPw2').value) return msg('sMsg','비밀번호가 서로 달라요.'),false;
-  if(!$id('sAgree').checked) return msg('sMsg','개인정보 수집·이용에 동의해 주세요.'),false;
-  const all=users(), key=id.toLowerCase();
-  if(all[key]) return msg('sMsg','이미 사용 중인 아이디예요.'),false;
-  all[key]={name, type:$id('sType').value, pw:hash(pw), joinedAt:Date.now()}; store.set('wm_users',all);
-  $id('fSignup').reset(); setSession(key, all[key], 'local'); closeAuth();
-  return false;
-}
-function doLogin(e){
-  e.preventDefault();
-  const key=$id('lId').value.trim().toLowerCase(), u=users()[key];
-  if(!u || u.pw!==hash($id('lPw').value)) return msg('lMsg','아이디 또는 비밀번호가 맞지 않아요.'),false;
-  $id('fLogin').reset(); setSession(key, u, 'local'); closeAuth();
-  return false;
-}
-function closeAuth(){ $id('auth').classList.remove('on'); ['nMsg','nMsg2','lMsg','sMsg','jMsg','mMsg'].forEach(i => msg(i, '')) }
+function showStep(step){ ['fLogin','fSignup','stepDone','fMe'].forEach(id => $id(id).classList.toggle('hide', id !== step)) }
+function openM(step){ drawer(false); showStep(step); $id('auth').classList.add('on') }
+function closeAuth(){ $id('auth').classList.remove('on'); ['lMsg','sMsg','mMsg'].forEach(i => msg(i, '')) }
 $id('auth').addEventListener('click', e => { if(e.target.id === 'auth') closeAuth() });
 addEventListener('keydown', e => { if(e.key === 'Escape'){ closeAuth(); drawer(false) } });
 
-/* 처음 온 회원 → 가입 정보 입력 */
-let pendingNaver = null;
-function openJoin(){
-  $id('jName').value = pendingNaver.name || ''; $id('jType').value = '학부모'; $id('jAgree').checked = false;
-  showStep('fJoin'); $id('auth').classList.add('on');
-}
-function doJoin(e){
+/* 가입 신청 */
+async function doSignup(e){
   e.preventDefault();
-  if(!pendingNaver) return showStep('stepLogin'), false;
-  const name = $id('jName').value.trim();
-  if(!name) return msg('jMsg', '이름을 입력해 주세요.'), false;
-  if(!$id('jAgree').checked) return msg('jMsg', '개인정보 수집·이용에 동의해 주세요.'), false;
-  const all = members();
-  all[pendingNaver.nid] = { name, type:$id('jType').value, joinedAt:Date.now() };
-  store.set('wm_members', all);
-  setSession(pendingNaver.nid, all[pendingNaver.nid]);
-  pendingNaver = null; closeAuth();
-  return false;
+  const name=$id('sName').value.trim(), email=$id('sEmail').value.trim().toLowerCase(), pw=$id('sPw').value, type=$id('sType').value;
+  if(!name) return msg('sMsg','이름을 입력해 주세요.');
+  if(pw.length<8) return msg('sMsg','비밀번호는 8자 이상이어야 해요.');
+  if(pw!==$id('sPw2').value) return msg('sMsg','비밀번호가 서로 달라요.');
+  if(!$id('sAgree').checked) return msg('sMsg','개인정보 수집·이용에 동의해 주세요.');
+  $id('sBtn').disabled = true; msg('sMsg','가입 신청 중이에요…', true);
+  try{
+    const status = await signUp({ name, email, password:pw, type });
+    me = await refreshMember(); renderAuth();
+    $id('fSignup').reset();
+    $id('doneTitle').textContent = status === 'pending' ? '가입 신청이 접수됐어요' : '가입이 완료됐어요';
+    $id('doneDesc').innerHTML = (status === 'pending'
+      ? `<b>${type}</b> 회원은 센터 확인 후 승인돼요.<br>승인되면 모든 기능을 이용할 수 있어요.`
+      : '환영해요! 이제 센터 소식을 함께 볼 수 있어요.')
+      + `<br><br><small>${email} 으로 이메일 인증 메일을 보냈어요.</small>`;
+    showStep('stepDone');
+  }catch(err){ msg('sMsg', errMsg(err)) }
+  finally{ $id('sBtn').disabled = false }
 }
 
-/* 내 정보 (이름, 회원 구분 변경) */
+/* 로그인 · 비밀번호 찾기 */
+async function doLogin(e){
+  e.preventDefault();
+  try{ await signIn($id('lEmail').value.trim().toLowerCase(), $id('lPw').value); $id('fLogin').reset(); closeAuth() }
+  catch(err){ msg('lMsg', errMsg(err)) }
+}
+async function doReset(){
+  const email = $id('lEmail').value.trim();
+  if(!email) return msg('lMsg','위 칸에 가입한 이메일을 먼저 적어 주세요.');
+  try{ await resetPw(email); msg('lMsg','비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.', true) }
+  catch(err){ msg('lMsg', errMsg(err)) }
+}
+
+/* 내 정보 */
 function showMyInfo(){
-  const s = currentUser(); if(!s) return;
-  $id('mName').value = s.name; $id('mType').value = s.type;
-  $id('meVia').textContent = String(s.id).startsWith('naver:') ? '네이버 아이디로 로그인 중이에요.' : `홈페이지 아이디(${s.id.slice(6)})로 로그인 중이에요.`;
-  drawer(false); showStep('fMe'); $id('auth').classList.add('on');
+  if(!me.user) return;
+  const p = me.profile || {};
+  $id('meInfo').innerHTML = `
+    <div><span>이메일</span><b>${esc(me.user.email)}${me.user.emailVerified ? ' ✅' : ' <small>(인증 전)</small>'}</b></div>
+    <div><span>회원 구분</span><b>${esc(p.type || '-')}</b></div>
+    <div><span>상태</span><b class="st-${p.status}">${STATUS_LABEL[p.status] || '회원 정보 없음'}</b></div>
+    ${me.admin ? '<div><span>권한</span><b>관리자</b></div>' : ''}`;
+  $id('mName').value = p.name || me.user.displayName || '';
+  $id('mVerify').classList.toggle('hide', me.user.emailVerified);
+  openM('fMe');
 }
-function saveMe(e){
+async function saveMe(e){
   e.preventDefault();
-  const s = currentUser(); if(!s) return false;
-  const [via, ...rest] = String(s.id).split(':'), key = rest.join(':'), name = $id('mName').value.trim();
-  if(!name) return msg('mMsg', '이름을 입력해 주세요.'), false;
-  const bucket = via === 'local' ? 'wm_users' : 'wm_members';
-  const all = store.get(bucket) || {}; all[key] = Object.assign(all[key] || {}, { name, type:$id('mType').value });
-  store.set(bucket, all); setSession(key, all[key], via);
-  msg('mMsg', '저장했어요!', true);
-  return false;
+  const name = $id('mName').value.trim(); if(!name) return msg('mMsg','이름을 입력해 주세요.');
+  try{ await updateMyName(name); me.profile.name = name; renderAuth(); msg('mMsg','저장했어요!', true) }
+  catch(err){ msg('mMsg', errMsg(err)) }
 }
-function logout(){ store.del('wm_session'); if(naverLogin) naverLogin.logout(); drawer(false); closeAuth(); renderAuth() }
+async function doResend(){ try{ await resendVerify(); msg('mMsg','인증 메일을 다시 보냈어요.', true) }catch(err){ msg('mMsg', errMsg(err)) } }
+async function logout(){ await logOut(); closeAuth(); drawer(false) }
 
-/* ---------- 네이버 로그인 SDK ---------- */
-const NAVER_CLIENT_ID = '8vnbPe4VqrHnyN6fo2Yn';   // 네이버 개발자센터 Client ID (공개돼도 되는 값)
-const NAVER_CALLBACK  = location.origin + location.pathname.replace(/\/$/, '/index.html');  // 개발자센터에 등록한 Callback URL과 같아야 함
-let naverLogin = null;
-
-function naverMsg(t){ msg('nMsg', t); msg('nMsg2', t) }
-function naverLoginStart(){
-  if(!/^https?:$/.test(location.protocol)) return naverMsg('네이버 로그인은 웹 주소(http/https)로 연 페이지에서만 작동해요.');
-  if(!naverLogin) return naverMsg('네이버 로그인을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
-  const a = document.querySelector('#naverIdLogin a');      // SDK가 만든 공식 버튼을 대신 눌러 줌
-  if(a) a.click(); else naverMsg('네이버 로그인 버튼을 불러오지 못했어요.');
-}
-function initNaver(){
-  if(!/^https?:$/.test(location.protocol)) return;
-  const s = document.createElement('script');
-  s.src = 'https://static.nid.naver.com/js/naveridlogin_js_sdk_2.0.2.js';
-  s.onload = () => {
-    naverLogin = new naver.LoginWithNaverId({
-      clientId: NAVER_CLIENT_ID, callbackUrl: NAVER_CALLBACK, isPopup: false,
-      loginButton: { color:'green', type:1, height:40 }
-    });
-    naverLogin.init();
-    const back = /access_token=|error=/.test(location.hash);   // 네이버에서 막 돌아왔는지
-    naverLogin.getLoginStatus(status => {
-      if(status){
-        const u = naverLogin.user, nid = String(u.getId());
-        const cur = currentUser();
-        if(!cur || cur.id !== 'naver:'+nid){
-          const m = members()[nid];
-          if(m) setSession(nid, m);                                        // 가입한 회원 → 바로 로그인
-          else if(back){ pendingNaver = { nid, name:u.getName() || u.getNickName() || '' }; openJoin() }  // 처음 → 가입
-        }
-      } else if(back){
-        openAuth();
-        naverMsg(/error=access_denied/.test(location.hash) ? '네이버 로그인을 취소했어요.' : '네이버 로그인에 실패했어요. 다시 시도해 주세요.');
-      }
-      if(back) history.replaceState(null, '', location.pathname + location.search);  // 주소창의 토큰 지우기
-    });
-  };
-  s.onerror = () => naverMsg('네이버 로그인을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
-  document.head.appendChild(s);
-}
-initNaver();
-
+/* 화면 반영 */
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
 function renderAuth(){
-  const s = currentUser();
-  document.querySelectorAll('[data-auth="out"]').forEach(el => el.classList.toggle('hide', !!s));
-  document.querySelectorAll('[data-auth="in"]').forEach(el => el.classList.toggle('hide', !s));
-  document.querySelectorAll('[data-role="teacher"]').forEach(el => el.classList.toggle('hide', !isTeacher()));
-  document.querySelectorAll('.uname').forEach(el => el.textContent = s ? `${s.name}(${s.type})` : '');
-  $id('galWrap').classList.toggle('locked', !s);
+  const { user, profile, admin } = me;
+  const approved = !!profile && profile.status === 'approved';
+  const teacher  = approved && profile.type === '선생님';
+  document.querySelectorAll('[data-auth="out"]').forEach(el => el.classList.toggle('hide', !!user));
+  document.querySelectorAll('[data-auth="in"]').forEach(el => el.classList.toggle('hide', !user));
+  document.querySelectorAll('[data-role="teacher"]').forEach(el => el.classList.toggle('hide', !teacher));
+  document.querySelectorAll('[data-role="admin"]').forEach(el => el.classList.toggle('hide', !admin));
+  const label = !user ? '' : profile
+    ? `${profile.name}(${profile.type}${profile.status !== 'approved' ? ' · ' + STATUS_LABEL[profile.status] : ''})`
+    : `${user.email}`;
+  document.querySelectorAll('.uname').forEach(el => el.textContent = label);
+  $id('galWrap').classList.toggle('locked', !approved);
+  const lockP = document.querySelector('#galWrap .lock p');
+  if(lockP) lockP.textContent = user && !approved ? '센터 승인 후 활동 사진을 볼 수 있어요' : '로그인하면 활동 사진을 볼 수 있어요';
+  document.querySelectorAll('#galWrap .lock button').forEach(b => b.classList.toggle('hide', !!user));
 }
-renderAuth();
+watchMember((user, profile, admin) => { me = { user, profile, admin }; renderAuth() });
+
+Object.assign(window, {
+  openAuth: () => openM('fLogin'), openSignup: () => openM('fSignup'), closeAuth, showStep,
+  doLogin, doSignup, doReset, showMyInfo, saveMe, doResend, logout
+});
 </script>
 </body>
 </html>

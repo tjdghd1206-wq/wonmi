@@ -1,0 +1,50 @@
+rules_version = '2';
+// 원미지역아동센터 Firestore 보안 규칙
+// Firebase 콘솔 → Firestore Database → 규칙 탭에 이 내용을 그대로 붙여 넣고 '게시'를 눌러요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // 관리자: config/admins 문서의 emails 목록에 있고, 이메일 인증을 마친 계정
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.emails;
+    }
+
+    // 관리자 목록: 관리자만 읽을 수 있고, 수정은 Firebase 콘솔에서만
+    match /config/admins {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // 회원 정보
+    match /users/{uid} {
+      // 본인 정보는 본인과 관리자만 볼 수 있어요
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      // 가입 신청: 본인 문서만, 학부모·선생님은 반드시 '승인 대기'로
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'type', 'status', 'via', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.type in ['학부모', '선생님', '자원봉사자', '후원자', '지역주민']
+        && (
+          (request.resource.data.type in ['학부모', '선생님'] && request.resource.data.status == 'pending')
+          || (!(request.resource.data.type in ['학부모', '선생님']) && request.resource.data.status == 'approved')
+        )
+        && request.resource.data.createdAt == request.time;
+
+      // 본인은 이름만 바꿀 수 있어요. 회원 구분·승인 상태는 관리자만.
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+            && request.resource.data.name is string
+            && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20);
+
+      allow delete: if isAdmin();
+    }
+  }
+}
