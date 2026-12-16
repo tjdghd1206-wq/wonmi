@@ -66,7 +66,7 @@ export async function signUp({ name, email, password, type }){
 /* ---------- 네이버 로그인 ---------- */
 export const NAVER_CLIENT_ID  = '8vnbPe4VqrHnyN6fo2Yn';   // 공개돼도 되는 값
 // Cloudflare Worker 주소 (배포 후 여기에 넣어요. 비어 있으면 네이버 버튼이 숨겨져요)
-export const NAVER_WORKER_URL = '';
+export const NAVER_WORKER_URL = 'https://wonmi-naver.tjdghd1206.workers.dev/';
 export const naverReady = () => !!NAVER_WORKER_URL;
 
 /* 네이버 로그인 화면으로 이동 */
