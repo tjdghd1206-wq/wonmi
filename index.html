@@ -356,6 +356,8 @@
   .fld input:focus,.fld select:focus{border-color:var(--pink)}
   .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:4px 0 16px}
   .chk input{accent-color:var(--pink);width:17px;height:17px}
+  .mbox.nudge{animation:nudge .35s}
+  @keyframes nudge{30%{transform:scale(1.02)}60%{transform:scale(.99)}}
   .fld .hint{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .seg{display:flex;gap:6px}
@@ -900,7 +902,8 @@ function msg(id, text, ok){ const m=$id(id); m.textContent=text; m.className='ms
 function showStep(step){ ['fLogin','fSignup','fJoin','stepDone','fMe'].forEach(id => $id(id).classList.toggle('hide', id !== step)) }
 function openM(step){ drawer(false); showStep(step); $id('auth').classList.add('on') }
 function closeAuth(){ $id('auth').classList.remove('on'); ['lMsg','sMsg','mMsg'].forEach(i => msg(i, '')) }
-$id('auth').addEventListener('click', e => { if(e.target.id === 'auth') closeAuth() });
+// 바깥(어두운 곳)을 눌러도 닫히지 않아요: 적던 내용이 사라지지 않게. 닫기는 × 버튼이나 Esc 키로
+$id('auth').addEventListener('click', e => { if(e.target.id === 'auth'){ const b = $id('auth').querySelector('.mbox'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge') } });
 addEventListener('keydown', e => { if(e.key === 'Escape'){ closeAuth(); drawer(false) } });
 
 /* 가입 신청 */
