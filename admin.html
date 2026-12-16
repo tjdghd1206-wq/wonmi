@@ -55,6 +55,7 @@
   .gbox p{color:var(--muted);font-size:14px;margin-bottom:16px}
   .gbox .in{width:100%;margin-bottom:10px}
   .gbox .big{width:100%;padding:13px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-weight:700}
+  .gate.loading .gbox{display:none} .gate .loader{display:none;color:var(--muted);font-size:14px} .gate.loading .loader{display:block}
   .err{color:var(--pink);font-weight:700;font-size:13px;min-height:20px;margin-bottom:6px}
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 20px;opacity:0;transition:.2s;pointer-events:none}
   .toast.on{opacity:1}
@@ -72,7 +73,8 @@
 <body>
 
 <!-- 로그인 / 권한 안내 -->
-<div class="gate" id="gate">
+<div class="gate loading" id="gate">
+  <div class="loader">불러오는 중…</div>
   <div class="gbox">
     <img src="logo.png" alt="원미지역아동센터">
     <h2>회원 관리</h2>
@@ -122,7 +124,7 @@ TYPES.forEach(t => $('fType').insertAdjacentHTML('beforeend', `<option>${t}</opt
 
 function toast(t){ $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>$('toast').classList.remove('on'), 2500) }
 function gate(text, loggedIn){
-  $('app').classList.add('hide'); $('gate').classList.remove('hide');
+  $('app').classList.add('hide'); $('gate').classList.remove('hide','loading');
   $('gMsg').innerHTML = text; $('gForm').classList.toggle('hide', loggedIn); $('gOut').classList.toggle('hide', !loggedIn);
 }
 
