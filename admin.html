@@ -177,8 +177,8 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp } from './fb.js';
-import { storageUsage, QUOTA, fmtSize } from './board.js?v=8';
+import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp } from './fb.js?v=2';
+import { storageUsage, QUOTA, fmtSize } from './board.js?v=9';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

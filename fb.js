@@ -148,3 +148,10 @@ export function errMsg(e){
   };
   return map[c] || '문제가 생겼어요. 잠시 후 다시 시도해 주세요.' + (c ? ` (${c})` : '');
 }
+
+/* 이메일로 가입했는데 회원 정보 저장이 끝나지 않은 계정: 로그인했을 때 이름을 받아 가입 신청을 마무리해요 */
+export async function finishEmailJoin({ name }){
+  const u = auth.currentUser;
+  await setDoc(doc(db, 'users', u.uid), { name, email: (u.email || '').toLowerCase(), type: '', status: 'pending', via: 'email', createdAt: serverTimestamp() });
+  return 'pending';
+}

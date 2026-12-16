@@ -783,8 +783,8 @@
 
     <!-- 네이버 첫 가입 -->
     <form id="fJoin" class="hide" onsubmit="return doJoin(event)">
-      <h3 class="mtitle" style="padding:0">네이버로 가입하기</h3>
-      <p class="mdesc" style="padding:0 0 14px">네이버 확인이 끝났어요. 이름만 적으면 돼요.<br>가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.</p>
+      <h3 class="mtitle" style="padding:0" id="jTitle">네이버로 가입하기</h3>
+      <p class="mdesc" style="padding:0 0 14px" id="jDesc">네이버 확인이 끝났어요. 이름만 적으면 돼요.<br>가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.</p>
       <div class="fld"><label for="jName">이름</label><input id="jName" autocomplete="name" required maxlength="20"></div>
       <label class="chk"><input type="checkbox" id="jAgree"> 개인정보(이름, 이메일) 수집·이용에 동의합니다 (필수)</label>
       <div class="msg" id="jMsg"></div>
@@ -856,8 +856,8 @@ renderCal();
 <script type="module">
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
-         naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf } from './fb.js';
-import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=8';
+         naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin } from './fb.js?v=2';
+import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=9';
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
@@ -877,7 +877,7 @@ async function doSignup(e){
   if(pw.length<8) return msg('sMsg','비밀번호는 8자 이상이어야 해요.');
   if(pw!==$id('sPw2').value) return msg('sMsg','비밀번호가 서로 달라요.');
   if(!$id('sAgree').checked) return msg('sMsg','개인정보 수집·이용에 동의해 주세요.');
-  $id('sBtn').disabled = true; msg('sMsg','가입 신청 중이에요…', true);
+  $id('sBtn').disabled = true; signingUp = true; msg('sMsg','가입 신청 중이에요…', true);
   try{
     const status = await signUp({ name, email, password:pw });
     me = await refreshMember(); renderAuth();
@@ -889,7 +889,7 @@ async function doSignup(e){
       + `<br><br><small>${email} 으로 이메일 인증 메일을 보냈어요.</small>`;
     showStep('stepDone');
   }catch(err){ msg('sMsg', errMsg(err)) }
-  finally{ $id('sBtn').disabled = false }
+  finally{ $id('sBtn').disabled = false; signingUp = false }
 }
 
 /* 로그인 · 비밀번호 찾기 */
@@ -967,14 +967,19 @@ function renderAuth(){
   document.querySelectorAll('#galWrap .lock button').forEach(b => b.classList.toggle('hide', !!user));
 }
 /* ---------- 네이버 로그인 · 가입 ---------- */
-let naverInfo = null, naverBusy = false;
+let naverInfo = null, naverBusy = false, signingUp = false;
 document.querySelectorAll('.nv-only').forEach(el => el.classList.toggle('hide', !naverReady()));
 function naverGo(){
   if(!/^https?:$/.test(location.protocol)) return msg('nMsg', '네이버 로그인은 웹 주소로 연 페이지에서만 작동해요.');
   naverStart();
 }
 function openJoin(){
-  $id('jName').value = (naverInfo && naverInfo.name) || '';
+  const nv = isNaverUser();
+  $id('jTitle').textContent = nv ? '네이버로 가입하기' : '가입 신청 마무리하기';
+  $id('jDesc').innerHTML = nv
+    ? '네이버 확인이 끝났어요. 이름만 적으면 돼요.<br>가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.'
+    : `<b>${esc(me.user?.email || '')}</b> 계정의 가입 신청이 끝나지 않았어요.<br>이름만 다시 적으면 신청이 접수되고, <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.`;
+  $id('jName').value = (nv ? naverInfo?.name : me.user?.displayName) || '';
   msg('jMsg', ''); openM('fJoin');
 }
 async function doJoin(e){
@@ -984,12 +989,14 @@ async function doJoin(e){
   if(!$id('jAgree').checked) return msg('jMsg','개인정보 수집·이용에 동의해 주세요.');
   $id('jBtn').disabled = true;
   try{
-    const status = await naverJoin({ name, email: (naverInfo && naverInfo.email) || '' });
+    const nv = isNaverUser();
+    const status = nv ? await naverJoin({ name, email: (naverInfo && naverInfo.email) || '' }) : await finishEmailJoin({ name });
     me = await refreshMember(); renderAuth();
     $id('doneTitle').textContent = status === 'pending' ? '가입 신청이 접수됐어요' : '가입이 완료됐어요';
-    $id('doneDesc').innerHTML = status === 'pending'
-      ? `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.<br><br><small>다음부터는 <b>로그인 → 네이버로 로그인</b>을 누르면 바로 들어와요.</small>`
-      : '환영해요! 다음부터는 <b>로그인 → 네이버로 로그인</b>을 누르면 바로 들어와요.';
+    const next = nv ? '<br><br><small>다음부터는 <b>로그인 → 네이버로 로그인</b>을 누르면 바로 들어와요.</small>' : '';
+    $id('doneDesc').innerHTML = (status === 'pending'
+      ? `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.`
+      : '환영해요!') + next;
     showStep('stepDone');
   }catch(err){ msg('jMsg', errMsg(err)) }
   finally{ $id('jBtn').disabled = false }
@@ -1008,8 +1015,9 @@ if(naverReady()){
 
 watchMember((user, profile, admin) => {
   me = { user, profile, admin }; renderAuth(); loadHomeGallery((!!profile && profile.status === 'approved') || admin);
-  // 네이버로 로그인했는데 가입 정보를 아직 안 적은 경우
-  if(user && !profile && isNaverUser() && !naverBusy && $id('fJoin').classList.contains('hide')) openJoin();
+  // 로그인은 됐는데 회원 정보가 없는 경우: 네이버 첫 가입, 또는 이메일 가입 중 저장이 끝나지 않은 계정
+  // (관리자는 회원 정보 없이도 관리자일 수 있어서 빼요. 가입하는 중에는 기다려요)
+  if(user && !profile && !admin && !naverBusy && !signingUp && $id('fJoin').classList.contains('hide')) openJoin();
 });
 
 /* ---------- 헤더 드롭다운 (선생님 공간 · 내 계정) ---------- */
