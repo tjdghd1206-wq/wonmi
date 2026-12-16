@@ -205,7 +205,7 @@
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=4';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=11';
-import { chime, chimeOnce } from './chatdock.js?v=1';
+import { chime, chimeOnce } from './chatdock.js?v=2';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -283,9 +283,12 @@ async function checkUnread(r){
   }catch(e){ unread[r.id] = 1 }
   drawRooms();
 }
+/* 1:1 방을 나갔고, 그 뒤로 새 메시지가 없으면 목록에서 숨겨요 */
+function hiddenForMe(r){ const t = ms(r.left?.[me]); return !!t && t >= ms(r.last?.at) }
 function drawRooms(){
   const ul = $('rooms');
-  ul.innerHTML = rooms.length ? rooms.map(r => {
+  const shown = rooms.filter(r => !hiddenForMe(r) || (cur && cur.id === r.id));
+  ul.innerHTML = shown.length ? shown.map(r => {
     const n = unread[r.id] || 0, other = r.members.find(u => u !== me) || me;
     const last = r.last ? (r.last.sys ? r.last.text : (r.dm || r.last.uid === me ? '' : r.last.name + ': ') + r.last.text) : '아직 메시지가 없어요';
     return `<li data-id="${r.id}" class="${cur && cur.id === r.id ? 'on' : ''}">${avatar(other, roomTitle(r), !r.dm)}
@@ -338,12 +341,14 @@ async function openRoom(id){
 function drawHead(){
   $('cName').textContent = roomTitle(cur);
   $('cCount').textContent = cur.dm ? '' : `${cur.members.length}명`;
-  $('mInvite').classList.toggle('hide', cur.dm); $('mRename').classList.toggle('hide', cur.dm); $('mLeave').classList.toggle('hide', cur.dm);
+  $('mInvite').classList.toggle('hide', cur.dm); $('mRename').classList.toggle('hide', cur.dm);
 }
 function subscribe(toBottom){
   if(unsubMsgs) unsubMsgs();
   const roomId = cur.id;
-  unsubMsgs = onSnapshot(query(collection(db, 'rooms', roomId, 'msgs'), orderBy('at', 'desc'), limit(lim)), snap => {
+  const since = cur.left?.[me];   // 1:1 방을 나갔다면 나간 뒤의 메시지만 보여요
+  const qs = since ? [where('at', '>', since), orderBy('at', 'desc'), limit(lim)] : [orderBy('at', 'desc'), limit(lim)];
+  unsubMsgs = onSnapshot(query(collection(db, 'rooms', roomId, 'msgs'), ...qs), snap => {
     if(!cur || cur.id !== roomId) return;
     msgsCache = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })).reverse();
     drawMsgs(toBottom); toBottom = false;
@@ -596,6 +601,16 @@ $('mRename').onclick = async () => {
 };
 $('mLeave').onclick = async () => {
   $('mm').classList.add('hide');
+  if(cur.dm){
+    // 1:1 대화방: 내 목록에서 지우고, 지금까지의 대화는 나에게만 안 보여요. 상대가 다시 보내면 새로 시작돼요.
+    if(!confirm(`${roomTitle(cur)}님과의 대화방에서 나갈까요?\n내 목록에서 사라지고 지금까지의 대화는 다시 볼 수 없어요.\n(상대에게는 그대로 남고, 새 메시지가 오면 다시 열려요)`)) return;
+    try{
+      const id = cur.id;
+      await updateDoc(doc(db, 'rooms', id), { ['left.' + me]: serverTimestamp(), ['reads.' + me]: serverTimestamp() });
+      $('back').click(); cur = null; drawRooms(); toast('대화방에서 나갔어요');
+    }catch(err){ toast(errMsg(err)) }
+    return;
+  }
   if(!confirm('이 대화방에서 나갈까요? 나가면 대화 내용을 더 볼 수 없어요.')) return;
   try{
     await postMsg({ text: `${myName}님이 나갔어요`, sys: true }, `${myName}님이 나갔어요`);

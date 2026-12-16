@@ -47,7 +47,7 @@ function start(){
   const css = `
   .cdock{position:fixed;right:24px;bottom:24px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:'NanumSquareRound','Noto Sans KR',sans-serif}
 
-  .cdock .cbtn,.float .cbtn{width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,#FF8A80,#EC5F9C 55%,#B655AC);color:#fff;font-size:24px;box-shadow:0 8px 22px rgba(190,90,90,.3);cursor:pointer;position:relative;display:grid;place-items:center;transition:transform .15s}
+  .cdock .cbtn,.float .cbtn{width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,#FF8A80,#EC5F9C 55%,#B655AC);color:#fff;font-size:24px;box-shadow:0 8px 22px rgba(190,90,90,.3);cursor:pointer;position:relative;display:grid;place-items:center;transition:transform .15s}
   .cbtn:hover{transform:scale(1.06)}
   .cbtn .cn{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:#E0479A;font-size:12px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
   .cbtn .cn:empty{display:none}
@@ -90,7 +90,7 @@ function start(){
     if(!document.getElementById('cdock-css')){ const s = document.createElement('style'); s.id = 'cdock-css'; s.textContent = css; document.head.appendChild(s) }
     btn = document.createElement('button');
     btn.className = 'cbtn'; btn.type = 'button'; btn.setAttribute('aria-label', '메신저 열기');
-    btn.innerHTML = '💬<span class="cn"></span>';
+    btn.innerHTML = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 4C8.8 4 3 8.9 3 15c0 3.4 1.8 6.4 4.6 8.4L6.5 28l5.3-2.9c1.3.4 2.7.6 4.2.6 7.2 0 13-4.9 13-11S23.2 4 16 4z" fill="#fff"/><circle cx="10.5" cy="15" r="2.1" fill="#EC5F9C"/><circle cx="16" cy="15" r="2.1" fill="#EC5F9C"/><circle cx="21.5" cy="15" r="2.1" fill="#EC5F9C"/></svg><span class="cn"></span>';
     btn.onclick = () => openChat();
     const float = document.querySelector('.float');   // 첫 화면: 이용 상담·맨 위로 버튼과 한 줄로
     if(float) float.prepend(btn);

@@ -136,10 +136,10 @@ service cloud.firestore {
         && (!request.resource.data.dm
             || (request.resource.data.members.size() == 2
                 && rid == 'dm_' + request.resource.data.members[0] + '_' + request.resource.data.members[1]));
-      // 방 사람이 바꿀 수 있는 것: 이름, 초대·나가기, 마지막 메시지, 읽은 시각 (1:1 대화방은 사람을 바꿀 수 없어요)
+      // 방 사람이 바꿀 수 있는 것: 이름, 초대·나가기, 마지막 메시지, 읽은 시각, 1:1 대화방 나간 시각(left) (1:1 대화방은 사람을 바꿀 수 없어요)
       allow update: if isStaff() && request.auth.uid in resource.data.members
         && validRoom(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'members', 'names', 'last', 'updatedAt', 'reads'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'members', 'names', 'last', 'updatedAt', 'reads', 'left'])
         && (!resource.data.dm || request.resource.data.members == resource.data.members);
       allow delete: if false;
 
