@@ -114,7 +114,7 @@ export async function prepareImage(file){
   const img = await loadImage(file);
   const big = draw(img, 1280);
   const blob = await new Promise(ok => big.toBlob(ok, 'image/jpeg', 0.78));
-  const thumb = draw(img, 400).toDataURL('image/jpeg', 0.65);
+  const thumb = draw(img, 640).toDataURL('image/jpeg', 0.75);
   return { blob, thumb, w: big.width, h: big.height };
 }
 

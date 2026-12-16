@@ -193,7 +193,7 @@
 <script type="module">
 import { auth, watchMember } from './fb.js';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=6';
+         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=7';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -403,10 +403,10 @@ function fillImages(root, images){
 async function thumbOf(img){
   try{ await img.decode() }catch(e){}
   const w = img.naturalWidth, h = img.naturalHeight; if(!w) return '';
-  const s = Math.min(1, 400 / Math.max(w, h)), c = document.createElement('canvas');
+  const s = Math.min(1, 640 / Math.max(w, h)), c = document.createElement('canvas');
   c.width = Math.round(w * s); c.height = Math.round(h * s);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.65);
+  return c.toDataURL('image/jpeg', 0.75);
 }
 
 function editorView(b, p){

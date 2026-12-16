@@ -154,7 +154,7 @@
   .feed-list .cam{margin-left:5px;font-size:12px;opacity:.75}
   .feed-pv{position:fixed;z-index:80;width:280px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 16px 40px rgba(46,36,64,.25);pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .12s,transform .12s}
   .feed-pv.on{opacity:1;transform:none}
-  .feed-pv img{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:10px}
+  .feed-pv img{display:block;width:100%;max-height:360px;object-fit:contain;background:#F6F2FA;border-radius:10px}
   @media (hover:none){ .feed-pv{display:none} }
   .feed-list .t{flex:1;min-width:0}
   .feed-list .t b{display:block;font-size:15px;font-weight:700;color:var(--ink,#333);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -833,7 +833,7 @@ renderCal();
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf } from './fb.js';
-import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=6';
+import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=7';
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
@@ -1044,7 +1044,7 @@ function drawFeed(){
   }
   const all = [...pubPosts, ...galPosts].sort((a, b) => (b.board === 'notice' && !!b.pinned) - (a.board === 'notice' && !!a.pinned) || tsOf(b) - tsOf(a));
   const list = (feedTab === 'all' ? all : all.filter(p => p.board === feedTab)).slice(0, 8);
-  list.forEach(p => { if(p.cover && /^data:image\//.test(p.cover)) covers[p.id] = p.cover });
+  list.forEach(p => { if(p.cover && /^data:image\//.test(p.cover)) covers[p.id] = { thumb: p.cover, img: (p.images || [])[0] } });
   ul.innerHTML = list.length ? list.map(p => `<li class="b-${p.board}"><a href="board.html#${p.board}/${p.id}" data-pid="${covers[p.id] ? p.id : ''}">
       <span class="chip ${p.board}${p.board === 'notice' && p.pinned ? ' pin' : ''}">${p.board === 'notice' && p.pinned ? '📌 중요' : FEED[p.board]}</span>
       <span class="t"><b>${bEsc(p.title)}${covers[p.id] ? '<span class="cam" title="사진 있음">📷</span>' : ''}${bNew(p.createdAt) ? '<span class="new">N</span>' : ''}</b><small>${bEsc(p.authorName || '원미지역아동센터')} · ${bDate(p.createdAt).slice(2)}</small></span></a></li>`).join('')
@@ -1054,6 +1054,16 @@ function drawFeed(){
 /* 마우스를 올리면 글의 첫 사진을 옆에 띄워요 */
 (function(){
   const pv = $id('feedPv'), img = pv.querySelector('img'), ul = $id('feedList');
+  const full = {};   // 글 id → 원본 사진 주소 (한 번 받으면 다시 쓰기)
+  // 먼저 작은 사진을 바로 보여 주고, 원본 사진을 받아 오면 선명한 사진으로 바꿔요
+  function showPv(pid){
+    const c = covers[pid]; img.dataset.pid = pid;
+    if(full[pid] && typeof full[pid] === 'string'){ img.src = full[pid]; return }
+    img.src = c.thumb;
+    if(!c.img) return;
+    full[pid] = full[pid] || downloadBlob(c.img).then(b => (full[pid] = URL.createObjectURL(b))).catch(e => { console.warn(e); delete full[pid] });
+    Promise.resolve(full[pid]).then(u => { if(u && img.dataset.pid === pid) img.src = u });
+  }
   const place = e => {
     const a = e.target.closest("a"), card = ul.closest(".feed"); if(!a || !card) return;
     const w = pv.offsetWidth || 240, h = pv.offsetHeight || 180, rr = a.getBoundingClientRect(), cr = card.getBoundingClientRect();
@@ -1065,7 +1075,7 @@ function drawFeed(){
   ul.addEventListener('mouseover', e => {
     const a = e.target.closest('a[data-pid]');
     if(!a || !a.dataset.pid){ pv.classList.remove('on'); return }
-    if(img.dataset.pid !== a.dataset.pid){ img.src = covers[a.dataset.pid]; img.dataset.pid = a.dataset.pid }
+    if(img.dataset.pid !== a.dataset.pid){ showPv(a.dataset.pid) }
     pv.classList.add('on'); place(e); img.onload = () => place(e);
   });
   ul.addEventListener('mousemove', e => { if(pv.classList.contains('on')) place(e) });
