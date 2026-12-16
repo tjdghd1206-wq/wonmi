@@ -157,3 +157,63 @@ export function fileIcon(name){
 }
 /* 글 본문: 줄바꿈 유지 + 주소는 링크로 */
 export const richText = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>');
+
+/* ---------- 글 내용(HTML) 안전하게 거르기 ----------
+   글쓰기 편집기에서 만든 내용 중 허용한 태그·스타일만 남겨요. (스크립트·외부 그림·이상한 링크는 모두 제거) */
+const KEEP = new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','SPAN','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','A','IMG']);
+const DROP = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','TEMPLATE','SVG','MATH','FORM','INPUT','BUTTON','TEXTAREA','SELECT','VIDEO','AUDIO','SOURCE','NOSCRIPT','TITLE','HEAD']);
+const STYLE_OK = {
+  'color': /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i,
+  'background-color': /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i,
+  'font-size': /^(\d{1,2}(\.\d+)?px|small|medium|large|x-large|xx-large)$/i,
+  'text-align': /^(left|center|right|justify|start|end)$/i,
+  'font-weight': /^(bold|normal|[1-9]00)$/i,
+  'font-style': /^(italic|normal)$/i,
+  'text-decoration-line': /^(underline|line-through|none|underline line-through)$/i,
+  'text-decoration': /^(underline|line-through|none)$/i,
+};
+function cleanStyle(el){
+  const out = [];
+  for(const prop of Object.keys(STYLE_OK)){
+    const v = el.style.getPropertyValue(prop).trim();
+    if(v && STYLE_OK[prop].test(v)) out.push(`${prop}:${v}`);
+  }
+  return out.join(';');
+}
+export function sanitizeHTML(html, { keepLocal = false } = {}){
+  const doc = new DOMParser().parseFromString(`<body>${html || ''}</body>`, 'text/html');
+  const walk = node => {
+    for(const ch of [...node.childNodes]){
+      if(ch.nodeType === 3) continue;                       // 글자
+      if(ch.nodeType !== 1){ ch.remove(); continue }        // 주석 등
+      const tag = ch.tagName;
+      if(DROP.has(tag)){ ch.remove(); continue }
+      walk(ch);
+      if(tag === 'FONT'){                                   // 글자 크기 버튼이 만든 font → span
+        const sp = doc.createElement('span'); const st = cleanStyle(ch); if(st) sp.setAttribute('style', st);
+        sp.append(...ch.childNodes); ch.replaceWith(sp); continue;
+      }
+      if(!KEEP.has(tag)){ ch.replaceWith(...ch.childNodes); continue }   // 모르는 태그는 껍데기만 벗겨요
+      const st = cleanStyle(ch);
+      const keep = {};
+      if(tag === 'A'){
+        const h = ch.getAttribute('href') || '';
+        if(/^(https?:|mailto:|tel:)/i.test(h)) keep.href = h; else { ch.replaceWith(...ch.childNodes); continue }
+      }
+      if(tag === 'IMG'){
+        const fid = ch.getAttribute('data-fid'), loc = ch.getAttribute('data-local');
+        if(fid && /^[\w-]{6,64}$/.test(fid)) keep['data-fid'] = fid;
+        else if(keepLocal && loc) keep['data-local'] = loc;
+        else { ch.remove(); continue }                        // 우리 저장소 사진이 아니면 버려요
+        for(const k of ['data-w', 'data-h']){ const v = ch.getAttribute(k); if(/^\d{1,5}$/.test(v || '')) keep[k] = v }
+        if(keepLocal && ch.getAttribute('src')?.startsWith('blob:')) keep.src = ch.getAttribute('src');
+      }
+      for(const a of [...ch.attributes]) ch.removeAttribute(a.name);
+      if(st) ch.setAttribute('style', st);
+      for(const [k, v] of Object.entries(keep)) ch.setAttribute(k, v);
+      if(tag === 'A'){ ch.setAttribute('target', '_blank'); ch.setAttribute('rel', 'noopener noreferrer') }
+    }
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+}

@@ -108,6 +108,42 @@
   .bar{height:10px;background:var(--line);border-radius:10px;overflow:hidden;margin:8px 0}
   .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple2));transition:width .2s}
 
+  /* 글 본문 (보기·편집 공통) */
+  .rich{font-size:16.5px;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere}
+  .rich p,.rich div{margin:0 0 .25em}
+  .rich h2{font-size:26px;color:var(--ink);margin:.8em 0 .3em;line-height:1.35}
+  .rich h3{font-size:20px;color:var(--purple);margin:.7em 0 .25em}
+  .rich blockquote{border-left:4px solid var(--pink);background:var(--rose);border-radius:0 12px 12px 0;padding:12px 18px;margin:.6em 0;color:#5A4A70}
+  .rich ul,.rich ol{padding-left:1.6em;margin:.4em 0} .rich ul{list-style:disc} .rich ol{list-style:decimal}
+  .rich hr{border:0;border-top:2px dashed var(--line);margin:1.2em 0}
+  .rich a{color:var(--purple2);text-decoration:underline}
+  .rich img{display:block;max-width:100%;width:auto;height:auto;margin:10px auto;border-radius:12px}
+  .rich img.loading{width:100%;background:var(--lavender) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ctext x='8' y='28' font-size='22'%3E📷%3C/text%3E%3C/svg%3E") center no-repeat}
+  .post .rich img[src]{cursor:zoom-in}
+
+  /* 편집기 */
+  .ttl{font-size:20px;font-weight:700;padding:14px 16px}
+  .ed{border:2px solid var(--line);border-radius:14px;background:#fff}
+  .ed:focus-within{border-color:#F3B4C6}
+  .tb{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:8px;border-bottom:2px solid var(--line);background:#FDFBFF;border-radius:12px 12px 0 0}
+  .tb button,.tb select{height:34px;min-width:34px;border:0;background:none;border-radius:8px;font-size:15px;color:var(--ink);padding:0 8px}
+  .tb select{border:1.5px solid var(--line);background:#fff;font-size:14px;padding:0 6px}
+  .tb button:hover{background:var(--rose)}
+  .tb .tb-photo{background:var(--pink);color:#fff;font-weight:700;padding:0 14px}
+  .tb .tb-photo:hover{background:var(--pink);filter:brightness(1.07)}
+  .tb .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+  .tb .cA{border-bottom:3px solid var(--pink);font-weight:700}
+  .tb .cM{background:#FFF3A3;padding:0 3px;font-weight:700}
+  .pop{position:relative;display:inline-flex}
+  .pal{display:none;position:absolute;top:38px;left:0;z-index:10;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 26px rgba(94,58,140,.16);grid-template-columns:repeat(4,26px);gap:6px}
+  .pop.on .pal{display:grid}
+  .pal button{width:26px;height:26px;min-width:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .pal button.none{background:#fff;color:#999;font-size:12px}
+  .edit{min-height:380px;padding:20px 22px;outline:none}
+  .edit:empty::before,.edit:has(> p:only-child > br:only-child)::before{content:attr(data-ph);color:#B4A8C4;position:absolute;pointer-events:none}
+  .edit.on{background:var(--rose)}
+  .edit img.sel{outline:3px solid var(--pink);outline-offset:2px}
+
   .lb{position:fixed;inset:0;background:rgba(20,12,30,.9);display:none;place-items:center;z-index:100;padding:20px;cursor:zoom-out}
   .lb.on{display:grid}
   .lb img{max-width:100%;max-height:100%;border-radius:10px}
@@ -127,6 +163,7 @@
     .grid{grid-template-columns:repeat(2,1fr);gap:10px}
     .post{padding:22px 18px} .post h2{font-size:23px}
     .form{padding:20px 16px}
+    .tb{gap:0;padding:6px} .tb button{min-width:30px;padding:0 6px;height:32px} .tb select{height:32px} .tb .sep{margin:0 2px} .edit{padding:16px 14px;min-height:300px}
   }
 </style>
 </head>
@@ -156,7 +193,7 @@
 <script type="module">
 import { auth, watchMember } from './fb.js';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText } from './board.js?v=5';
+         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=6';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -255,22 +292,14 @@ async function postView(b, id){
     <article class="panel post">
       <h2>${p.pinned ? '<span class="tag pin" style="vertical-align:6px">중요</span>' : ''}${esc(p.title)}</h2>
       <div class="meta">${esc(p.authorName)} · ${fmtDate(p.createdAt, true)}${p.updatedAt ? ' · 수정됨' : ''}</div>
-      <div class="body">${richText(p.body)}</div>
-      ${imgs.length ? `<div class="imgs">${imgs.map((m, i) => `<div class="ph" id="im${i}" style="aspect-ratio:${m.w || 4}/${m.h || 3}">사진 불러오는 중…</div>`).join('')}</div>` : ''}
+      <div class="body rich" id="pBody">${sanitizeHTML(p.html || legacyHTML(p))}</div>
       ${files.length ? `<div class="atts"><h4>첨부 파일 ${files.length}개</h4>${files.map((f, i) => `<button class="att" data-f="${i}"><span>${fileIcon(f.name)}</span><span class="nm">${esc(f.name)}</span><span class="sz">${fmtSize(f.size)} · 받기 ⬇</span></button>`).join('')}</div>` : ''}
       ${canEdit(b, p) ? `<div class="acts"><a class="btn btn-l" href="#${b}/edit/${p.id}">수정</a><button class="btn btn-red" id="delBtn">삭제</button></div>` : ''}
     </article>`;
-  // 사진은 하나씩 불러와요
-  imgs.forEach(async (m, i) => {
-    try{
-      const blob = await downloadBlob(m);
-      const u = URL.createObjectURL(blob); urls.push(u);
-      const el = $('im' + i); if(!el) return;
-      el.outerHTML = `<img src="${u}" alt="${esc(p.title)} 사진 ${i + 1}" data-zoom>`;
-    }catch(e){ const el = $('im' + i); if(el) el.textContent = '사진을 불러오지 못했어요' }
-  });
+  // 글 속 사진은 하나씩 불러와요
+  fillImages($('pBody'), imgs);
   V.onclick = async e => {
-    const z = e.target.closest('[data-zoom]');
+    const z = e.target.closest('#pBody img[src]');
     if(z){ $('lb').querySelector('img').src = z.src; $('lb').classList.add('on'); return }
     const a = e.target.closest('.att');
     if(a){
@@ -294,139 +323,281 @@ async function postView(b, id){
   };
 }
 
-/* ---------- 글쓰기 ---------- */
+/* ---------- 글쓰기 · 수정 (카페처럼 글 사이에 사진 넣기) ---------- */
+const COLORS = ['#2E2440', '#EE4F78', '#5E3A8C', '#E0475B', '#F08A24', '#2E9E6A', '#2F7FD8', '#8A7AA0'];
+const MARKS  = ['#FFF3A3', '#FFD6E2', '#E3D6F7', '#D3F2E2', '#D6E8FF'];
 function formHTML(b, p){
   const gal = b === 'gallery';
   return `
     <a class="back" href="#${b}${p ? '/' + p.id : ''}">← 취소</a>
     <form class="panel form" id="wf">
-      <h2 style="color:var(--purple);font-size:26px;margin-bottom:18px">${p ? '글 수정' : gal ? '📷 사진 올리기' : '✏️ ' + BOARDS[b].name + ' 글쓰기'}</h2>
-      <div class="fld"><label for="wTitle">제목</label><input class="in" id="wTitle" maxlength="100" required value="${p ? esc(p.title) : ''}"></div>
+      <h2 style="color:var(--purple);font-size:26px;margin-bottom:18px">${p ? '✏️ 글 수정' : gal ? '📷 활동 사진 올리기' : '✏️ ' + BOARDS[b].name + ' 글쓰기'}</h2>
+      <div class="fld"><input class="in ttl" id="wTitle" maxlength="100" required placeholder="제목을 입력해 주세요" value="${p ? esc(p.title) : ''}"></div>
       ${b === 'notice' ? `<label class="chk"><input type="checkbox" id="wPin" ${p && p.pinned ? 'checked' : ''}> 📌 중요 공지 (목록 맨 위에 보여요)</label>` : ''}
-      <div class="fld"><label for="wBody">${gal ? '설명 (선택)' : '내용'}</label><textarea class="in" id="wBody" maxlength="20000" ${gal ? 'style="min-height:120px"' : ''}>${p ? esc(p.body) : ''}</textarea></div>
-      ${p ? `<p class="help" style="margin-bottom:14px">첨부한 ${gal ? '사진' : '파일'}은 수정할 수 없어요. 바꾸려면 글을 삭제하고 다시 올려 주세요.</p>` : `
-      <div class="fld"><label>${gal ? `사진 (최대 ${MAX_IMAGES}장)` : BOARDS[b].mixed ? `사진·파일 (사진 최대 ${MAX_IMAGES}장은 글에 바로 보여요 · PDF 등 파일은 ${MAX_FILES}개, 파일당 10MB)` : `첨부 파일 (선택 · 최대 ${MAX_FILES}개, 파일당 10MB)`}</label>
-        <div class="drop" id="drop"><b>여기를 눌러 ${gal ? '사진을' : BOARDS[b].mixed ? '사진·파일을' : '파일을'} 고르거나</b><br>끌어다 놓으세요</div>
-        <input type="file" id="wFile" class="hide" multiple ${gal ? 'accept="image/*"' : ''}>
-        <div class="${gal ? 'tlist' : 'flist'}" id="picked"></div>
-        ${gal ? '<p class="help">사진은 올릴 때 알맞은 크기로 줄여져요. 승인된 회원만 볼 수 있어요.</p>' : ''}
+      <div class="ed">
+        <div class="tb" id="tb">
+          <button type="button" class="tb-photo" data-c="photo" title="사진 넣기">📷 사진</button>
+          <span class="sep"></span>
+          <select data-c="block" title="문단 모양" aria-label="문단 모양">
+            <option value="P">본문</option><option value="H2">큰 제목</option><option value="H3">소제목</option><option value="BLOCKQUOTE">인용구</option>
+          </select>
+          <select data-c="size" title="글자 크기" aria-label="글자 크기">
+            <option value="">크기</option><option value="13px">작게</option><option value="16px">보통</option><option value="20px">크게</option><option value="26px">아주 크게</option>
+          </select>
+          <span class="sep"></span>
+          <button type="button" data-c="bold" title="굵게"><b>가</b></button>
+          <button type="button" data-c="italic" title="기울임"><i>가</i></button>
+          <button type="button" data-c="underline" title="밑줄"><u>가</u></button>
+          <button type="button" data-c="strikeThrough" title="취소선"><s>가</s></button>
+          <span class="pop"><button type="button" data-c="colorMenu" title="글자 색"><span class="cA">가</span>▾</button>
+            <span class="pal">${COLORS.map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="글자 색 ${c}"></button>`).join('')}</span></span>
+          <span class="pop"><button type="button" data-c="markMenu" title="형광펜"><span class="cM">가</span>▾</button>
+            <span class="pal">${MARKS.map(c => `<button type="button" data-mark="${c}" style="background:${c}" aria-label="형광펜 ${c}"></button>`).join('')}<button type="button" data-mark="transparent" class="none" aria-label="형광펜 지우기">✕</button></span></span>
+          <span class="sep"></span>
+          <button type="button" data-c="justifyLeft" title="왼쪽 정렬">⇤</button>
+          <button type="button" data-c="justifyCenter" title="가운데 정렬">≡</button>
+          <button type="button" data-c="justifyRight" title="오른쪽 정렬">⇥</button>
+          <span class="sep"></span>
+          <button type="button" data-c="insertUnorderedList" title="글머리 목록">•</button>
+          <button type="button" data-c="insertOrderedList" title="번호 목록">1.</button>
+          <button type="button" data-c="insertHorizontalRule" title="구분선">―</button>
+          <button type="button" data-c="link" title="링크 넣기">🔗</button>
+          <span class="sep"></span>
+          <button type="button" data-c="undo" title="되돌리기">↶</button>
+          <button type="button" data-c="redo" title="다시 하기">↷</button>
+        </div>
+        <div class="edit rich" id="wEd" contenteditable="true" data-ph="${gal ? '활동 이야기를 적고, 📷 사진 버튼으로 글 사이사이에 사진을 넣어 보세요.' : '내용을 입력해 주세요. 📷 사진 버튼으로 글 사이에 사진을 넣을 수 있어요.'}"></div>
+        <input type="file" id="wImg" class="hide" multiple accept="image/*">
+      </div>
+      <p class="help">사진은 끌어다 놓거나 붙여 넣어도 돼요. 한 글에 최대 ${MAX_IMAGES}장, 올릴 때 알맞은 크기로 줄여져요.${gal ? ' 갤러리 사진은 승인된 회원만 볼 수 있어요.' : ''}</p>
+      ${gal ? '' : p ? ((p.files || []).length ? `<p class="help" style="margin-top:10px">📎 첨부 파일 ${p.files.length}개는 그대로 유지돼요.</p>` : '') : `
+      <div class="fld" style="margin-top:18px"><label>📎 첨부 파일 (선택 · 최대 ${MAX_FILES}개, 파일당 10MB)</label>
+        <div class="drop" id="drop"><b>여기를 눌러 파일을 고르거나</b> 끌어다 놓으세요</div>
+        <input type="file" id="wFile" class="hide" multiple>
+        <div class="flist" id="picked"></div>
       </div>`}
       <div class="bar hide" id="bar"><i></i></div>
       <div class="msg" id="wMsg"></div>
-      <button class="btn btn-main" id="wBtn" style="width:100%">${p ? '수정 저장' : '올리기'}</button>
+      <button class="btn btn-main" id="wBtn" style="width:100%">${p ? '수정 저장' : '등록'}</button>
     </form>`;
 }
-function writeView(b){
-  const gal = b === 'gallery', mix = !!BOARDS[b].mixed;
-  const isImg = f => /^image\/(jpeg|png|gif|webp|bmp)/.test(f.type);
-  V.innerHTML = formHTML(b);
-  let picked = [];   // {file, thumbUrl}
-  const pick = files => {
-    for(const f of files){
-      if(gal && !/^image\//.test(f.type)) { toast(`${f.name}: 사진 파일만 올릴 수 있어요`); continue }
-      if(mix){   // 사진은 글 안에 보이고(크기 자동 조절), 다른 파일은 첨부로
-        const img = isImg(f), cnt = picked.filter(x => x.img === img).length;
-        if(!img && f.size > MAX_FILE){ toast(`${f.name}: 10MB가 넘어요`); continue }
-        if(cnt >= (img ? MAX_IMAGES : MAX_FILES)){ toast(img ? `사진은 최대 ${MAX_IMAGES}장까지예요` : `파일은 최대 ${MAX_FILES}개까지예요`); continue }
-        picked.push({ file: f, img }); continue;
-      }
-      if(!gal && f.size > MAX_FILE){ toast(`${f.name}: 10MB가 넘어요`); continue }
-      if(picked.length >= (gal ? MAX_IMAGES : MAX_FILES)){ toast(`최대 ${gal ? MAX_IMAGES : MAX_FILES}개까지예요`); break }
-      const item = { file: f };
-      if(gal){ item.url = URL.createObjectURL(f); urls.push(item.url) }
-      picked.push(item);
-    }
-    draw();
-  };
-  const draw = () => {
-    $('picked').innerHTML = picked.map((x, i) => gal
-      ? `<div style="background-image:url('${x.url}')"><button type="button" data-rm="${i}" aria-label="빼기">×</button></div>`
-      : `<div>${x.img ? '🖼️' : fileIcon(x.file.name)}<span>${esc(x.file.name)}</span><small>${x.img ? '글에 바로 보여요' : fmtSize(x.file.size)}</small><button type="button" data-rm="${i}">빼기</button></div>`).join('');
-  };
-  $('drop').onclick = () => $('wFile').click();
-  $('wFile').onchange = e => { pick([...e.target.files]); e.target.value = '' };
-  $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('on') };
-  $('drop').ondragleave = () => $('drop').classList.remove('on');
-  $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('on'); pick([...e.dataTransfer.files]) };
-  $('picked').onclick = e => { const r = e.target.closest('[data-rm]'); if(r){ picked.splice(+r.dataset.rm, 1); draw() } };
 
+/* 예전 방식 글(본문 + 사진 따로)을 편집기 내용으로 바꿔요 */
+function legacyHTML(p){
+  return (p.body ? `<p>${richText(p.body)}</p>` : '')
+    + (p.images || []).map(m => `<p><img data-fid="${m.fileId}" data-w="${m.w || ''}" data-h="${m.h || ''}"></p>`).join('');
+}
+/* 편집기·글 보기의 사진(data-fid)을 실제 사진으로 채워요 */
+function fillImages(root, images){
+  const meta = Object.fromEntries((images || []).map(m => [m.fileId, m]));
+  root.querySelectorAll('img[data-fid]').forEach(async img => {
+    const m = meta[img.dataset.fid];
+    if(img.dataset.w && img.dataset.h) img.style.aspectRatio = `${img.dataset.w}/${img.dataset.h}`;
+    img.classList.add('loading');
+    if(!m){ img.alt = '사진을 찾을 수 없어요'; return }
+    try{ const u = URL.createObjectURL(await downloadBlob(m)); urls.push(u); img.src = u; img.classList.remove('loading') }
+    catch(e){ img.alt = '사진을 불러오지 못했어요' }
+  });
+}
+/* 목록용 작은 사진: 편집기에 보이는 첫 사진으로 만들어요 */
+async function thumbOf(img){
+  try{ await img.decode() }catch(e){}
+  const w = img.naturalWidth, h = img.naturalHeight; if(!w) return '';
+  const s = Math.min(1, 400 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * s); c.height = Math.round(h * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.65);
+}
+
+function editorView(b, p){
+  const gal = b === 'gallery';
+  V.innerHTML = formHTML(b, p);
+  const ed = $('wEd');
+  const local = new Map();   // 새로 넣은 사진: key → {blob, w, h}
+  let picked = [];           // 첨부 파일
+  let saved = null;          // 마지막 커서 위치
+
+  document.execCommand('defaultParagraphSeparator', false, 'p');
+  document.execCommand('styleWithCSS', false, true);
+  ed.innerHTML = p ? sanitizeHTML(p.html || legacyHTML(p)) : '<p><br></p>';
+  if(p) fillImages(ed, p.images);
+
+  /* 커서 위치 기억 (도구 버튼을 눌러도 글 쓰던 자리에 넣으려고) */
+  const keep = () => { const s = getSelection(); if(s.rangeCount && ed.contains(s.anchorNode)) saved = s.getRangeAt(0).cloneRange() };
+  const back = () => { ed.focus(); if(saved){ const s = getSelection(); s.removeAllRanges(); s.addRange(saved) } };
+  ed.addEventListener('keyup', keep); ed.addEventListener('mouseup', keep); ed.addEventListener('input', keep);
+
+  const imgCount = () => ed.querySelectorAll('img').length;
+  async function addImages(files){
+    const list = [...files].filter(f => /^image\//.test(f.type));
+    if(!list.length) return;
+    back();
+    for(const f of list){
+      if(imgCount() >= MAX_IMAGES){ toast(`사진은 한 글에 ${MAX_IMAGES}장까지예요`); break }
+      msg('사진을 넣는 중…', true);
+      try{
+        const x = await prepareImage(f);
+        const key = 'n' + Math.random().toString(36).slice(2, 10);
+        const u = URL.createObjectURL(x.blob); urls.push(u);
+        local.set(key, x);
+        document.execCommand('insertHTML', false, `<p><img src="${u}" data-local="${key}" data-w="${x.w}" data-h="${x.h}"></p><p><br></p>`);
+      }catch(e){ console.warn(e); toast(`${f.name}: 사진을 읽지 못했어요`) }
+    }
+    msg(''); keep();
+  }
+
+  /* 도구 막대 */
+  $('tb').addEventListener('mousedown', e => { if(e.target.closest('button')) e.preventDefault() });   // 글 선택이 풀리지 않게
+  $('tb').addEventListener('click', e => {
+    const t = e.target.closest('button'); if(!t) return;
+    document.querySelectorAll('.pop.on').forEach(x => { if(!x.contains(t)) x.classList.remove('on') });
+    if(t.dataset.color){ back(); document.execCommand('foreColor', false, t.dataset.color); t.closest('.pop').classList.remove('on'); return keep() }
+    if(t.dataset.mark){ back(); document.execCommand('hiliteColor', false, t.dataset.mark); t.closest('.pop').classList.remove('on'); return keep() }
+    const c = t.dataset.c; if(!c) return;
+    if(c === 'photo') return $('wImg').click();
+    if(c === 'colorMenu' || c === 'markMenu') return t.closest('.pop').classList.toggle('on');
+    back();
+    if(c === 'link'){
+      const url = prompt('연결할 주소를 넣어 주세요 (https://로 시작)', 'https://');
+      if(!url || !/^https?:\/\/\S+$/.test(url)) return;
+      if(getSelection().isCollapsed) document.execCommand('insertHTML', false, `<a href="${esc(url)}">${esc(url)}</a>&nbsp;`);
+      else document.execCommand('createLink', false, url);
+    } else document.execCommand(c, false, null);
+    keep();
+  });
+  $('tb').addEventListener('change', e => {
+    const s = e.target; back();
+    if(s.dataset.c === 'block') document.execCommand('formatBlock', false, s.value);
+    if(s.dataset.c === 'size' && s.value){
+      document.execCommand('styleWithCSS', false, false);
+      document.execCommand('fontSize', false, '7');
+      ed.querySelectorAll('font[size="7"]').forEach(f => { const sp = document.createElement('span'); sp.style.fontSize = s.value; sp.append(...f.childNodes); f.replaceWith(sp) });
+      document.execCommand('styleWithCSS', false, true);
+      s.value = '';
+    }
+    keep();
+  });
+  document.addEventListener('click', e => { if(!e.target.closest('.pop')) document.querySelectorAll('.pop.on').forEach(x => x.classList.remove('on')) });
+
+  $('wImg').onchange = e => { addImages(e.target.files); e.target.value = '' };
+  /* 붙여넣기: 사진은 사진으로, 글은 안전하게 거른 뒤 */
+  ed.addEventListener('paste', e => {
+    const cd = e.clipboardData; if(!cd) return;
+    const imgs = [...cd.files].filter(f => /^image\//.test(f.type));
+    e.preventDefault(); keep();
+    if(imgs.length) return addImages(imgs);
+    const h = cd.getData('text/html');
+    if(h) document.execCommand('insertHTML', false, sanitizeHTML(h));
+    else document.execCommand('insertText', false, cd.getData('text/plain'));
+  });
+  ed.addEventListener('dragover', e => { if([...e.dataTransfer.types].includes('Files')){ e.preventDefault(); ed.classList.add('on') } });
+  ed.addEventListener('dragleave', () => ed.classList.remove('on'));
+  ed.addEventListener('drop', e => {
+    if(!e.dataTransfer.files.length) return;
+    e.preventDefault(); ed.classList.remove('on');
+    const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+    if(r){ saved = r }
+    addImages(e.dataTransfer.files);
+  });
+  /* 사진 누르면 선택 표시 (Delete·Backspace로 지울 수 있어요) */
+  ed.addEventListener('click', e => {
+    ed.querySelectorAll('img.sel').forEach(x => x.classList.remove('sel'));
+    if(e.target.tagName === 'IMG'){ e.target.classList.add('sel'); const r = document.createRange(); r.selectNode(e.target); const s = getSelection(); s.removeAllRanges(); s.addRange(r); keep() }
+  });
+
+  /* 첨부 파일 (새 글, 갤러리 제외) */
+  if($('drop')){
+    const drawFiles = () => {
+      $('picked').innerHTML = picked.map((x, i) => `<div>${fileIcon(x.name)}<span>${esc(x.name)}</span><small>${fmtSize(x.size)}</small><button type="button" data-rm="${i}">빼기</button></div>`).join('');
+    };
+    const pickFiles = files => {
+      for(const f of files){
+        if(f.size > MAX_FILE){ toast(`${f.name}: 10MB가 넘어요`); continue }
+        if(picked.length >= MAX_FILES){ toast(`최대 ${MAX_FILES}개까지예요`); break }
+        picked.push(f);
+      }
+      drawFiles();
+    };
+    $('drop').onclick = () => $('wFile').click();
+    $('wFile').onchange = e => { pickFiles([...e.target.files]); e.target.value = '' };
+    $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('on') };
+    $('drop').ondragleave = () => $('drop').classList.remove('on');
+    $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('on'); pickFiles([...e.dataTransfer.files]) };
+    $('picked').onclick = e => { const r = e.target.closest('[data-rm]'); if(r){ picked.splice(+r.dataset.rm, 1); drawFiles() } };
+  }
+
+  /* 저장 */
   $('wf').onsubmit = async e => {
     e.preventDefault();
-    const title = $('wTitle').value.trim(), body = $('wBody').value.trim();
+    const title = $('wTitle').value.trim();
+    const text = ed.innerText.replace(/ /g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    const imgEls = [...ed.querySelectorAll('img[data-fid], img[data-local]')];
     if(!title) return msg('제목을 입력해 주세요.');
-    if(!gal && !body && !(mix && picked.length)) return msg(mix ? '내용을 쓰거나 사진·파일을 올려 주세요.' : '내용을 입력해 주세요.');
-    if(gal && !picked.length) return msg('사진을 한 장 이상 골라 주세요.');
-    $('wBtn').disabled = true; $('bar').classList.remove('hide');
-    const done = [];
+    if(gal && !imgEls.length) return msg('사진을 한 장 이상 넣어 주세요.');
+    if(!gal && !text && !imgEls.length) return msg('내용을 입력해 주세요.');
+    if(ed.querySelector('img.loading')) return msg('사진을 아직 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+    $('wBtn').disabled = true; $('bar').classList.remove('hide'); bar(0);
+    const uploaded = [];
     try{
-      const data = { title, body, authorName: myName() };
-      if(b === 'notice') data.pinned = $('wPin').checked;
-      if(mix){
-        const imgs = picked.filter(x => x.img), others = picked.filter(x => !x.img);
-        if(imgs.length) msg('사진을 준비하고 있어요…', true);
-        const prepared = [];
-        for(const x of imgs) prepared.push(await prepareImage(x.file));
-        const total = prepared.reduce((s, x) => s + x.blob.size, 0) + others.reduce((s, x) => s + x.file.size, 0) || 1; let sent = 0;
-        data.images = []; data.files = [];
-        for(const [i, x] of prepared.entries()){
-          msg(`사진 올리는 중… (${i + 1}/${prepared.length})`, true);
-          const m = await uploadBlob(b, x.blob, `photo${i + 1}.jpg`, 'image/jpeg', n => bar((sent += n) / total));
-          done.push(m); data.images.push({ fileId: m.fileId, chunks: m.chunks, size: m.size, type: m.type, name: m.name, w: x.w, h: x.h });
-        }
-        if(prepared.length) data.cover = prepared[0].thumb;
-        for(const [i, x] of others.entries()){
-          msg(`파일 올리는 중… (${i + 1}/${others.length}) ${x.file.name}`, true);
-          const m = await uploadBlob(b, x.file, x.file.name, x.file.type, n => bar((sent += n) / total));
-          done.push(m); data.files.push(m);
-        }
-      } else if(gal){
-        msg('사진을 준비하고 있어요…', true);
-        const prepared = [];
-        for(const x of picked) prepared.push(await prepareImage(x.file));
-        const total = prepared.reduce((s, x) => s + x.blob.size, 0); let sent = 0;
-        data.images = [];
-        for(const [i, x] of prepared.entries()){
-          msg(`사진 올리는 중… (${i + 1}/${prepared.length})`, true);
-          const m = await uploadBlob(b, x.blob, `photo${i + 1}.jpg`, 'image/jpeg', n => bar((sent += n) / total));
-          done.push(m); data.images.push({ fileId: m.fileId, chunks: m.chunks, size: m.size, type: m.type, name: m.name, w: x.w, h: x.h });
-        }
-        data.cover = prepared[0].thumb;
-      } else {
-        const total = picked.reduce((s, x) => s + x.file.size, 0) || 1; let sent = 0;
-        data.files = [];
-        for(const [i, x] of picked.entries()){
-          msg(`파일 올리는 중… (${i + 1}/${picked.length}) ${x.file.name}`, true);
-          const m = await uploadBlob(b, x.file, x.file.name, x.file.type, n => bar((sent += n) / total));
-          done.push(m); data.files.push(m);
-        }
+      const oldMeta = Object.fromEntries(((p && p.images) || []).map(m => [m.fileId, m]));
+      const news = imgEls.filter(i => i.dataset.local);
+      const total = news.reduce((s, i) => s + local.get(i.dataset.local).blob.size, 0)
+                  + picked.reduce((s, f) => s + f.size, 0) || 1;
+      let sent = 0;
+      const cover = imgEls.length ? await thumbOf(imgEls[0]) : '';
+      // 1) 새 사진 올리기
+      for(const [k, img] of news.entries()){
+        msg(`사진 올리는 중… (${k + 1}/${news.length})`, true);
+        const x = local.get(img.dataset.local);
+        const m = await uploadBlob(b, x.blob, `photo${k + 1}.jpg`, 'image/jpeg', n => bar((sent += n) / total));
+        uploaded.push(m);
+        oldMeta[m.fileId] = { fileId: m.fileId, chunks: m.chunks, size: m.size, type: m.type, name: m.name, w: x.w, h: x.h };
+        img.dataset.fid = m.fileId;
       }
+      // 2) 첨부 파일 올리기
+      const files = [];
+      for(const [k, f] of picked.entries()){
+        msg(`파일 올리는 중… (${k + 1}/${picked.length}) ${f.name}`, true);
+        const m = await uploadBlob(b, f, f.name, f.type, n => bar((sent += n) / total));
+        uploaded.push(m); files.push(m);
+      }
+      // 3) 글 저장 (사진은 순서대로 목록도 함께)
+      const images = imgEls.map(i => oldMeta[i.dataset.fid]).filter(Boolean);
+      const html = sanitizeHTML(ed.innerHTML);
+      if(html.length > 200000) throw Object.assign(new Error('too long'), { code: 'too-long' });
+      const data = { title, body: text.slice(0, 20000), html, images, cover };
+      if(b === 'notice') data.pinned = $('wPin').checked;
       msg('저장하는 중…', true); bar(1);
-      const id = await createPost(b, data);
-      toast('올렸어요!'); location.hash = `${b}/${id}`;
+      let id;
+      if(p){
+        data.authorName = p.authorName;
+        await updatePost(b, p.id, data); id = p.id;
+        // 글에서 뺀 예전 사진은 저장 공간에서도 지워요
+        const keepIds = new Set(images.map(m => m.fileId));
+        for(const m of p.images || []) if(!keepIds.has(m.fileId)) deleteBlob(m).catch(() => {});
+      } else {
+        data.authorName = myName(); data.files = files;
+        id = await createPost(b, data);
+      }
+      toast(p ? '수정했어요' : '등록했어요!'); location.hash = `${b}/${id}`;
     }catch(err){
       console.warn(err);
-      for(const m of done) deleteBlob(m).catch(() => {});
-      msg(err.code === 'permission-denied' ? '권한이 없어요. 승인된 선생님·관리자 계정인지 확인해 주세요.' : '올리지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+      for(const m of uploaded) deleteBlob(m).catch(() => {});
+      ed.querySelectorAll('img[data-local]').forEach(i => { if(!(p && (p.images || []).some(m => m.fileId === i.dataset.fid))) delete i.dataset.fid });
+      msg(err.code === 'permission-denied' ? '권한이 없어요. 승인된 선생님·관리자 계정인지 확인해 주세요.'
+        : err.code === 'too-long' ? '글이 너무 길어요. 조금 줄여 주세요.'
+        : '올리지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
       $('wBtn').disabled = false; $('bar').classList.add('hide');
     }
   };
+  if(!p) $('wTitle').focus();
 }
+function writeView(b){ editorView(b, null) }
 async function editView(b, id){
   V.innerHTML = `<div class="empty">불러오는 중…</div>`;
   const p = await getPost(b, id).catch(() => null);
   if(!p || !canEdit(b, p)){ V.innerHTML = `<a class="back" href="#${b}">← 목록으로</a><div class="panel empty">수정할 수 없는 글이에요.</div>`; return }
-  V.innerHTML = formHTML(b, p);
-  $('wf').onsubmit = async e => {
-    e.preventDefault();
-    const title = $('wTitle').value.trim(), body = $('wBody').value.trim();
-    if(!title) return msg('제목을 입력해 주세요.');
-    $('wBtn').disabled = true;
-    try{
-      const data = { title, body, authorName: p.authorName };
-      if(b === 'notice') data.pinned = $('wPin').checked;
-      await updatePost(b, id, data); toast('수정했어요'); location.hash = `${b}/${id}`;
-    }catch(err){ console.warn(err); msg('저장하지 못했어요.'); $('wBtn').disabled = false }
-  };
+  editorView(b, p);
 }
 function msg(t, ok){ const m = $('wMsg'); if(m){ m.textContent = t; m.className = 'msg' + (ok ? ' ok' : '') } }
 function bar(r){ const i = document.querySelector('#bar i'); if(i) i.style.width = Math.min(100, Math.round(r * 100)) + '%' }
