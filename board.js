@@ -121,7 +121,7 @@ export async function prepareImage(file){
 /* ---------- 저장 공간 사용량 (관리자용) ---------- */
 // 모든 글의 사진·파일 크기를 더해서 계산해요. (글 목록만 읽어서 가벼워요)
 export async function storageUsage(){
-  const r = { bytes: 0, photos: 0, files: 0, posts: 0 };
+  const r = { bytes: 0, photos: 0, files: 0, posts: 0, chat: 0 };
   for(const b of Object.keys(BOARDS)){
     let last = null;
     do{
@@ -135,6 +135,11 @@ export async function storageUsage(){
       last = page.more ? page.last : null;
     }while(last);
   }
+  // 메신저로 보낸 사진·파일 (90일 보관)
+  try{
+    const s = await getDocs(collection(db, "chatfiles"));
+    s.forEach(d => { r.chat++; r.bytes += d.data().size || 0 });
+  }catch(e){}
   return r;
 }
 

@@ -178,7 +178,7 @@
 
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp } from './fb.js';
-import { storageUsage, QUOTA, fmtSize } from './board.js?v=7';
+import { storageUsage, QUOTA, fmtSize } from './board.js?v=8';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -435,7 +435,7 @@ async function loadUsage(){
   try{
     const u = await storageUsage();
     const pct = Math.min(100, u.bytes / QUOTA * 100);
-    $('uText').innerHTML = `사진 <b>${u.photos.toLocaleString()}</b>장 · 파일 <b>${u.files.toLocaleString()}</b>개 · <b>${fmtSize(u.bytes)}</b> / 1GB (${pct < 1 ? pct.toFixed(1) : Math.round(pct)}%)`;
+    $('uText').innerHTML = `사진 <b>${u.photos.toLocaleString()}</b>장 · 파일 <b>${u.files.toLocaleString()}</b>개 · 메신저 <b>${u.chat.toLocaleString()}</b>개 · <b>${fmtSize(u.bytes)}</b> / 1GB (${pct < 1 ? pct.toFixed(1) : Math.round(pct)}%)`;
     $('uBar').style.width = Math.max(pct, 0.5) + '%';
     $('uBar').className = pct >= 80 ? 'full' : pct >= 60 ? 'warn' : '';
     const left = Math.max(0, Math.floor((QUOTA - u.bytes) / 150000));
