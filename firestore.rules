@@ -97,7 +97,7 @@ service cloud.firestore {
       // 본인 정보는 본인과 관리자만 볼 수 있어요
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
-      // 가입 신청: 본인 문서만, 학부모·선생님은 반드시 '승인 대기'로
+      // 가입 신청: 본인 문서만, 누구나 '승인 대기'로
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'email', 'type', 'status', 'via', 'createdAt'])
         && request.resource.data.name is string
@@ -109,11 +109,9 @@ service cloud.firestore {
           || (request.resource.data.via == 'naver' && uid.matches('naver_.+')
               && request.resource.data.email is string && request.resource.data.email.size() <= 100)
         )
-        && request.resource.data.type in ['학부모', '선생님', '자원봉사자', '후원자', '지역주민']
-        && (
-          (request.resource.data.type in ['학부모', '선생님'] && request.resource.data.status == 'pending')
-          || (!(request.resource.data.type in ['학부모', '선생님']) && request.resource.data.status == 'approved')
-        )
+        // 회원 구분은 관리자가 승인하면서 정해요: 가입할 때는 비워 두고, 모두 '승인 대기'로
+        && request.resource.data.type == ''
+        && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == request.time;
 
       // 본인은 이름만 바꿀 수 있어요. 회원 구분·승인 상태는 관리자만.

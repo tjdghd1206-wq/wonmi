@@ -663,18 +663,16 @@
     <!-- 회원가입 -->
     <form id="fSignup" class="hide" onsubmit="return doSignup(event)">
       <h3 class="mtitle" style="padding:0">회원가입</h3>
-      <p class="mdesc" style="padding:0 0 14px"><b>학부모·선생님</b>은 센터 승인 후 이용할 수 있어요.</p>
+      <p class="mdesc" style="padding:0 0 14px">가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.</p>
       <div class="nv-only hide">
         <button type="button" class="btn-naver" onclick="naverGo()"><span class="n">N</span> 네이버로 간편 가입</button>
         <div class="or" style="margin:14px 0">또는 이메일로 가입</div>
       </div>
       <div class="fld"><label for="sName">이름</label><input id="sName" autocomplete="name" required maxlength="20"></div>
-      <div class="fld"><label for="sType">회원 구분</label>
-        <select id="sType"><option>학부모</option><option>선생님</option><option>자원봉사자</option><option>후원자</option><option>지역주민</option></select></div>
       <div class="fld"><label for="sEmail">이메일 (로그인 아이디로 써요)</label><input id="sEmail" type="email" autocomplete="email" required></div>
       <div class="fld"><label for="sPw">비밀번호 (8자 이상)</label><input id="sPw" type="password" autocomplete="new-password" required minlength="8"></div>
       <div class="fld"><label for="sPw2">비밀번호 확인</label><input id="sPw2" type="password" autocomplete="new-password" required></div>
-      <label class="chk"><input type="checkbox" id="sAgree"> 개인정보(이름, 이메일, 회원 구분) 수집·이용에 동의합니다 (필수)</label>
+      <label class="chk"><input type="checkbox" id="sAgree"> 개인정보(이름, 이메일) 수집·이용에 동의합니다 (필수)</label>
       <div class="msg" id="sMsg"></div>
       <button class="btn btn-main" type="submit" id="sBtn">가입 신청</button>
       <div class="mfoot"><a href="#" onclick="showStep('fLogin');return false">← 로그인으로 돌아가기</a></div>
@@ -683,11 +681,9 @@
     <!-- 네이버 첫 가입 -->
     <form id="fJoin" class="hide" onsubmit="return doJoin(event)">
       <h3 class="mtitle" style="padding:0">네이버로 가입하기</h3>
-      <p class="mdesc" style="padding:0 0 14px">네이버 확인이 끝났어요. 아래 정보만 정하면 돼요.<br><b>학부모·선생님</b>은 센터 승인 후 이용할 수 있어요.</p>
+      <p class="mdesc" style="padding:0 0 14px">네이버 확인이 끝났어요. 이름만 적으면 돼요.<br>가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.</p>
       <div class="fld"><label for="jName">이름</label><input id="jName" autocomplete="name" required maxlength="20"></div>
-      <div class="fld"><label for="jType">회원 구분</label>
-        <select id="jType"><option>학부모</option><option>선생님</option><option>자원봉사자</option><option>후원자</option><option>지역주민</option></select></div>
-      <label class="chk"><input type="checkbox" id="jAgree"> 개인정보(이름, 이메일, 회원 구분) 수집·이용에 동의합니다 (필수)</label>
+      <label class="chk"><input type="checkbox" id="jAgree"> 개인정보(이름, 이메일) 수집·이용에 동의합니다 (필수)</label>
       <div class="msg" id="jMsg"></div>
       <button class="btn btn-main" type="submit" id="jBtn">가입 신청</button>
       <div class="mfoot"><a href="#" onclick="logout();return false">취소하고 로그아웃</a></div>
@@ -778,19 +774,19 @@ addEventListener('keydown', e => { if(e.key === 'Escape'){ closeAuth(); drawer(f
 /* 가입 신청 */
 async function doSignup(e){
   e.preventDefault();
-  const name=$id('sName').value.trim(), email=$id('sEmail').value.trim().toLowerCase(), pw=$id('sPw').value, type=$id('sType').value;
+  const name=$id('sName').value.trim(), email=$id('sEmail').value.trim().toLowerCase(), pw=$id('sPw').value;
   if(!name) return msg('sMsg','이름을 입력해 주세요.');
   if(pw.length<8) return msg('sMsg','비밀번호는 8자 이상이어야 해요.');
   if(pw!==$id('sPw2').value) return msg('sMsg','비밀번호가 서로 달라요.');
   if(!$id('sAgree').checked) return msg('sMsg','개인정보 수집·이용에 동의해 주세요.');
   $id('sBtn').disabled = true; msg('sMsg','가입 신청 중이에요…', true);
   try{
-    const status = await signUp({ name, email, password:pw, type });
+    const status = await signUp({ name, email, password:pw });
     me = await refreshMember(); renderAuth();
     $id('fSignup').reset();
     $id('doneTitle').textContent = status === 'pending' ? '가입 신청이 접수됐어요' : '가입이 완료됐어요';
     $id('doneDesc').innerHTML = (status === 'pending'
-      ? `<b>${type}</b> 회원은 센터 확인 후 승인돼요.<br>승인되면 모든 기능을 이용할 수 있어요.`
+      ? `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.`
       : '환영해요! 이제 센터 소식을 함께 볼 수 있어요.')
       + `<br><br><small>${email} 으로 이메일 인증 메일을 보냈어요.</small>`;
     showStep('stepDone');
@@ -817,7 +813,7 @@ function showMyInfo(){
   const p = me.profile || {};
   $id('meInfo').innerHTML = `
     ${isNaverUser() ? `<div><span>가입 방법</span><b>네이버</b></div>` : `<div><span>이메일</span><b>${esc(me.user.email)}${me.user.emailVerified ? " ✅" : " <small>(인증 전)</small>"}</b></div>`}
-    <div><span>회원 구분</span><b>${esc(p.type || '-')}</b></div>
+    <div><span>회원 구분</span><b>${esc(p.type || '센터에서 정해요')}</b></div>
     <div><span>상태</span><b class="st-${p.status}">${STATUS_LABEL[p.status] || '회원 정보 없음'}</b></div>
     ${me.admin ? '<div><span>권한</span><b>관리자</b></div>' : ''}`;
   $id('mName').value = p.name || me.user.displayName || '';
@@ -844,7 +840,7 @@ function renderAuth(){
   document.querySelectorAll('[data-role="teacher"]').forEach(el => el.classList.toggle('hide', !teacher));
   document.querySelectorAll('[data-role="admin"]').forEach(el => el.classList.toggle('hide', !admin));
   const label = !user ? '' : profile
-    ? `${profile.name}(${profile.type}${profile.status !== 'approved' ? ' · ' + STATUS_LABEL[profile.status] : ''})`
+    ? `${profile.name}(${[profile.type, profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean).join(' · ') || '회원'})`
     : (user.email || "네이버 회원");
   document.querySelectorAll('.uname').forEach(el => el.textContent = label);
   // 헤더 내 계정 버튼: 이름 첫 글자, 메뉴 위쪽에 이름과 구분
@@ -872,16 +868,16 @@ function openJoin(){
 }
 async function doJoin(e){
   e.preventDefault();
-  const name = $id('jName').value.trim(), type = $id('jType').value;
+  const name = $id('jName').value.trim();
   if(!name) return msg('jMsg','이름을 입력해 주세요.');
   if(!$id('jAgree').checked) return msg('jMsg','개인정보 수집·이용에 동의해 주세요.');
   $id('jBtn').disabled = true;
   try{
-    const status = await naverJoin({ name, type, email: (naverInfo && naverInfo.email) || '' });
+    const status = await naverJoin({ name, email: (naverInfo && naverInfo.email) || '' });
     me = await refreshMember(); renderAuth();
     $id('doneTitle').textContent = status === 'pending' ? '가입 신청이 접수됐어요' : '가입이 완료됐어요';
     $id('doneDesc').innerHTML = status === 'pending'
-      ? `<b>${type}</b> 회원은 센터 확인 후 승인돼요.<br>승인되면 모든 기능을 이용할 수 있어요.<br><br><small>다음부터는 <b>네이버로 로그인</b>을 누르면 돼요.</small>`
+      ? `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.<br><br><small>다음부터는 <b>네이버로 로그인</b>을 누르면 돼요.</small>`
       : '환영해요! 다음부터는 <b>네이버로 로그인</b>을 누르면 돼요.';
     showStep('stepDone');
   }catch(err){ msg('jMsg', errMsg(err)) }

@@ -26,7 +26,7 @@ auth.languageCode = 'ko';
 export const db   = getFirestore(app);
 
 export const TYPES = ['학부모', '선생님', '자원봉사자', '후원자', '지역주민'];
-export const NEEDS_APPROVAL = ['학부모', '선생님'];      // 이 구분은 관리자 승인 후 이용
+export const NEEDS_APPROVAL = TYPES;               // 모든 회원은 관리자 승인 후 이용 (구분도 관리자가 정해요)
 export const STATUS_LABEL = { pending: '승인 대기', approved: '승인됨', rejected: '거절됨' };
 
 /* 로그인 상태가 바뀔 때마다 (user, profile, isAdmin) 를 알려 줘요 */
@@ -55,10 +55,10 @@ export async function isAdmin(){
 }
 
 /* 가입: 계정 만들기 → 회원 문서 저장 → 이메일 인증 메일 보내기 */
-export async function signUp({ name, email, password, type }){
+export async function signUp({ name, email, password }){
   const cred = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(cred.user, { displayName: name });
-  const status = NEEDS_APPROVAL.includes(type) ? 'pending' : 'approved';
+  const type = '', status = 'pending';            // 회원 구분은 관리자가 승인하면서 정해요
   await setDoc(doc(db, 'users', cred.user.uid), { name, email, type, status, via:'email', createdAt: serverTimestamp() });
   try{ await sendEmailVerification(cred.user) }catch(e){}
   return status;
@@ -99,8 +99,8 @@ export async function naverFinish(){
 }
 
 /* 네이버 회원 첫 가입: 회원 문서 만들기 */
-export async function naverJoin({ name, type, email }){
-  const status = NEEDS_APPROVAL.includes(type) ? 'pending' : 'approved';
+export async function naverJoin({ name, email }){
+  const type = '', status = 'pending';            // 회원 구분은 관리자가 승인하면서 정해요
   await setDoc(doc(db, 'users', auth.currentUser.uid), { name, email: email || '', type, status, via:'naver', createdAt: serverTimestamp() });
   return status;
 }
