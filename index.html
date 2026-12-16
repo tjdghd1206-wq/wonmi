@@ -24,14 +24,38 @@
   .fill{background:#FFF4C2;border-bottom:2px dashed #E6B800;padding:0 4px;border-radius:4px;color:var(--ink)}
   .hide{display:none!important}
 
-  /* ===== 상단 유틸바 (PC) ===== */
-  .topbar{background:var(--purple);color:#E9DDF7;font-size:13px}
-  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:38px}
-  .util{display:flex;align-items:center;gap:4px}
-  .util a,.util button{background:none;border:0;color:#E9DDF7;padding:4px 10px;border-radius:6px}
-  .util a:hover,.util button:hover{background:rgba(255,255,255,.12);color:#fff}
-  .util .who{color:#fff;font-weight:700;padding:0 10px}
-  .util .sep{opacity:.35}
+
+  /* ===== 헤더 오른쪽: 유튜브·카페 아이콘, 선생님 공간, 내 계정 ===== */
+  .hdr-r{display:flex;align-items:center;gap:8px}
+  .hico{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:#9A8AB0;transition:.15s}
+  .hico svg{width:19px;height:19px;fill:currentColor}
+  .hico b{font-size:15px;font-weight:900;font-family:Arial,sans-serif}
+  .hico:hover{color:#FF0033;border-color:#FFC2CC;background:#FFF5F7}
+  .hico.nv:hover{color:#03C75A;border-color:#B8EBCB;background:#F2FBF5}
+  .hvl{width:1px;height:22px;background:var(--line);margin:0 4px}
+  .hauth{display:flex;align-items:center;gap:4px}
+  .hlogin{background:none;border:0;color:var(--purple);font-weight:700;font-size:15px;padding:8px 10px;border-radius:10px}
+  .hlogin:hover{background:var(--rose)}
+  .hjoin{background:var(--pink);color:#fff;border:0;border-radius:22px;padding:9px 18px;font-weight:700;font-size:15px}
+  .hjoin:hover{filter:brightness(1.06)}
+  .hdd{position:relative}
+  .tpill{display:flex;align-items:center;gap:6px;background:#F3EBFB;color:var(--purple);border:0;border-radius:22px;padding:9px 15px;font-weight:700;font-size:14.5px;white-space:nowrap}
+  .tpill:hover,.hdd.on .tpill{background:#E9DCF8}
+  .tpill .car{font-size:11px;transition:.15s}
+  .hdd.on .car{transform:rotate(180deg)}
+  .mebtn{width:40px;height:40px;border-radius:50%;border:0;background:var(--purple);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .mebtn:hover,.hdd.on .mebtn{box-shadow:0 0 0 4px #E9DCF8}
+  .ddm{position:absolute;top:calc(100% + 10px);left:0;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 16px 36px rgba(94,58,140,.16);opacity:0;visibility:hidden;transform:translateY(6px);transition:.15s;z-index:60}
+  .ddm.right{left:auto;right:0;min-width:200px}
+  .hdd.on .ddm{opacity:1;visibility:visible;transform:none}
+  .ddm a,.ddm button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:9px;font-size:15px;white-space:nowrap;color:var(--ink)}
+  .ddm a:hover,.ddm button:hover{background:var(--rose);color:var(--pink)}
+  .ddm small{margin-left:auto;font-size:11.5px;background:#F3EBFB;color:var(--purple);border-radius:6px;padding:2px 7px}
+  .ddm .out{color:#C62842}
+  .ddsep{height:1px;background:var(--line);margin:6px 4px}
+  .ddh{padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .ddh b{display:block;font-size:15px;color:var(--ink)}
+  .ddh small{display:block;margin:2px 0 0;padding:0;background:none;color:#8A7AA0;font-size:12.5px}
 
   /* ===== 헤더 / GNB ===== */
   header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(94,58,140,.05)}
@@ -290,14 +314,15 @@
   @media (max-width:1023px){ .yt{grid-template-columns:1fr} .yt-list{display:grid;grid-template-columns:1fr 1fr} .yt-more{grid-column:1/-1} }
   @media (max-width:640px){ .yt-list{grid-template-columns:1fr} .yt-item img{width:116px} .yt-title{font-size:19px} }
   @media (max-width:1200px){
-    .gnb>li>a{padding:0 18px;font-size:16px}
-    .gnb>li>a::after{left:18px;right:18px}
+    .gnb>li>a{padding:0 14px;font-size:16px}
+    .gnb>li>a::after{left:14px;right:14px}
+    .hdr-r .hico{display:none} .hdr-r .hvl{display:none}
     .dash .wrap{grid-template-columns:1fr 1fr}
     .dash .info-box{grid-column:1/-1}
     .info-box .inner{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
   }
   @media (max-width:1023px){
-    .topbar,.gnb{display:none}
+    .gnb,.hdr-r{display:none}
     .burger{display:block}
     .nav{height:70px}
     .brand img{height:50px}
@@ -350,21 +375,6 @@
 </head>
 <body>
 
-<!-- 상단 유틸바 (PC) -->
-<div class="topbar">
-  <div class="wrap">
-    <span>아이들이 웃으며 자라는 우리 동네 두 번째 집</span>
-    <div class="util">
-      <span data-auth="out"><button onclick="openAuth()">로그인</button><span class="sep">|</span><button onclick="openSignup()">회원가입</button></span>
-      <span data-auth="in" class="hide"><span class="who"><span class="uname"></span>님</span><span class="sep">|</span><button onclick="showMyInfo()">내 정보</button><span class="sep">|</span><button onclick="logout()">로그아웃</button></span>
-      <span data-role="teacher" class="hide"><span class="sep">|</span><a href="talent.html">선생님 · 달란트 관리</a><span class="sep">|</span><a href="board.html#files">자료실</a></span>
-      <span data-role="admin" class="hide"><span class="sep">|</span><a href="admin.html">⚙ 관리자</a></span>
-      <span class="sep">|</span>
-      <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><span class="sep">|</span><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a>
-    </div>
-  </div>
-</div>
-
 <header>
   <div class="wrap nav">
     <a href="#" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
@@ -375,6 +385,30 @@
       <li><a href="#support">후원·봉사</a><div class="sub"><a href="#support">후원 안내</a><a href="#support">자원봉사</a></div></li>
       <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
     </ul>
+    <div class="hdr-r">
+      <a class="hico" href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener" title="유튜브" aria-label="센터 유튜브"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
+      <a class="hico nv" href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener" title="네이버 카페" aria-label="네이버 카페"><b>N</b></a>
+      <span class="hvl"></span>
+      <span data-auth="out" class="hauth"><button class="hlogin" onclick="openAuth()">로그인</button><button class="hjoin" onclick="openSignup()">회원가입</button></span>
+      <div class="hdd hide" data-role="teacher">
+        <button class="tpill" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false">🎓 선생님 공간 <span class="car">▾</span></button>
+        <div class="ddm">
+          <a href="talent.html">🪙 달란트 관리</a>
+          <a href="board.html#files">📁 선생님 자료실</a>
+          <a href="board.html#gallery/write">📷 갤러리에 사진 올리기</a>
+          <a href="board.html#notice/write">📢 공지 쓰기</a>
+          <div class="hide" data-role="admin"><div class="ddsep"></div><a href="admin.html">⚙ 회원 관리 <small>관리자</small></a></div>
+        </div>
+      </div>
+      <div class="hdd hide" data-auth="in">
+        <button class="mebtn" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false" aria-label="내 계정"><span class="uinit">?</span></button>
+        <div class="ddm right">
+          <div class="ddh"><b class="uname2"></b><small class="urole"></small></div>
+          <button onclick="ddClose();showMyInfo()">👤 내 정보</button>
+          <button class="out" onclick="ddClose();logout()">↪ 로그아웃</button>
+        </div>
+      </div>
+    </div>
     <button class="burger" aria-label="메뉴 열기" onclick="drawer(true)">☰</button>
   </div>
 </header>
@@ -813,6 +847,13 @@ function renderAuth(){
     ? `${profile.name}(${profile.type}${profile.status !== 'approved' ? ' · ' + STATUS_LABEL[profile.status] : ''})`
     : (user.email || "네이버 회원");
   document.querySelectorAll('.uname').forEach(el => el.textContent = label);
+  // 헤더 내 계정 버튼: 이름 첫 글자, 메뉴 위쪽에 이름과 구분
+  const nm = profile?.name || (user ? (user.email || '네이버 회원') : '');
+  document.querySelectorAll('.uinit').forEach(el => el.textContent = (nm.trim()[0] || '?').toUpperCase());
+  document.querySelectorAll('.uname2').forEach(el => el.textContent = profile ? profile.name + '님' : nm);
+  const role = [admin ? '관리자' : '', profile ? profile.type : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
+  document.querySelectorAll('.urole').forEach(el => el.textContent = [...new Set(role)].join(' · ') || '회원 정보 없음');
+  if(!user) ddClose();
   $id('galWrap').classList.toggle('locked', !(approved || admin));
   const lockP = document.querySelector('#galWrap .lock p');
   if(lockP) lockP.textContent = user && !(approved || admin) ? '센터 승인 후 활동 사진을 볼 수 있어요' : '로그인하면 활동 사진을 볼 수 있어요';
@@ -863,9 +904,20 @@ watchMember((user, profile, admin) => {
   if(user && !profile && isNaverUser() && !naverBusy && $id('fJoin').classList.contains('hide')) openJoin();
 });
 
+/* ---------- 헤더 드롭다운 (선생님 공간 · 내 계정) ---------- */
+function ddClose(except){
+  document.querySelectorAll('.hdd.on').forEach(d => { if(d !== except){ d.classList.remove('on'); d.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false') } });
+}
+function ddToggle(btn){
+  const d = btn.closest('.hdd'); ddClose(d);
+  const on = d.classList.toggle('on'); btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+document.addEventListener('click', e => { if(!e.target.closest('.hdd')) ddClose() });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') ddClose() });
+
 Object.assign(window, {
   openAuth: () => openM('fLogin'), openSignup: () => openM('fSignup'), closeAuth, showStep,
-  doLogin, doSignup, doReset, showMyInfo, saveMe, doResend, logout, naverGo, doJoin
+  doLogin, doSignup, doReset, showMyInfo, saveMe, doResend, logout, naverGo, doJoin, ddToggle, ddClose
 });
 
 /* ---------- 홈 공지사항 · 활동 갤러리 (홈페이지 게시판에서 불러오기) ---------- */
