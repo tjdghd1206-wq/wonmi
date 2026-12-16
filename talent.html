@@ -335,7 +335,7 @@
       <div>
         <div class="panel" style="margin-bottom:20px">
           <h3>백업 · 복원</h3>
-          <p class="help">달란트 기록은 <b>지금 이 컴퓨터의 이 브라우저에만</b> 저장돼요. 브라우저 기록을 지우거나 다른 컴퓨터를 쓰면 보이지 않으니, 주기적으로 백업 파일을 받아 두세요.</p>
+          <p class="help">달란트 기록은 <b>센터 공용 저장소</b>에 저장돼요. 승인된 선생님이라면 어느 기기에서든 같은 기록을 보고 고칠 수 있어요. 만일을 위해 가끔 백업 파일을 받아 두세요. 잠금 비밀번호는 기기마다 따로 정해요.</p>
           <div class="row2"><button class="btn btn-v" onclick="backup()">⬇ 백업 파일 받기</button><label class="btn btn-l">⬆ 백업 파일 불러오기<input type="file" accept=".json" class="hide" onchange="restore(this)"></label></div>
         </div>
         <div class="panel" style="margin-bottom:20px">
@@ -433,8 +433,13 @@ function load(){
   try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s) }catch(e){ if(mem) return mem }
   return JSON.parse(JSON.stringify(DEFAULT));
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)) }catch(e){ mem = D } }
+function save(){ if(window.cloudSave) window.cloudSave() }   // 바뀐 부분만 공용 저장소에 올려요
 let D = load();
+const OLD_LOCAL = JSON.parse(JSON.stringify(D));   // 예전에 이 기기에만 저장돼 있던 기록 (옮기기용)
+/* 잠금 비밀번호는 기기마다 따로 */
+const PIN_KEY = 'wm_talent_pin';
+const getPin = () => { try{ return localStorage.getItem(PIN_KEY) || OLD_LOCAL.pin || null }catch(e){ return null } };
+const setPin = h => { try{ localStorage.setItem(PIN_KEY, h) }catch(e){} };
 const SETTLE_DEFAULT = {unit:1000, mode:'ceil', min:5000, cap:30000};
 function fillDefaults(){
   D.settle = Object.assign({}, SETTLE_DEFAULT, D.settle || {});
@@ -459,7 +464,7 @@ let unlocked = false;
 function showLock(){
   $('lockForm').classList.remove('hide');
   $('app').classList.add('hide'); $('lockView').classList.remove('hide');
-  const first = !D.pin;
+  const first = !getPin();
   $('lockMsg').textContent = first ? '처음 사용하시네요! 선생님용 비밀번호를 정해 주세요 (4자 이상)' : '선생님 전용 페이지예요';
   $('pin2').classList.toggle('hide', !first); $('pin2').required = first;
   $('lockBtn').textContent = first ? '비밀번호 정하고 시작' : '들어가기';
@@ -469,11 +474,11 @@ function showLock(){
 $('lockForm').onsubmit = e => {
   e.preventDefault();
   const p = $('pin1').value;
-  if(!D.pin){
+  if(!getPin()){
     if(p.length < 4) return $('lockErr').textContent = '4자 이상으로 정해 주세요.';
     if(p !== $('pin2').value) return $('lockErr').textContent = '두 비밀번호가 달라요.';
-    D.pin = hash(p); save();
-  } else if(hash(p) !== D.pin){
+    setPin(hash(p));
+  } else if(hash(p) !== getPin()){
     return $('lockErr').textContent = '비밀번호가 맞지 않아요.';
   }
   unlocked = true;
@@ -697,11 +702,11 @@ function restore(input){
 }
 function changePin(){
   const p = $('newPin').value; if(p.length<4) return toast('4자 이상으로 정해 주세요', false);
-  D.pin = hash(p); save(); $('newPin').value=''; toast('비밀번호를 바꿨어요', false);
+  setPin(hash(p)); $('newPin').value=''; toast('비밀번호를 바꿨어요', false);
 }
 function resetAll(){
-  if(prompt('정말 모든 기록을 지우려면 "삭제"라고 입력하세요') !== '삭제') return;
-  const pin = D.pin; D = JSON.parse(JSON.stringify(DEFAULT)); D.pin = pin; fillDefaults(); sel.clear(); save(); render(); toast('모든 기록을 지웠어요', false);
+  if(prompt('모든 선생님이 함께 쓰는 공용 기록이 지워져요. 정말 지우려면 "삭제"라고 입력하세요') !== '삭제') return;
+  D = JSON.parse(JSON.stringify(DEFAULT)); delete D.pin; fillDefaults(); sel.clear(); save(); render(); toast('모든 기록을 지웠어요', false);
 }
 
 /* ====== 연말 정산 ====== */
@@ -808,7 +813,8 @@ function showGate(html){
 showGate('회원 정보를 확인하고 있어요…');
 </script>
 <script type="module">
-import { watchMember } from './fb.js';
+import { watchMember, db } from './fb.js';
+import { collection, doc, onSnapshot, writeBatch, deleteField } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 let opened = false;
 watchMember((user, profile) => {
   const teacher = profile && profile.status === 'approved' && profile.type === '선생님';
@@ -819,12 +825,76 @@ watchMember((user, profile) => {
       : profile.status === 'pending' ? '<b>센터 승인을 기다리고 있어요.</b><br>승인되면 이용할 수 있어요.'
       : profile.status === 'rejected' ? '가입이 승인되지 않았어요. 센터에 문의해 주세요.'
       : '회원 구분이 <b>선생님</b>인 회원만 이용할 수 있어요.';
+    if(unsub){ unsub(); unsub = null } ready = false; synced = null;
     return showGate('<b>선생님 회원만 이용할 수 있어요.</b><br>' + why);
   }
   document.querySelector('.teacher-name')?.remove();
   document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m teacher-name" style="color:var(--muted);font-size:14px">${esc(profile.name)} 선생님</span>`);
-  if(!opened){ opened = true; showLock() }
+  if(!opened){ opened = true; startCloud() }
 });
+
+/* ====== 공용 저장소 연결 ====== */
+// talent/meta        : 아동·상품·사유·정산 설정·정산 기록
+// talent/tx-YYYY-MM  : 그달의 지급·사용 기록 { t: { 기록id: [아동id, 금액, 사유, 시각] } }
+const META = ['kids','items','reasons','settle','settlements'];
+let synced = null, unsub = null, firstDone = false, ready = false;
+const clean = v => JSON.parse(JSON.stringify(v ?? null));
+const state = () => ({ meta: Object.fromEntries(META.map(f => [f, JSON.stringify(D[f])])), tx: new Map(D.tx.map(t => [t.id, ym(t.at)])) });
+
+function syncMark(s){
+  let el = document.getElementById('syncState');
+  if(!el){ document.querySelector('.hd h1').insertAdjacentHTML('afterend', '<span id="syncState" style="font-size:13px;font-weight:700;white-space:nowrap"></span>'); el = document.getElementById('syncState') }
+  el.textContent = s === 'saving' ? '☁ 저장 중…' : s === 'err' ? '⚠ 저장 안 됨' : '☁ 저장됨';
+  el.style.color = s === 'err' ? '#D23A3A' : 'var(--muted)';
+}
+
+window.cloudSave = async () => {
+  if(!synced) return;
+  const now = state(), batch = writeBatch(db); let n = 0;
+  const meta = {};
+  for(const f of META) if(now.meta[f] !== synced.meta[f]) meta[f] = clean(D[f]);
+  if(Object.keys(meta).length){ batch.set(doc(db, 'talent', 'meta'), meta, { merge:true }); n++ }
+  const months = {};
+  for(const t of D.tx) if(!synced.tx.has(t.id)) (months[ym(t.at)] ||= {})[t.id] = [t.kidId, Number(t.amt), t.reason || '', t.at];
+  for(const [id, m] of synced.tx) if(!now.tx.has(id)) (months[m] ||= {})[id] = deleteField();
+  for(const [m, t] of Object.entries(months)){ batch.set(doc(db, 'talent', 'tx-' + m), { t }, { merge:true }); n++ }
+  synced = now;
+  if(!n) return;
+  syncMark('saving');
+  try{ await batch.commit(); syncMark('ok') }
+  catch(e){ console.warn(e); syncMark('err'); toast('저장하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', false) }
+};
+
+function startCloud(){
+  showGate('달란트 기록을 불러오고 있어요…');
+  if(unsub) unsub();
+  unsub = onSnapshot(collection(db, 'talent'), { includeMetadataChanges:true }, snap => {
+    if(ready && !snap.docChanges().length){ if(!snap.metadata.hasPendingWrites) syncMark('ok'); return }   // 저장 완료 알림만 온 경우
+    const docs = {}; snap.forEach(d => docs[d.id] = d.data());
+    if(!docs.meta){ if(!snap.metadata.fromCache) firstRun(); return }
+    for(const f of META) if(docs.meta[f] !== undefined) D[f] = docs.meta[f];
+    const tx = [];
+    for(const [id, d] of Object.entries(docs)) if(id.startsWith('tx-'))
+      for(const [tid, v] of Object.entries(d.t || {})) tx.push({ id:tid, kidId:v[0], amt:v[1], reason:v[2], at:v[3] });
+    D.tx = tx.sort((a, b) => a.at - b.at);
+    fillDefaults(); synced = state();
+    if(!snap.metadata.hasPendingWrites) syncMark('ok');
+    if(!ready){ ready = true; showLock() }
+    else if(unlocked){ render(); if(curKid) renderDetail() }
+  }, err => { console.warn(err); showGate('<b>달란트 기록을 불러오지 못했어요.</b><br>승인된 선생님 계정인지 확인하고 새로고침해 주세요.') });
+}
+
+/* 처음 한 번: 공용 저장소가 비어 있을 때 (예전 기기 기록 옮기기) */
+async function firstRun(){
+  if(firstDone) return; firstDone = true;
+  const has = OLD_LOCAL.kids.length || OLD_LOCAL.tx.length;
+  const useOld = has && confirm(`이 기기에 예전 달란트 기록이 있어요.\n(아동 ${OLD_LOCAL.kids.length}명, 기록 ${OLD_LOCAL.tx.length}건)\n\n이 기록을 센터 공용 기록으로 옮길까요?\n[취소]를 누르면 빈 상태로 시작해요.`);
+  D = useOld ? Object.assign(JSON.parse(JSON.stringify(DEFAULT)), OLD_LOCAL) : JSON.parse(JSON.stringify(DEFAULT));
+  delete D.pin; fillDefaults();
+  synced = { meta:{}, tx:new Map() };   // 전부 새로 올리기
+  await window.cloudSave();
+  if(useOld){ try{ localStorage.setItem(KEY + '_moved', localStorage.getItem(KEY)); localStorage.removeItem(KEY) }catch(e){} }
+}
 </script>
 </body>
 </html>
