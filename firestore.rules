@@ -6,11 +6,20 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
 
-    // 관리자: config/admins 문서의 emails 목록에 있고, 이메일 인증을 마친 계정
-    function isAdmin() {
+    // 최고 관리자: config/admins 문서의 emails 목록에 있고, 이메일 인증을 마친 계정 (Firebase 콘솔에서만 바꿀 수 있어요)
+    function isOwner() {
       return signedIn()
         && request.auth.token.get('email_verified', false) == true
         && request.auth.token.get('email', '') in get(/databases/$(database)/documents/config/admins).data.emails;
+    }
+
+    // 관리자: 최고 관리자, 또는 관리자 페이지에서 '센터장'·'관리자'로 승인된 회원
+    function isAdmin() {
+      return isOwner()
+        || (signedIn()
+            && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'approved'
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.type in ['센터장', '관리자']);
     }
 
     function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
