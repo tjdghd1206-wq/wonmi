@@ -757,7 +757,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 function renderAuth(){
   const { user, profile, admin } = me;
   const approved = !!profile && profile.status === 'approved';
-  const teacher  = approved && profile.type === '선생님';
+  const teacher  = (approved && profile.type === '선생님') || admin;   // 관리자도 달란트 관리 가능
   document.querySelectorAll('[data-auth="out"]').forEach(el => el.classList.toggle('hide', !!user));
   document.querySelectorAll('[data-auth="in"]').forEach(el => el.classList.toggle('hide', !user));
   document.querySelectorAll('[data-role="teacher"]').forEach(el => el.classList.toggle('hide', !teacher));

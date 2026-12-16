@@ -816,8 +816,8 @@ showGate('회원 정보를 확인하고 있어요…');
 import { watchMember, db } from './fb.js';
 import { collection, doc, onSnapshot, writeBatch, deleteField } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 let opened = false;
-watchMember((user, profile) => {
-  const teacher = profile && profile.status === 'approved' && profile.type === '선생님';
+watchMember((user, profile, admin) => {
+  const teacher = (profile && profile.status === 'approved' && profile.type === '선생님') || admin;
   if(!teacher){
     opened = false;
     const why = !user ? '홈페이지에서 <b>로그인</b>해 주세요.'
@@ -829,7 +829,7 @@ watchMember((user, profile) => {
     return showGate('<b>선생님 회원만 이용할 수 있어요.</b><br>' + why);
   }
   document.querySelector('.teacher-name')?.remove();
-  document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m teacher-name" style="color:var(--muted);font-size:14px">${esc(profile.name)} 선생님</span>`);
+  document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m teacher-name" style="color:var(--muted);font-size:14px">${esc(profile?.name || "")} ${profile?.type === "선생님" ? "선생님" : "(관리자)"}</span>`);
   if(!opened){ opened = true; startCloud() }
 });
 
