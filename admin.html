@@ -118,7 +118,22 @@
       <input class="in grow" id="kq" placeholder="🔍 아동 이름 검색">
       <select class="in" id="kGrade"><option value="">모든 학년</option></select>
       <label class="em" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kShowOut"> 퇴소 아동도 보기</label>
+      <button class="btn no" id="kImportBtn" style="padding:10px 16px;color:var(--purple);border-color:var(--line)">📋 붙여넣기로 일괄 등록</button>
       <button class="btn ok" id="kAdd" style="padding:10px 16px">+ 아동 등록</button>
+    </div>
+    <div class="panel hide" id="kImport" style="padding:18px 20px;margin-bottom:16px">
+      <h3 style="color:var(--purple);font-size:22px;margin-bottom:6px">📋 붙여넣기로 일괄 등록</h3>
+      <p class="em" style="margin-bottom:10px">안심톡(입소자·아동관리 화면)의 표를 마우스로 <b>끌어서 선택 → Ctrl+C</b> 한 뒤 아래 칸에 <b>Ctrl+V</b> 해 주세요. 엑셀에서 복사해도 돼요.<br>이름·학년(초등부/중등부/고등부, 초3 등)·생년월일·성별만 가져오고, 나머지(등원 시각 등)는 버려요.</p>
+      <textarea class="in" id="kiText" style="width:100%;min-height:140px;font-size:13px" placeholder="여기에 붙여 넣기 (Ctrl+V)"></textarea>
+      <div class="acts" style="margin-top:10px;justify-content:flex-start"><button type="button" class="btn ok" id="kiParse" style="padding:9px 18px">읽어 오기</button><button type="button" class="btn del" id="kiClose">닫기</button></div>
+      <div id="kiPreview" class="hide" style="margin-top:14px">
+        <p class="em" id="kiSummary" style="margin-bottom:8px"></p>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th><input type="checkbox" id="kiAll" checked aria-label="모두 선택"></th><th>이름</th><th>학년</th><th>생년월일</th><th>성별</th><th></th></tr></thead>
+          <tbody id="kiRows"></tbody>
+        </table></div>
+        <div class="acts" style="margin-top:12px"><button type="button" class="btn ok" id="kiSave" style="padding:10px 20px">선택한 아동 등록</button></div>
+      </div>
     </div>
     <form class="panel hide" id="kForm" style="padding:18px 20px;margin-bottom:16px">
       <h3 id="kfTitle" style="color:var(--purple);font-size:22px;margin-bottom:12px">아동 등록</h3>
@@ -162,7 +177,7 @@
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp } from './fb.js';
 import { storageUsage, QUOTA, fmtSize } from './board.js?v=4';
-import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows = [], filter = 'pending';
@@ -323,6 +338,95 @@ $('kList').addEventListener('click', async e => {
   if(!confirm(`${k.name} 아동을 명단에서 삭제할까요?\n달란트 기록은 그대로 남아요. 센터를 그만둔 경우에는 삭제 대신 '퇴소'로 바꾸는 걸 권해요.`)) return;
   try{ await deleteDoc(doc(db, 'children', k.id)); toast('삭제했어요') }catch(err){ toast(errMsg(err)) }
 });
+
+/* ---------- 붙여넣기로 일괄 등록 (안심톡·엑셀 표) ---------- */
+// 표 한 줄에서 이름·학년·생년월일·성별만 골라내요. 등원 시각 같은 나머지는 버려요.
+const NOT_NAME = new Set(['초등부','중등부','고등부','전체그룹','등원','하원','미등원','결석','공결','캠프','남','여','남자','여자','재원','퇴소','이름','성명','학년','상태','사유','선택','전체','생년월일','생일','성별','그룹','번호','학교','비고','연락처','보호자','등원시간','하원시간','입소일','퇴소일','구분','반']);
+// 생년월일로 학년 계산 (3월에 새 학년, 초1 = 만 나이로 7살이 되는 해)
+function gradeFromBirth(birth){
+  const y = +birth.slice(0, 4); if(!y) return '';
+  const now = new Date(), schoolYear = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();
+  const n = schoolYear - y - 6;   // 1~12
+  return n >= 1 && n <= 12 ? GRADES[n - 1] : '';
+}
+const LEVEL = { '초등부':'초', '중등부':'중', '고등부':'고', '초등':'초', '중등':'중', '고등':'고' };
+function parseLine(line){
+  const cells = line.split(/\t|\s{2,}|,/).map(s => s.trim()).filter(Boolean);
+  if(!cells.length) return null;
+  let name = '', level = '', num = '', birth = '', gender = '';
+  for(const c of cells){
+    let m;
+    if(!level && LEVEL[c]) { level = LEVEL[c]; continue }
+    if(!num && (m = c.match(/^(초|중|고)(?:등학교|등)?\s*([1-6])(?:\s*학년)?$/))) { level = m[1]; num = m[2]; continue }
+    if(!num && (m = c.match(/^([1-6])\s*학년$/))) { num = m[1]; continue }
+    if(!birth && (m = c.match(/^((?:19|20)\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?\.?$/))) { birth = `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`; continue }
+    if(!gender && /^(남|여)(자)?$/.test(c)) { gender = c[0]; continue }
+    if(!name && /^[가-힣]{2,5}$/.test(c) && !NOT_NAME.has(c)) { name = c; continue }
+  }
+  if(!name) return null;
+  let grade = level && num ? level + num : '';
+  if(grade && !GRADES.includes(grade)) grade = '';
+  if(!grade && birth){ const g = gradeFromBirth(birth); if(g && (!level || g[0] === level)) grade = g }
+  return { name, grade, guess: !grade, level, birth, gender };
+}
+let kiList = [];
+$('kImportBtn').onclick = () => { $('kImport').classList.remove('hide'); $('kForm').classList.add('hide'); $('kiText').focus() };
+$('kiClose').onclick = () => { $('kImport').classList.add('hide'); $('kiText').value = ''; $('kiPreview').classList.add('hide'); kiList = [] };
+$('kiParse').onclick = () => {
+  const seen = new Set();
+  kiList = $('kiText').value.split(/\r?\n/).map(parseLine).filter(r => r && !seen.has(r.name) && seen.add(r.name));
+  const have = new Set(kids.map(k => k.name));
+  kiList.forEach(r => {
+    r.dup = have.has(r.name); r.on = !r.dup;
+    if(!r.grade) r.grade = (r.level || '초') + '1';   // 학년을 모르면 일단 1학년으로 두고 표시해요
+  });
+  if(!kiList.length){ $('kiPreview').classList.add('hide'); return toast('이름을 찾지 못했어요. 표를 다시 복사해 주세요') }
+  drawImport();
+  $('kiPreview').classList.remove('hide');
+};
+function drawImport(){
+  const on = kiList.filter(r => r.on).length, guess = kiList.filter(r => r.on && r.guess).length, dup = kiList.filter(r => r.dup).length;
+  $('kiSummary').innerHTML = `<b>${kiList.length}명</b>을 찾았어요 · 등록할 아동 <b>${on}명</b>`
+    + (dup ? ` · 이미 명단에 있는 ${dup}명은 빼 두었어요` : '')
+    + (guess ? `<br><b style="color:#D98A00">노란 칸 ${guess}명은 정확한 학년을 몰라서 1학년으로 넣어 두었어요. 맞는 학년으로 골라 주세요.</b>` : '');
+  $('kiRows').innerHTML = kiList.map((r, i) => `
+    <tr${r.on ? '' : ' style="opacity:.5"'}>
+      <td><input type="checkbox" data-ki="${i}" ${r.on ? 'checked' : ''} aria-label="${esc(r.name)} 등록"></td>
+      <td><input class="in" data-kn="${i}" value="${esc(r.name)}" maxlength="20" style="width:110px"></td>
+      <td><select class="in${r.guess ? ' need' : ''}" data-kg="${i}">${GRADES.map(g => `<option ${g === r.grade ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
+      <td><input class="in" type="date" data-kb="${i}" value="${esc(r.birth)}"></td>
+      <td><select class="in" data-kx="${i}"><option value="">-</option><option ${r.gender === '남' ? 'selected' : ''}>남</option><option ${r.gender === '여' ? 'selected' : ''}>여</option></select></td>
+      <td class="em">${r.dup ? '이미 있음' : ''}</td>
+    </tr>`).join('');
+  $('kiAll').checked = kiList.every(r => r.on);
+}
+$('kiRows').addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if(d.ki !== undefined){ kiList[d.ki].on = t.checked; return drawImport() }
+  if(d.kn !== undefined) kiList[d.kn].name = t.value.trim();
+  if(d.kg !== undefined){ kiList[d.kg].grade = t.value; kiList[d.kg].guess = false; t.classList.remove('need') }
+  if(d.kb !== undefined) kiList[d.kb].birth = t.value;
+  if(d.kx !== undefined) kiList[d.kx].gender = t.value;
+});
+$('kiAll').onchange = e => { kiList.forEach(r => r.on = e.target.checked); drawImport() };
+$('kiSave').onclick = async () => {
+  const list = kiList.filter(r => r.on && r.name);
+  if(!list.length) return toast('등록할 아동을 골라 주세요');
+  const guess = list.filter(r => r.guess).length;
+  if(guess && !confirm(`학년을 확인하지 않은 아동이 ${guess}명 있어요 (1학년으로 들어가요).\n그대로 등록할까요? 나중에 '수정'에서 바꿀 수 있어요.`)) return;
+  $('kiSave').disabled = true;
+  try{
+    for(let i = 0; i < list.length; i += 400){   // 한 번에 400명씩 저장
+      const batch = writeBatch(db);
+      for(const r of list.slice(i, i + 400))
+        batch.set(doc(collection(db, 'children')), { name: r.name, grade: r.grade, birth: r.birth || '', gender: r.gender || '', status: '재원', memo: '', createdAt: serverTimestamp() });
+      await batch.commit();
+    }
+    toast(`${list.length}명을 등록했어요`);
+    $('kiClose').click();
+  }catch(err){ toast(err.code === 'permission-denied' ? '권한이 없어요 · 관리자 계정인지 확인해 주세요' : errMsg(err)) }
+  finally{ $('kiSave').disabled = false }
+};
 
 /* 저장 공간 사용량 */
 async function loadUsage(){
