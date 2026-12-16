@@ -110,6 +110,13 @@ async function adminAction(sa, body) {
       await idt(':update', { localId: uid, email: okId ? id + '@' + ID_DOMAIN : id });
       return { ok: true };
     }
+    case 'label': {   // 네이버 로그인 계정에 홈페이지 회원 정보의 이메일·이름 적기 (콘솔 '식별자'에 보이게)
+      if (!uid.startsWith('naver_')) throw fail('bad_request', 400);
+      const email = String(body.email || '').trim().toLowerCase();
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw fail('bad_request', 400);
+      await labelNaverUser(sa, uid, email, String(body.name || ''));
+      return { ok: true };
+    }
     case 'setPassword': {   // 임시 비밀번호로 바꾸기 (비밀번호를 잊은 회원)
       const pw = String(body.password || '');
       if (!uid || pw.length < 8 || pw.length > 64) throw fail('bad_password', 400);

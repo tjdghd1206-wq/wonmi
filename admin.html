@@ -265,14 +265,16 @@ async function load(){
 }
 /* 네이버 회원인데 이메일이 비어 있으면: 네이버 로그인 계정에 적힌 이메일(연결 서버가 네이버에서 받아 적어 둔 것)로 채워요 */
 async function fillNaverEmails(){
-  const empty = rows.filter(r => r.via === 'naver' && !r.email);
-  if(!empty.length) return;
+  const naver = rows.filter(r => r.via === 'naver');
+  if(!naver.length) return;
   try{
     const { users } = await adminCall('list');
     let changed = false;
-    for(const r of empty){
-      const u = users.find(x => x.uid === r.uid);
-      if(u && u.email){ await setMember(r.uid, { email: u.email }); r.email = u.email; changed = true }
+    for(const r of naver){
+      const u = users.find(x => x.uid === r.uid); if(!u) continue;
+      if(!r.email && u.email){ await setMember(r.uid, { email: u.email }); r.email = u.email; changed = true }
+      // 반대로 로그인 계정 쪽이 비어 있으면 회원 정보의 이메일·이름을 적어 줘요 (Firebase 콘솔 '식별자'에 보이게)
+      else if(r.email && !u.email) adminCall('label', { uid: r.uid, email: r.email, name: r.name }).catch(e => console.warn(e));
     }
     if(changed) render();
   }catch(e){ console.warn(e) }
