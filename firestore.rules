@@ -101,16 +101,72 @@ service cloud.firestore {
       allow delete: if canDeletePost();
     }
 
-    // 첨부 파일·사진 조각: 그 게시판을 볼 수 있는 사람만 읽기
+    // 첨부 파일·사진 조각: 그 게시판을 볼 수 있는 사람만 읽기 (메신저 파일은 그 대화방 사람만)
     match /blobs/{id} {
       allow read: if resource.data.board in ['notice', 'donation', 'newsletter', 'schedule']
         || (resource.data.board == 'gallery' && isApproved())
-        || (resource.data.board == 'files' && isStaff());
+        || (resource.data.board == 'files' && isStaff())
+        || (resource.data.board == 'chat' && isStaff() && inRoom(resource.data.room));
       allow create: if isStaff()
-        && request.resource.data.board in ['notice', 'gallery', 'files', 'donation', 'newsletter', 'schedule']
         && request.resource.data.b is bytes
-        && request.resource.data.b.size() <= 1000000;
+        && request.resource.data.b.size() <= 1000000
+        && (request.resource.data.board in ['notice', 'gallery', 'files', 'donation', 'newsletter', 'schedule']
+            || (request.resource.data.board == 'chat' && request.resource.data.room is string
+                && inRoom(request.resource.data.room) && request.resource.data.exp is timestamp));
       allow delete: if isStaff();
+    }
+
+    // ---------- 선생님 메신저 ----------
+    function inRoom(rid) {
+      return request.auth.uid in get(/databases/$(database)/documents/rooms/$(rid)).data.members;
+    }
+    function validRoom(d) {
+      return d.members is list && d.members.size() <= 50
+        && d.name is string && d.name.size() <= 40
+        && d.dm is bool && d.names is map;
+    }
+    // 대화방: 그 방 사람만 보고, 선생님·관리자가 만들어요
+    match /rooms/{rid} {
+      allow read: if isStaff() && (resource == null || request.auth.uid in resource.data.members);
+      allow create: if isStaff() && validRoom(request.resource.data)
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.size() >= 2
+        && request.resource.data.createdBy == request.auth.uid
+        // 1:1 대화방은 두 사람 아이디로 정해진 이름이라 같은 방이 두 번 생기지 않아요
+        && (!request.resource.data.dm
+            || (request.resource.data.members.size() == 2
+                && rid == 'dm_' + request.resource.data.members[0] + '_' + request.resource.data.members[1]));
+      // 방 사람이 바꿀 수 있는 것: 이름, 초대·나가기, 마지막 메시지, 읽은 시각 (1:1 대화방은 사람을 바꿀 수 없어요)
+      allow update: if isStaff() && request.auth.uid in resource.data.members
+        && validRoom(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'members', 'names', 'last', 'updatedAt', 'reads'])
+        && (!resource.data.dm || request.resource.data.members == resource.data.members);
+      allow delete: if false;
+
+      // 메시지: 방 사람만 보고 쓰고, 지우기는 보낸 사람만
+      match /msgs/{mid} {
+        allow read: if isStaff() && inRoom(rid);
+        allow create: if isStaff() && inRoom(rid)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'at', 'file', 'sys'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.text is string && request.resource.data.text.size() <= 4000
+          && (!('file' in request.resource.data) || request.resource.data.file is map)
+          && (!('sys' in request.resource.data) || request.resource.data.sys is bool);
+        allow update: if false;
+        allow delete: if isStaff() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // 메신저로 보낸 사진·파일 목록: 90일이 지나면 누구든 메신저를 열 때 자동으로 지워요
+    match /chatfiles/{fid} {
+      allow read: if isStaff();
+      allow create: if isStaff() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.room is string && inRoom(request.resource.data.room)
+        && request.resource.data.exp is timestamp
+        && request.resource.data.chunks is int && request.resource.data.size is int;
+      allow delete: if isStaff() && (resource.data.exp < request.time || resource.data.uid == request.auth.uid);
     }
 
     // 아동 명단: 선생님·관리자가 볼 수 있고(달란트에서 아동 고르기), 등록·수정·삭제는 관리자만
@@ -144,7 +200,9 @@ service cloud.firestore {
     // 회원 정보
     match /users/{uid} {
       // 본인 정보는 본인과 관리자만 볼 수 있어요
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin()
+        // 메신저 대화 상대 고르기: 선생님·관리자는 승인된 선생님·센터장·관리자 목록을 볼 수 있어요
+        || (isStaff() && resource.data.status == 'approved' && resource.data.type in ['센터장', '관리자', '선생님']));
 
       // 가입 신청: 본인 문서만, 누구나 '승인 대기'로
       allow create: if signedIn() && request.auth.uid == uid
