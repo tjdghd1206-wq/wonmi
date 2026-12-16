@@ -1,0 +1,137 @@
+// 원미지역아동센터 – 게시판 공통 기능 (공지사항 · 활동 갤러리 · 선생님 자료실)
+// 사진·파일은 Firebase 데이터베이스(Firestore)에 잘게 나눠 저장해요. (카드 등록 없는 무료 요금제용)
+// 누가 무엇을 볼 수 있는지는 보안 규칙(firestore.rules)이 지켜요.
+
+import { auth, db } from './fb.js';
+import {
+  collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+  query, orderBy, limit, startAfter, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+export const BOARDS = {
+  notice:  { col: 'notices', name: '공지사항',     icon: '📢', who: '누구나 볼 수 있어요' },
+  gallery: { col: 'gallery', name: '활동 갤러리',  icon: '📷', who: '승인된 회원만 볼 수 있어요' },
+  files:   { col: 'files',   name: '선생님 자료실', icon: '📁', who: '선생님·관리자만 볼 수 있어요' }
+};
+export const MAX_FILE = 10 * 1024 * 1024;   // 파일 하나 최대 10MB
+export const MAX_FILES = 5;                 // 글 하나에 파일 5개까지
+export const MAX_IMAGES = 20;               // 갤러리 글 하나에 사진 20장까지
+const CHUNK = 700 * 1024;                   // 한 조각 700KB (문서 1MB 제한 안쪽)
+
+/* 회원 권한: 승인된 회원 / 선생님·관리자 */
+export function roleOf(profile, admin){
+  const approved = !!profile && profile.status === 'approved';
+  return {
+    approved: approved || !!admin,
+    staff: !!admin || (approved && profile.type === '선생님'),
+    admin: !!admin
+  };
+}
+
+/* ---------- 글 ---------- */
+export async function listPosts(board, n = 20, after = null){
+  const c = collection(db, BOARDS[board].col);
+  const q = after ? query(c, orderBy('createdAt', 'desc'), startAfter(after), limit(n))
+                  : query(c, orderBy('createdAt', 'desc'), limit(n));
+  const snap = await getDocs(q);
+  return { posts: snap.docs.map(d => ({ id: d.id, ...d.data() })), last: snap.docs[snap.docs.length - 1] || null, more: snap.size === n };
+}
+export async function getPost(board, id){
+  const s = await getDoc(doc(db, BOARDS[board].col, id));
+  return s.exists() ? { id: s.id, ...s.data() } : null;
+}
+export async function createPost(board, data){
+  const u = auth.currentUser;
+  const ref = await addDoc(collection(db, BOARDS[board].col), {
+    ...data, authorUid: u.uid, createdAt: serverTimestamp()
+  });
+  return ref.id;
+}
+export const updatePost = (board, id, data) => updateDoc(doc(db, BOARDS[board].col, id), { ...data, updatedAt: serverTimestamp() });
+export async function deletePost(board, post){
+  const metas = [...(post.files || []), ...(post.images || [])];
+  for(const m of metas) await deleteBlob(m).catch(() => {});
+  await deleteDoc(doc(db, BOARDS[board].col, post.id));
+}
+
+/* ---------- 파일 조각 저장 ---------- */
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+function toBase64(blob){
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1] || '');
+    r.onerror = () => no(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+/* 파일을 올리고 {fileId, name, type, size, chunks} 를 돌려줘요. onBytes(올린 바이트) */
+export async function uploadBlob(board, blob, name, type, onBytes){
+  const fileId = newId();
+  const n = Math.max(1, Math.ceil(blob.size / CHUNK));
+  for(let i = 0; i < n; i++){
+    const part = blob.slice(i * CHUNK, (i + 1) * CHUNK);
+    await setDoc(doc(db, 'blobs', `${fileId}_${i}`), { board, i, n, d: await toBase64(part) });
+    onBytes && onBytes(part.size);
+  }
+  return { fileId, name, type: type || 'application/octet-stream', size: blob.size, chunks: n };
+}
+export async function downloadBlob(meta, onPart){
+  const parts = [];
+  for(let i = 0; i < meta.chunks; i++){
+    const s = await getDoc(doc(db, 'blobs', `${meta.fileId}_${i}`));
+    if(!s.exists()) throw new Error('파일 조각을 찾을 수 없어요');
+    const bin = atob(s.data().d), arr = new Uint8Array(bin.length);
+    for(let j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+    parts.push(arr);
+    onPart && onPart(i + 1, meta.chunks);
+  }
+  return new Blob(parts, { type: meta.type || 'application/octet-stream' });
+}
+export async function deleteBlob(meta){
+  for(let i = 0; i < meta.chunks; i++) await deleteDoc(doc(db, 'blobs', `${meta.fileId}_${i}`));
+}
+
+/* ---------- 사진 줄이기 ---------- */
+function loadImage(file){
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); ok(img) };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error(file.name + ' 사진을 열 수 없어요')) };
+    img.src = url;
+  });
+}
+function draw(img, max){
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+/* 큰 사진(최대 1600px)과 목록용 작은 사진(최대 480px, 글자로 저장) 만들기 */
+export async function prepareImage(file){
+  const img = await loadImage(file);
+  const big = draw(img, 1600);
+  const blob = await new Promise(ok => big.toBlob(ok, 'image/jpeg', 0.82));
+  const thumb = draw(img, 480).toDataURL('image/jpeg', 0.7);
+  return { blob, thumb, w: big.width, h: big.height };
+}
+
+/* ---------- 표시용 도구 ---------- */
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+export function fmtDate(ts, withTime){
+  const d = ts && ts.toDate ? ts.toDate() : (ts ? new Date(ts) : new Date());
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}` + (withTime ? ` ${p(d.getHours())}:${p(d.getMinutes())}` : '');
+}
+export const isNew = ts => ts && ts.toDate && (Date.now() - ts.toDate().getTime()) < 3 * 86400000;
+export function fmtSize(b){
+  return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : b >= 1024 ? Math.round(b / 1024) + 'KB' : b + 'B';
+}
+export function fileIcon(name){
+  const e = (name.split('.').pop() || '').toLowerCase();
+  return /^(jpe?g|png|gif|webp|heic|bmp)$/.test(e) ? '🖼️' : /^(pdf)$/.test(e) ? '📕' : /^(hwp|hwpx|docx?|txt|rtf)$/.test(e) ? '📝'
+       : /^(xlsx?|csv|cell)$/.test(e) ? '📊' : /^(pptx?|show)$/.test(e) ? '📽️' : /^(zip|7z|rar|alz|egg)$/.test(e) ? '🗜️'
+       : /^(mp4|mov|avi|mkv)$/.test(e) ? '🎬' : /^(mp3|wav|m4a)$/.test(e) ? '🎵' : '📎';
+}
+/* 글 본문: 줄바꿈 유지 + 주소는 링크로 */
+export const richText = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>');

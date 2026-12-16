@@ -184,6 +184,12 @@
   .locked .lock{display:grid}
   .lock div{background:#fff;padding:30px 40px;border-radius:var(--radius);box-shadow:0 16px 40px rgba(94,58,140,.18)}
   .lock p{margin:6px 0 16px;color:var(--muted)}
+  .gallery a.ph{background:var(--lavender) center/cover no-repeat;transition:.2s;position:relative;overflow:hidden}
+  .gallery a.ph:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(94,58,140,.16)}
+  .gallery a.ph span{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:13.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gal-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+  .gal-more{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+  .gal-up{background:#fff;border:2px solid var(--line);color:var(--purple)}
 
   /* ===== 후원 ===== */
   .support{display:grid;grid-template-columns:1fr 1fr;gap:26px}
@@ -351,7 +357,7 @@
     <div class="util">
       <span data-auth="out"><button onclick="openAuth()">로그인</button><span class="sep">|</span><button onclick="openSignup()">회원가입</button></span>
       <span data-auth="in" class="hide"><span class="who"><span class="uname"></span>님</span><span class="sep">|</span><button onclick="showMyInfo()">내 정보</button><span class="sep">|</span><button onclick="logout()">로그아웃</button></span>
-      <span data-role="teacher" class="hide"><span class="sep">|</span><a href="talent.html">선생님 · 달란트 관리</a></span>
+      <span data-role="teacher" class="hide"><span class="sep">|</span><a href="talent.html">선생님 · 달란트 관리</a><span class="sep">|</span><a href="board.html#files">자료실</a></span>
       <span data-role="admin" class="hide"><span class="sep">|</span><a href="admin.html">⚙ 관리자</a></span>
       <span class="sep">|</span>
       <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><span class="sep">|</span><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a>
@@ -367,7 +373,7 @@
       <li><a href="#program">프로그램</a><div class="sub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="#news">월간 일정</a></div></li>
       <li><a href="#guide">이용안내</a><div class="sub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
       <li><a href="#support">후원·봉사</a><div class="sub"><a href="#support">후원 안내</a><a href="#support">자원봉사</a></div></li>
-      <li><a href="#news">커뮤니티</a><div class="sub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a><a href="#video">영상</a></div></li>
+      <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
     </ul>
     <button class="burger" aria-label="메뉴 열기" onclick="drawer(true)">☰</button>
   </div>
@@ -386,9 +392,10 @@
     <li><button>프로그램</button><div class="dsub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="#news">월간 일정</a></div></li>
     <li><button>이용안내</button><div class="dsub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
     <li><button>후원·봉사</button><div class="dsub"><a href="#support">후원 안내</a><a href="#support">자원봉사</a></div></li>
-    <li><button>커뮤니티</button><div class="dsub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a><a href="#video">영상</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
   </ul>
   <a href="talent.html" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">🔒 선생님 · 달란트 관리</a>
+  <a href="board.html#files" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">📁 선생님 자료실</a>
   <a href="admin.html" data-role="admin" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">⚙ 관리자 (회원 승인)</a>
 </aside>
 
@@ -419,14 +426,8 @@
 <div class="dash" id="news">
   <div class="wrap">
     <div class="box board">
-      <div class="box-h"><h3>공지사항</h3><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">더보기 +</a></div>
-      <ul>
-        <li><a href="#"><span class="badge">NEW</span><span class="fill">[공지 제목 1]</span></a><span>2026.12.</span></li>
-        <li><a href="#"><span class="fill">[공지 제목 2]</span></a><span>2026.12.</span></li>
-        <li><a href="#"><span class="fill">[공지 제목 3]</span></a><span>2026.11.</span></li>
-        <li><a href="#"><span class="fill">[공지 제목 4]</span></a><span>2026.11.</span></li>
-        <li><a href="#"><span class="fill">[공지 제목 5]</span></a><span>2026.10.</span></li>
-      </ul>
+      <div class="box-h"><h3>공지사항</h3><a href="board.html#notice">더보기 +</a></div>
+      <ul id="homeNotice"><li><span style="color:var(--muted)">불러오는 중…</span></li></ul>
     </div>
     <div class="box">
       <div class="cal-h"><button onclick="moveCal(-1)" aria-label="이전 달">‹</button><b id="calTitle"></b><button onclick="moveCal(1)" aria-label="다음 달">›</button></div>
@@ -516,12 +517,13 @@
   <div class="wrap">
     <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>활동 갤러리</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p></div>
     <div class="gal-wrap locked" id="galWrap">
-      <div class="gallery">
-        <div class="ph">활동 사진 1</div><div class="ph">활동 사진 2</div><div class="ph">활동 사진 3</div><div class="ph">활동 사진 4</div>
-        <div class="ph">활동 사진 5</div><div class="ph">활동 사진 6</div><div class="ph">활동 사진 7</div><div class="ph">활동 사진 8</div>
+      <div class="gallery" id="homeGallery">
+        <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
+        <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
       </div>
       <div class="lock"><div><h3 class="cute" style="font-size:24px;color:var(--purple)">🔒 회원 전용</h3><p>로그인하면 활동 사진을 볼 수 있어요</p><button class="btn btn-main" onclick="openAuth('login')">로그인</button></div></div>
     </div>
+    <div class="gal-more"><a class="btn btn-main" href="board.html#gallery">📷 갤러리 전체 보기</a><a class="btn gal-up hide" data-role="teacher" href="board.html#gallery/write">+ 사진 올리기</a></div>
   </div>
 </section>
 
@@ -727,6 +729,7 @@ renderCal();
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser } from './fb.js';
+import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js';
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
@@ -810,9 +813,9 @@ function renderAuth(){
     ? `${profile.name}(${profile.type}${profile.status !== 'approved' ? ' · ' + STATUS_LABEL[profile.status] : ''})`
     : (user.email || "네이버 회원");
   document.querySelectorAll('.uname').forEach(el => el.textContent = label);
-  $id('galWrap').classList.toggle('locked', !approved);
+  $id('galWrap').classList.toggle('locked', !(approved || admin));
   const lockP = document.querySelector('#galWrap .lock p');
-  if(lockP) lockP.textContent = user && !approved ? '센터 승인 후 활동 사진을 볼 수 있어요' : '로그인하면 활동 사진을 볼 수 있어요';
+  if(lockP) lockP.textContent = user && !(approved || admin) ? '센터 승인 후 활동 사진을 볼 수 있어요' : '로그인하면 활동 사진을 볼 수 있어요';
   document.querySelectorAll('#galWrap .lock button').forEach(b => b.classList.toggle('hide', !!user));
 }
 /* ---------- 네이버 로그인 · 가입 ---------- */
@@ -855,7 +858,7 @@ if(naverReady()){
 }
 
 watchMember((user, profile, admin) => {
-  me = { user, profile, admin }; renderAuth();
+  me = { user, profile, admin }; renderAuth(); loadHomeGallery((!!profile && profile.status === 'approved') || admin);
   // 네이버로 로그인했는데 가입 정보를 아직 안 적은 경우
   if(user && !profile && isNaverUser() && !naverBusy && $id('fJoin').classList.contains('hide')) openJoin();
 });
@@ -864,6 +867,31 @@ Object.assign(window, {
   openAuth: () => openM('fLogin'), openSignup: () => openM('fSignup'), closeAuth, showStep,
   doLogin, doSignup, doReset, showMyInfo, saveMe, doResend, logout, naverGo, doJoin
 });
+
+/* ---------- 홈 공지사항 · 활동 갤러리 (홈페이지 게시판에서 불러오기) ---------- */
+async function loadHomeNotice(){
+  const ul = $id('homeNotice');
+  try{
+    let { posts } = await listPosts('notice', 8);
+    posts = [...posts.filter(p => p.pinned), ...posts.filter(p => !p.pinned)].slice(0, 5);
+    ul.innerHTML = posts.length ? posts.map(p => `<li><a href="board.html#notice/${p.id}">${p.pinned ? '<span class="badge" style="background:#FFB800">중요</span>' : bNew(p.createdAt) ? '<span class="badge">NEW</span>' : ''}${bEsc(p.title)}</a><span>${bDate(p.createdAt).slice(2)}</span></li>`).join('')
+      : '<li><span style="color:var(--muted)">아직 공지가 없어요</span></li>';
+  }catch(e){ console.warn(e); ul.innerHTML = '<li><span style="color:var(--muted)">공지를 불러오지 못했어요</span></li>' }
+}
+let galLoaded = null;
+async function loadHomeGallery(ok){
+  if(galLoaded === ok) return; galLoaded = ok;
+  const g = $id('homeGallery');
+  if(!ok){ g.innerHTML = '<div class="ph">활동 사진</div>'.repeat(8); return }
+  try{
+    const { posts } = await listPosts('gallery', 8);
+    g.innerHTML = posts.length
+      ? posts.map(p => `<a class="ph" href="board.html#gallery/${p.id}" style="background-image:url('${p.cover || ''}')"><span>${bEsc(p.title)}</span></a>`).join('')
+      : '<div class="gal-empty">아직 올라온 사진이 없어요</div>';
+  }catch(e){ console.warn(e); galLoaded = null; g.innerHTML = '<div class="gal-empty">사진을 불러오지 못했어요</div>' }
+}
+loadHomeNotice();
+if(new URLSearchParams(location.search).has('login')){ history.replaceState(null, '', location.pathname); openM('fLogin') }
 </script>
 <script>
 /* ---------- 유튜브 영상 (누르면 그때 영상을 불러와요) ---------- */

@@ -9,21 +9,81 @@ service cloud.firestore {
     // 관리자: config/admins 문서의 emails 목록에 있고, 이메일 인증을 마친 계정
     function isAdmin() {
       return signedIn()
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.emails;
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') in get(/databases/$(database)/documents/config/admins).data.emails;
     }
 
+    function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+
+    // 승인된 회원 (구분 상관없이)
+    function isApproved() { return (hasProfile() && myProfile().status == 'approved') || isAdmin(); }
+
     // 승인된 선생님
-    function isTeacher() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'approved'
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.type == '선생님';
+    function isTeacher() { return hasProfile() && myProfile().status == 'approved' && myProfile().type == '선생님'; }
+
+    // 선생님 또는 관리자
+    function isStaff() { return isTeacher() || isAdmin(); }
+
+    // ---------- 게시판 ----------
+    function validPost() {
+      let d = request.resource.data;
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 100
+        && d.body is string && d.body.size() <= 20000
+        && d.authorName is string && d.authorName.size() <= 40;
+    }
+    function canCreatePost() {
+      return isStaff() && validPost() && request.resource.data.authorUid == request.auth.uid;
+    }
+    // 수정·삭제: 글쓴이(선생님·관리자)나 관리자
+    function canEditPost() {
+      return isStaff() && validPost()
+        && request.resource.data.authorUid == resource.data.authorUid
+        && (resource.data.authorUid == request.auth.uid || isAdmin());
+    }
+    function canDeletePost() {
+      return isStaff() && (resource.data.authorUid == request.auth.uid || isAdmin());
+    }
+
+    // 공지사항: 누구나 읽기
+    match /notices/{id} {
+      allow read: if true;
+      allow create: if canCreatePost();
+      allow update: if canEditPost();
+      allow delete: if canDeletePost();
+    }
+
+    // 활동 갤러리: 승인된 회원만 읽기 (아이들 사진 보호)
+    match /gallery/{id} {
+      allow read: if isApproved();
+      allow create: if canCreatePost();
+      allow update: if canEditPost();
+      allow delete: if canDeletePost();
+    }
+
+    // 선생님 자료실: 선생님·관리자만
+    match /files/{id} {
+      allow read: if isStaff();
+      allow create: if canCreatePost();
+      allow update: if canEditPost();
+      allow delete: if canDeletePost();
+    }
+
+    // 첨부 파일·사진 조각: 그 게시판을 볼 수 있는 사람만 읽기
+    match /blobs/{id} {
+      allow read: if resource.data.board == 'notice'
+        || (resource.data.board == 'gallery' && isApproved())
+        || (resource.data.board == 'files' && isStaff());
+      allow create: if isStaff()
+        && request.resource.data.board in ['notice', 'gallery', 'files']
+        && request.resource.data.d is string
+        && request.resource.data.d.size() <= 1000000;
+      allow delete: if isStaff();
     }
 
     // 달란트 기록: 승인된 선생님과 관리자만 보고 고칠 수 있어요
     match /talent/{docId} {
-      allow read, write: if isTeacher() || isAdmin();
+      allow read, write: if isStaff();
     }
 
     // 관리자 목록: 관리자만 읽을 수 있고, 수정은 Firebase 콘솔에서만
