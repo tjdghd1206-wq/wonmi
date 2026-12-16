@@ -5,10 +5,10 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signOut, sendPasswordResetEmail, sendEmailVerification, updateProfile, signInWithCustomToken
+  signOut, sendPasswordResetEmail, sendEmailVerification, updateProfile, signInWithCustomToken, deleteUser
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, serverTimestamp
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, serverTimestamp, writeBatch
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -55,14 +55,40 @@ export async function isAdmin(){
   try{ await getDoc(doc(db, 'config', 'admins')); return true }catch(e){ return false }
 }
 
-/* 가입: 계정 만들기 → 회원 문서 저장 → 이메일 인증 메일 보내기 */
-export async function signUp({ name, email, password }){
-  const cred = await createUserWithEmailAndPassword(auth, email, password);
-  await updateProfile(cred.user, { displayName: name });
-  const type = '', status = 'pending';            // 회원 구분은 관리자가 승인하면서 정해요
-  await setDoc(doc(db, 'users', cred.user.uid), { name, email, type, status, via:'email', createdAt: serverTimestamp() });
-  try{ await sendEmailVerification(cred.user) }catch(e){}
-  return status;
+/* ---------- 가입 ---------- */
+// 아이디로 가입한 계정은 Firebase 안에서 '아이디@ID_DOMAIN' 주소로 로그인해요 (실제 메일은 가지 않아요)
+export const ID_DOMAIN = 'id.wonmi-center.firebaseapp.com';
+export const ID_RE = /^[a-z0-9][a-z0-9._-]{3,19}$/;                 // 영어 소문자·숫자로 4~20자
+export const loginEmail = s => { s = String(s || '').trim().toLowerCase(); return s.includes('@') ? s : s + '@' + ID_DOMAIN };
+export const loginIdOf = email => { email = email || ''; return email.endsWith('@' + ID_DOMAIN) ? email.slice(0, -ID_DOMAIN.length - 1) : email };
+export const normPhone = s => String(s || '').replace(/\D/g, '');
+export const PHONE_RE = /^01[0-9]{8,9}$/;
+export const fmtPhone = p => { p = normPhone(p); return p.length === 11 ? `${p.slice(0,3)}-${p.slice(3,7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0,3)}-${p.slice(3,6)}-${p.slice(6)}` : p };
+
+/* 회원 정보 저장: 전화번호 하나에 계정 하나 (phones/전화번호 문서를 함께 만들어서, 이미 있으면 거절돼요) */
+async function saveProfile({ name, email, via, phone, gender, parent, loginId }){
+  const u = auth.currentUser, p = normPhone(phone), b = writeBatch(db);
+  b.set(doc(db, 'phones', p), { uid: u.uid });
+  const data = { name, email: (email || '').toLowerCase(), type: '', status: 'pending', via, phone: p, gender: gender || '', parent: !!parent, createdAt: serverTimestamp() };
+  if(loginId) data.loginId = loginId;
+  b.set(doc(db, 'users', u.uid), data);
+  try{ await b.commit() }
+  catch(e){ if(e.code === 'permission-denied'){ const x = new Error('phone-taken'); x.code = 'phone-taken'; throw x } throw e }
+}
+
+/* 아이디 가입: 계정 만들기 → 회원 정보 저장. 저장이 안 되면 만든 계정을 바로 지워서 '반쪽 계정'이 남지 않게 해요 */
+export async function signUp({ name, loginId, email, password, phone, gender, parent }){
+  const cred = await createUserWithEmailAndPassword(auth, loginId + '@' + ID_DOMAIN, password);
+  try{
+    await updateProfile(cred.user, { displayName: name });
+    await saveProfile({ name, email, via: 'id', loginId, phone, gender, parent });
+  }catch(e){ try{ await deleteUser(cred.user) }catch(_){} throw e }
+  return 'pending';
+}
+/* 예전 방식(이메일)으로 가입했는데 회원 정보가 없는 계정: 로그인했을 때 마무리 */
+export async function finishEmailJoin(info){
+  await saveProfile({ ...info, email: auth.currentUser.email, via: 'email' });
+  return 'pending';
 }
 /* ---------- 네이버 로그인 ---------- */
 export const NAVER_CLIENT_ID  = '8vnbPe4VqrHnyN6fo2Yn';   // 공개돼도 되는 값
@@ -103,10 +129,9 @@ export async function naverFinish(){
 }
 
 /* 네이버 회원 첫 가입: 회원 문서 만들기 */
-export async function naverJoin({ name, email }){
-  const type = '', status = 'pending';            // 회원 구분은 관리자가 승인하면서 정해요
-  await setDoc(doc(db, 'users', auth.currentUser.uid), { name, email: email || '', type, status, via:'naver', createdAt: serverTimestamp() });
-  return status;
+export async function naverJoin(info){
+  await saveProfile({ ...info, via: 'naver' });
+  return 'pending';
 }
 export const isNaverUser = () => !!auth.currentUser && auth.currentUser.uid.startsWith('naver_');
 /* 네이버 아이디: 네이버 이메일(아이디@naver.com)에서 앞부분. 다른 이메일이면 그대로 */
@@ -115,7 +140,7 @@ export function naverIdOf(profile){
   return /@naver\.com$/i.test(e) ? e.split('@')[0] : e;
 }
 
-export const signIn   = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
+export const signIn   = (idOrEmail, pw) => signInWithEmailAndPassword(auth, loginEmail(idOrEmail), pw);
 export const logOut   = () => signOut(auth);
 export const resetPw  = email => sendPasswordResetEmail(auth, email);
 export const resendVerify = () => auth.currentUser && sendEmailVerification(auth.currentUser);
@@ -127,31 +152,66 @@ export async function listMembers(){
   return snap.docs.map(d => ({ uid: d.id, ...d.data() }));
 }
 export const setMember = (uid, data) => updateDoc(doc(db, 'users', uid), data);
-export const removeMember = uid => deleteDoc(doc(db, 'users', uid));
+export const removeMember = uid => deleteDoc(doc(db, 'users', uid));   // 회원 정보만 (로그인 계정까지는 deleteAccount)
 export { serverTimestamp };
 
 /* 사람이 읽을 수 있는 오류 메시지 */
 export function errMsg(e){
   const c = (e && e.code) || '';
   const map = {
-    'auth/email-already-in-use': '이미 가입된 이메일이에요. 로그인하거나 비밀번호 찾기를 이용해 주세요.',
+    'auth/email-already-in-use': '이미 쓰고 있는 아이디(이메일)예요. 다른 것으로 정해 주세요.',
     'auth/invalid-email': '이메일 주소를 다시 확인해 주세요.',
     'auth/weak-password': '비밀번호는 8자 이상으로 정해 주세요.',
-    'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않아요.',
-    'auth/wrong-password': '이메일 또는 비밀번호가 맞지 않아요.',
-    'auth/user-not-found': '가입되지 않은 이메일이에요.',
+    'auth/invalid-credential': '아이디(이메일) 또는 비밀번호가 맞지 않아요.',
+    'auth/wrong-password': '아이디(이메일) 또는 비밀번호가 맞지 않아요.',
+    'auth/user-not-found': '가입되지 않은 아이디(이메일)예요.',
+    'auth/password-does-not-meet-requirements': '비밀번호는 8자 이상으로 정해 주세요.',
     'auth/too-many-requests': '시도가 너무 많아요. 잠시 후 다시 해 주세요.',
     'auth/network-request-failed': '인터넷 연결을 확인해 주세요.',
     'auth/configuration-not-found': '로그인 설정이 아직 준비되지 않았어요. (관리자: Firebase Authentication을 켜 주세요)',
     'auth/operation-not-allowed': '이메일 로그인이 꺼져 있어요. (관리자: Firebase에서 이메일/비밀번호를 사용 설정해 주세요)',
-    'permission-denied': '권한이 없어요.'
+    'permission-denied': '권한이 없어요.',
+    'phone-taken': '이 전화번호로 이미 가입한 계정이 있어요. 아이디·비밀번호를 잊으셨다면 센터에 문의해 주세요.',
+    'admin/not_admin': '관리자만 할 수 있어요.',
+    'admin/login_required': '다시 로그인해 주세요.',
+    'admin/not_configured': '연결 서버 설정이 필요해요.',
+    'admin/cannot_delete_self': '내 계정은 여기서 지울 수 없어요.',
+    'admin/EMAIL_EXISTS': '이미 다른 계정이 쓰는 아이디(이메일)예요.',
+    'admin/bad_login_id': '아이디는 영어 소문자·숫자 4~20자로 정해 주세요.',
+    'admin/bad_password': '비밀번호는 8자 이상이어야 해요.'
   };
   return map[c] || '문제가 생겼어요. 잠시 후 다시 시도해 주세요.' + (c ? ` (${c})` : '');
 }
 
-/* 이메일로 가입했는데 회원 정보 저장이 끝나지 않은 계정: 로그인했을 때 이름을 받아 가입 신청을 마무리해요 */
-export async function finishEmailJoin({ name }){
-  const u = auth.currentUser;
-  await setDoc(doc(db, 'users', u.uid), { name, email: (u.email || '').toLowerCase(), type: '', status: 'pending', via: 'email', createdAt: serverTimestamp() });
-  return 'pending';
+
+/* ---------- 관리자: 로그인 계정 다루기 (연결 서버를 거쳐요. 서버가 관리자인지 다시 확인해요) ---------- */
+export async function adminCall(op, data = {}){
+  const idToken = await auth.currentUser.getIdToken();
+  const r = await fetch(NAVER_WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'admin', op, idToken, ...data }) });
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok || d.error){ const e = new Error(d.error || 'server'); e.code = 'admin/' + (d.error || 'server'); throw e }
+  return d;
+}
+/* 회원 완전히 삭제: 로그인 계정 + 회원 정보 + 전화번호 표시 */
+export async function deleteMemberFully(uid, phone){
+  try{ await adminCall('delete', { uid }) }
+  catch(e){ if(!/USER_NOT_FOUND/.test(e.code)) throw e }   // 로그인 계정이 이미 없으면 그냥 넘어가요
+  const b = writeBatch(db);
+  b.delete(doc(db, 'users', uid));
+  if(phone) b.delete(doc(db, 'phones', normPhone(phone)));
+  await b.commit();
+}
+/* 관리자가 회원 정보 고치기 (전화번호가 바뀌면 전화번호 표시도 옮겨요) */
+export async function editMember(uid, oldPhone, data){
+  const b = writeBatch(db), np = normPhone(data.phone), op = normPhone(oldPhone);
+  if(np !== op){
+    if(op) b.delete(doc(db, 'phones', op));
+    if(np){
+      const s = await getDoc(doc(db, 'phones', np));
+      if(s.exists() && s.data().uid !== uid){ const x = new Error('phone-taken'); x.code = 'phone-taken'; throw x }
+      b.set(doc(db, 'phones', np), { uid });
+    }
+  }
+  b.update(doc(db, 'users', uid), { ...data, phone: np });
+  await b.commit();
 }

@@ -193,9 +193,9 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, watchMember } from './fb.js?v=2';
+import { auth, watchMember } from './fb.js?v=3';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=9';
+         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=10';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -210,7 +210,7 @@ const canEdit = (b, p) => canWrite(b) && (p.authorUid === me.user.uid || me.role
 
 watchMember((user, profile, admin) => {
   me = { user, profile, role: roleOf(profile, admin) };
-  $('who').textContent = user ? `${profile?.name || user.email || '회원'}님` : '';
+  $('who').textContent = user ? `${profile?.name || (user.email || '').split('@')[0] || '회원'}님` : '';
   $('loginBtn').classList.toggle('hide', !!user);
   $('tabFiles').classList.toggle('hide', !me.role.staff);
   ready = true; route();

@@ -28,6 +28,15 @@ export default {
 
     let body;
     try { body = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
+
+    // 관리자 기능: 로그인 계정 목록·삭제·아이디 바꾸기·임시 비밀번호 (관리자만)
+    if (body.action === 'admin') {
+      let sa;
+      try { sa = JSON.parse(env.FIREBASE_SA); } catch { return json({ error: 'not_configured' }, 500); }
+      try { return json(await adminAction(sa, body)); }
+      catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
+    }
+
     const accessToken = String(body.accessToken || '');
     if (!accessToken || accessToken.length > 1000) return json({ error: 'bad_request' }, 400);
 
@@ -46,6 +55,90 @@ export default {
     return json({ token, name: nv.name || nv.nickname || '', email: nv.email || '' });
   }
 };
+
+/* ---------- 관리자 기능 ---------- */
+const API_KEY = 'AIzaSyBpBkHUbL16yrIX4UQibIavhLmZlLU7nqI';   // 홈페이지에도 공개된 값
+const ID_DOMAIN = 'id.wonmi-center.firebaseapp.com';         // 아이디 가입 계정의 로그인 주소 (아이디@이 주소)
+function fail(msg, status) { const e = new Error(msg); e.status = status; return e; }
+
+async function adminAction(sa, body) {
+  // 1) 요청한 사람이 누구인지: 홈페이지 로그인 표(ID 토큰)를 Google에 직접 확인
+  const idToken = String(body.idToken || '');
+  if (!idToken || idToken.length > 5000) throw fail('login_required', 401);
+  const lr = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + API_KEY, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Referer: 'https://tjdghd1206-wq.github.io/' }, body: JSON.stringify({ idToken })
+  });
+  const lu = (await lr.json().catch(() => ({}))).users?.[0];
+  if (!lr.ok || !lu) throw fail('login_required', 401);
+
+  // 2) 관리자인지: 최고 관리자 목록 또는 센터장·관리자로 승인된 회원
+  const token = await googleAccessToken(sa);
+  const fs = path => fetch(`https://firestore.googleapis.com/v1/projects/${sa.project_id}/databases/(default)/documents/${path}`,
+    { headers: { Authorization: 'Bearer ' + token } }).then(r => r.ok ? r.json() : null);
+  const [admins, me] = await Promise.all([fs('config/admins'), fs('users/' + lu.localId)]);
+  const emails = (admins?.fields?.emails?.arrayValue?.values || []).map(v => v.stringValue);
+  const owner = lu.emailVerified && emails.includes((lu.email || '').toLowerCase());
+  const f = me?.fields || {};
+  const staffAdmin = f.status?.stringValue === 'approved' && ['센터장', '관리자'].includes(f.type?.stringValue);
+  if (!owner && !staffAdmin) throw fail('not_admin', 403);
+
+  const idt = (op, payload) => fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts${op}`, {
+    method: payload ? 'POST' : 'GET',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: payload ? JSON.stringify(payload) : undefined
+  }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw fail(d.error?.message || 'auth_error', 400); return d; });
+
+  const uid = String(body.uid || '');
+  switch (body.op) {
+    case 'list': {   // 로그인 계정 목록 (가입 정보가 없는 계정을 찾을 때)
+      const d = await idt(':batchGet?maxResults=1000');
+      return { users: (d.users || []).map(u => ({ uid: u.localId, email: u.email || '', created: +u.createdAt || 0, lastLogin: +u.lastLoginAt || 0 })) };
+    }
+    case 'delete': {   // 로그인 계정 지우기 (자기 자신은 못 지워요)
+      if (!uid) throw fail('bad_request', 400);
+      if (uid === lu.localId) throw fail('cannot_delete_self', 400);
+      await idt(':delete', { localId: uid });
+      return { ok: true };
+    }
+    case 'setLoginId': {   // 로그인 아이디(또는 예전 방식 이메일) 바꾸기
+      const id = String(body.loginId || '').trim().toLowerCase();
+      const okId = /^[a-z0-9][a-z0-9._-]{3,19}$/.test(id), okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id);
+      if (!uid || !(okId || okEmail)) throw fail('bad_login_id', 400);
+      await idt(':update', { localId: uid, email: okId ? id + '@' + ID_DOMAIN : id });
+      return { ok: true };
+    }
+    case 'setPassword': {   // 임시 비밀번호로 바꾸기 (비밀번호를 잊은 회원)
+      const pw = String(body.password || '');
+      if (!uid || pw.length < 8 || pw.length > 64) throw fail('bad_password', 400);
+      await idt(':update', { localId: uid, password: pw });
+      return { ok: true };
+    }
+    default: throw fail('bad_request', 400);
+  }
+}
+
+/* 서비스 계정으로 Google API 사용 허가(액세스 토큰) 받기 */
+async function googleAccessToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  const jwt = await signJwt(sa, {
+    iss: sa.client_email, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
+    scope: 'https://www.googleapis.com/auth/cloud-platform'
+  });
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!d.access_token) throw fail('google_auth_failed', 500);
+  return d.access_token;
+}
+async function signJwt(sa, payload) {
+  const enc = obj => b64url(new TextEncoder().encode(JSON.stringify(obj)));
+  const data = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc(payload);
+  const key = await crypto.subtle.importKey('pkcs8', pemToDer(sa.private_key), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(data));
+  return data + '.' + b64url(new Uint8Array(sig));
+}
 
 /* ---------- Firebase 커스텀 토큰 (RS256 JWT) ---------- */
 async function firebaseCustomToken(sa, uid) {

@@ -198,6 +198,15 @@ service cloud.firestore {
     }
 
     // 회원 정보
+    // 가입한 전화번호 표시 (전화번호 하나에 계정 하나). 이미 있는 번호는 덮어쓸 수 없어요.
+    match /phones/{p} {
+      allow read: if isAdmin();
+      allow create: if (signedIn() && p.matches('01[0-9]{8,9}')
+          && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid)
+        || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
     match /users/{uid} {
       // 본인 정보는 본인과 관리자만 볼 수 있어요
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin()
@@ -206,16 +215,25 @@ service cloud.firestore {
 
       // 가입 신청: 본인 문서만, 누구나 '승인 대기'로
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'email', 'type', 'status', 'via', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'email', 'type', 'status', 'via', 'createdAt', 'phone', 'gender', 'parent', 'loginId'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.email is string && request.resource.data.email.size() <= 100
         && (
-          // 이메일 가입: 로그인한 이메일과 같아야 해요
-          (request.resource.data.via == 'email' && request.resource.data.email == request.auth.token.email)
+          // 아이디 가입: 로그인 주소가 '아이디@id.wonmi-center.firebaseapp.com' 이어야 해요
+          (request.resource.data.via == 'id' && request.resource.data.loginId is string
+              && request.resource.data.loginId.matches('[a-z0-9][a-z0-9._-]{3,19}')
+              && request.auth.token.email == request.resource.data.loginId + '@id.wonmi-center.firebaseapp.com')
+          // 예전 이메일 가입: 로그인한 이메일과 같아야 해요
+          || (request.resource.data.via == 'email' && request.resource.data.email == request.auth.token.email)
           // 네이버 가입: 연결 서버가 만든 naver_ 계정만
-          || (request.resource.data.via == 'naver' && uid.matches('naver_.+')
-              && request.resource.data.email is string && request.resource.data.email.size() <= 100)
+          || (request.resource.data.via == 'naver' && uid.matches('naver_.+'))
         )
+        // 전화번호 하나에 계정 하나: 같은 번호의 phones 문서를 함께 만들어야 해요 (이미 있으면 못 만들어요)
+        && request.resource.data.phone is string && request.resource.data.phone.matches('01[0-9]{8,9}')
+        && getAfter(/databases/$(database)/documents/phones/$(request.resource.data.phone)).data.uid == uid
+        && request.resource.data.gender in ['남', '여', '']
+        && request.resource.data.parent is bool
         // 회원 구분은 관리자가 승인하면서 정해요: 가입할 때는 비워 두고, 모두 '승인 대기'로
         && request.resource.data.type == ''
         && request.resource.data.status == 'pending'

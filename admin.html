@@ -63,6 +63,18 @@
   .del{background:none;color:var(--muted);text-decoration:underline;padding:7px 6px}
   .acts{display:flex;gap:6px;justify-content:flex-end}
   .empty{text-align:center;color:var(--muted);padding:50px 10px}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 8px;margin-left:4px;vertical-align:1px;background:var(--lavender);color:var(--purple2)}
+  .tag.p{background:var(--rose);color:var(--pink)}
+  .ln{font-weight:700;color:var(--ink)} .ed{background:#fff;color:var(--purple2);border:2px solid var(--line)}
+  dialog#eDlg{border:0;border-radius:22px;padding:0;width:min(560px,94vw);box-shadow:0 30px 80px rgba(80,40,50,.3)}
+  dialog#eDlg::backdrop{background:rgba(58,50,54,.45)}
+  #eForm{padding:24px 26px}
+  #eForm h3{color:var(--purple);font-size:21px;margin-bottom:14px}
+  #eForm h4{color:var(--purple);font-size:15px;margin:16px 0 8px;padding-top:14px;border-top:2px dashed var(--line)}
+  .egrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px} .egrid .in{width:100%;margin-top:4px}
+  .echk{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink);font-size:14px} .echk input{accent-color:var(--pink);width:17px;height:17px}
+  #eForm .acts{margin-top:14px}
+  @media(max-width:520px){.egrid{grid-template-columns:1fr}}
   .gate{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--rose),#fff 50%,var(--lavender))}
   .gbox{background:#fff;border-radius:28px;padding:34px;width:100%;max-width:400px;text-align:center;box-shadow:0 24px 60px rgba(190,90,90,.15)}
   .gbox img{height:60px;border-radius:12px}
@@ -95,7 +107,7 @@
     <h2>회원 관리</h2>
     <p id="gMsg">관리자 계정으로 로그인해 주세요</p>
     <form id="gForm">
-      <input class="in" id="gEmail" type="email" placeholder="이메일" autocomplete="email" required>
+      <input class="in" id="gEmail" type="text" placeholder="아이디 (또는 이메일)" autocomplete="username" autocapitalize="off" required>
       <input class="in" id="gPw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
       <div class="err" id="gErr"></div>
       <button class="big">로그인</button>
@@ -161,24 +173,50 @@
       <button data-f="approved">✅ 승인된 회원</button>
       <button data-f="rejected">⛔ 거절됨</button>
       <button data-f="all">전체</button>
+      <button data-f="orphan" title="로그인 계정은 있는데 가입 정보가 없는 계정">🧩 가입 미완료</button>
     </div>
     <div class="usage" id="usage"><div class="uh"><b>💾 저장 공간</b><span id="uText">계산하는 중…</span></div><div class="ubar"><i id="uBar"></i></div><p class="em" id="uNote">사진·파일은 무료 저장 공간(약 1GB)에 함께 저장돼요.</p></div>
     <div class="bar">
-      <input class="in grow" id="q" placeholder="🔍 이름·이메일 검색">
+      <input class="in grow" id="q" placeholder="🔍 이름·아이디·전화번호 검색">
       <select class="in" id="fType"><option value="">모든 구분</option></select>
       <button class="ghost" id="reload">↻ 새로고침</button>
     </div>
     <div class="panel"><table>
-      <thead><tr><th>이름</th><th>이메일</th><th>회원 구분</th><th>상태</th><th>신청일</th><th></th></tr></thead>
+      <thead id="mHead"><tr><th>이름</th><th>아이디 · 연락처</th><th>회원 구분</th><th>상태</th><th>신청일</th><th></th></tr></thead>
       <tbody id="list"></tbody>
     </table></div>
   </main>
 </div>
+<!-- 회원 정보 고치기 -->
+<dialog id="eDlg">
+  <form id="eForm" method="dialog">
+    <h3>✏️ 회원 정보 고치기</h3>
+    <div class="egrid">
+      <label class="em">이름<input class="in" id="eName" required maxlength="20"></label>
+      <label class="em">성별<select class="in" id="eGender"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
+      <label class="em">휴대폰 번호<input class="in" id="ePhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></label>
+      <label class="em">연락 이메일 (선택)<input class="in" id="eEmail" type="email" maxlength="100"></label>
+    </div>
+    <label class="em echk"><input type="checkbox" id="eParent"> 센터 아동의 학부모</label>
+    <div id="eLoginBox">
+      <h4>🔑 로그인</h4>
+      <div class="egrid">
+        <label class="em">로그인 아이디<input class="in" id="eLogin" maxlength="100" autocapitalize="off" spellcheck="false"></label>
+        <label class="em">임시 비밀번호 (바꿀 때만)<input class="in" id="ePw" type="text" minlength="8" maxlength="64" autocomplete="off" placeholder="8자 이상"></label>
+      </div>
+      <p class="em">비밀번호를 잊은 회원에게 임시 비밀번호를 정해 알려 주세요. 회원은 그 비밀번호로 로그인할 수 있어요.</p>
+    </div>
+    <p class="em" id="eNaver">네이버로 가입한 회원은 네이버로 로그인해서 아이디·비밀번호가 없어요.</p>
+    <div class="err" id="eErr"></div>
+    <div class="acts"><button type="button" class="btn del" id="eCancel">취소</button><button class="btn ok" id="eSave" style="padding:10px 22px">저장</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp } from './fb.js?v=2';
-import { storageUsage, QUOTA, fmtSize } from './board.js?v=9';
+import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp,
+         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=3';
+import { storageUsage, QUOTA, fmtSize } from './board.js?v=10';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -194,12 +232,13 @@ function gate(text, loggedIn){
 watchMember(async (user, profile, admin) => {
   if(!user) return gate('관리자 계정으로 로그인해 주세요', false);
   if(!admin){
-    $('gVerify').classList.toggle('hide', user.emailVerified);
-    return gate(user.emailVerified
-      ? `<b>${esc(user.email)}</b><br>이 계정은 관리자가 아니에요.`
+    const ok = user.emailVerified || (user.email || '').endsWith('@' + ID_DOMAIN) || !user.email;
+    $('gVerify').classList.toggle('hide', ok);
+    return gate(ok
+      ? `<b>${esc(profile?.name || loginIdOf(user.email) || '이 계정')}</b><br>이 계정은 관리자가 아니에요.`
       : `<b>${esc(user.email)}</b><br>관리자는 <b>이메일 인증</b>을 마쳐야 해요.<br>메일함의 인증 링크를 누른 뒤 이 페이지를 새로고침해 주세요.`, true);
   }
-  $('who').textContent = `${profile?.name || user.email} · 관리자`;
+  $('who').textContent = `${profile?.name || loginIdOf(user.email)} · 관리자`;
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
   load(); loadUsage(); watchKids();
 });
@@ -216,7 +255,7 @@ async function load(){
   try{ rows = await listMembers(); render() }
   catch(err){ $('list').innerHTML = `<tr><td colspan="6" class="empty">${esc(errMsg(err))}</td></tr>` }
 }
-$('reload').onclick = load;
+$('reload').onclick = () => { orphans = null; load() };
 $('q').oninput = render; $('fType').onchange = render;
 /* 큰 탭: 회원 관리 / 아동 관리 (주소 끝 #kids 로 바로 열 수 있어요) */
 function showView(v){
@@ -236,29 +275,66 @@ document.querySelectorAll('#mFilter button').forEach(b => b.onclick = () => {
 });
 
 const fmtDate = ts => ts && ts.toDate ? ts.toDate().toLocaleDateString('ko-KR') : '-';
+function loginLabel(r){
+  if(r.via === 'naver') return `<b style="color:#03C75A">N</b> ${esc(r.email) || '네이버'}`;
+  if(r.via === 'id' || r.loginId) return `<span class="ln">${esc(r.loginId)}</span>`;
+  return `<span class="ln">${esc(r.email)}</span>`;
+}
 function render(){
   $('cPending').textContent = rows.filter(r => r.status === 'pending').length;
-  const q = $('q').value.trim().toLowerCase(), t = $('fType').value;
+  if(filter === 'orphan') return renderOrphans();
+  $('mHead').innerHTML = '<tr><th>이름</th><th>아이디 · 연락처</th><th>회원 구분</th><th>상태</th><th>신청일</th><th></th></tr>';
+  const q = $('q').value.trim().toLowerCase(), qd = q.replace(/\D/g, ''), t = $('fType').value;
   const list = rows.filter(r => (filter === 'all' || r.status === filter) && (!t || r.type === t)
-    && (!q || (r.name||'').toLowerCase().includes(q) || (r.email||'').toLowerCase().includes(q)));
+    && (!q || [r.name, r.email, r.loginId].some(v => (v || '').toLowerCase().includes(q)) || (qd.length >= 3 && (r.phone || '').includes(qd))));
   $('list').innerHTML = list.length ? list.map(r => `
     <tr>
-      <td><b>${esc(r.name)}</b></td>
-      <td class="em">${r.via === "naver" ? "<b style=\"color:#03C75A\">N</b> " : ""}${esc(r.email) || "(이메일 없음)"}</td>
+      <td><b>${esc(r.name)}</b>${r.gender ? `<span class="tag">${esc(r.gender)}</span>` : ''}${r.parent ? '<span class="tag p">학부모</span>' : ''}</td>
+      <td class="em">${loginLabel(r)}${r.phone ? `<br>📱 ${esc(fmtPhone(r.phone))}` : ''}${r.email && r.via !== 'naver' && r.via !== 'email' ? `<br>✉️ ${esc(r.email)}` : ''}</td>
       <td><select class="in${r.type ? '' : ' need'}" data-type="${r.uid}">${r.type ? '' : '<option value="" selected>— 구분 선택 —</option>'}${TYPES.map(x => `<option ${x===r.type?'selected':''}>${x}</option>`).join('')}</select></td>
       <td><span class="st ${r.status}">${STATUS_LABEL[r.status] || r.status}</span></td>
       <td class="em">${fmtDate(r.createdAt)}</td>
       <td><div class="acts">
         ${r.status !== 'approved' ? `<button class="btn ok" data-ok="${r.uid}">승인</button>` : ''}
         ${r.status !== 'rejected' ? `<button class="btn no" data-no="${r.uid}">${r.status === 'approved' ? '승인 취소' : '거절'}</button>` : ''}
+        <button class="btn ed" data-ed="${r.uid}">✏️ 수정</button>
         <button class="btn del" data-del="${r.uid}">삭제</button>
       </div></td>
     </tr>`).join('')
     : `<tr><td colspan="6" class="empty">${filter === 'pending' ? '승인을 기다리는 회원이 없어요 🎉' : '해당하는 회원이 없어요'}</td></tr>`;
 }
 
+/* 가입 미완료: 로그인 계정은 있는데 회원 정보가 없는 계정 (가입 도중 멈춘 계정 등) */
+let orphans = null;
+async function renderOrphans(){
+  $('mHead').innerHTML = '<tr><th>로그인 아이디</th><th>만든 날</th><th>마지막 로그인</th><th></th></tr>';
+  if(!orphans){
+    $('list').innerHTML = '<tr><td colspan="4" class="empty">로그인 계정을 살펴보는 중…</td></tr>';
+    try{ const d = await adminCall('list'); orphans = d.users }
+    catch(err){ $('list').innerHTML = `<tr><td colspan="4" class="empty">${esc(errMsg(err))}</td></tr>`; return }
+    if(filter !== 'orphan') return;
+  }
+  const have = new Set(rows.map(r => r.uid)), me = auth.currentUser.uid;
+  const list = orphans.filter(u => !have.has(u.uid) && u.uid !== me);
+  const day = ms => ms ? new Date(ms).toLocaleDateString('ko-KR') : '-';
+  $('list').innerHTML = list.length ? list.map(u => `
+    <tr>
+      <td><span class="ln">${u.uid.startsWith('naver_') ? '<b style="color:#03C75A">N</b> 네이버 계정' : esc(loginIdOf(u.email)) || '(정보 없음)'}</span></td>
+      <td class="em">${day(u.created)}</td><td class="em">${day(u.lastLogin)}</td>
+      <td><div class="acts"><button class="btn no" data-odel="${u.uid}">로그인 계정 삭제</button></div></td>
+    </tr>`).join('') + `<tr><td colspan="4" class="em" style="padding-top:14px">가입 정보를 적지 않고 멈춘 계정이에요. 본인이 다시 로그인하면 '가입 신청 마무리' 창이 떠서 승인 대기로 올라와요. 필요 없는 계정은 지워 주세요.</td></tr>`
+    : '<tr><td colspan="4" class="empty">가입이 끝나지 않은 계정이 없어요 🎉</td></tr>';
+}
+
 $('list').addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.odel){
+    const u = orphans.find(x => x.uid === b.dataset.odel);
+    if(!confirm(`로그인 계정 「${u.uid.startsWith('naver_') ? '네이버 계정' : loginIdOf(u.email)}」을(를) 삭제할까요?\n되돌릴 수 없어요.`)) return;
+    try{ await adminCall('delete', { uid: u.uid }); orphans = orphans.filter(x => x !== u); toast('삭제했어요'); render() }catch(err){ toast(errMsg(err)) }
+    return;
+  }
+  if(b.dataset.ed) return openEdit(b.dataset.ed);
   const uid = b.dataset.ok || b.dataset.no || b.dataset.del; const r = rows.find(x => x.uid === uid); if(!r) return;
   try{
     if(b.dataset.ok && !r.type){ const s = document.querySelector(`select[data-type="${uid}"]`); s.focus(); s.classList.add('shake'); setTimeout(() => s.classList.remove('shake'), 500); return toast('회원 구분을 먼저 골라 주세요') }
@@ -268,12 +344,54 @@ $('list').addEventListener('click', async e => {
       await setMember(uid, { status:'rejected', reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email }); r.status = 'rejected'; toast('처리했어요');
     }
     if(b.dataset.del){
-      if(!confirm(`${r.name}님의 회원 정보를 삭제할까요?\n(로그인 계정 자체는 Firebase 콘솔 Authentication에서 따로 지울 수 있어요)`)) return;
-      await removeMember(uid); rows = rows.filter(x => x.uid !== uid); toast('삭제했어요');
+      if(uid === auth.currentUser.uid) return toast('내 계정은 여기서 지울 수 없어요');
+      if(!confirm(`${r.name}님을 삭제할까요?\n회원 정보와 로그인 계정이 함께 지워지고, 되돌릴 수 없어요.\n(같은 전화번호로 다시 가입할 수 있게 돼요)`)) return;
+      await deleteMemberFully(uid, r.phone); rows = rows.filter(x => x.uid !== uid); if(orphans) orphans = orphans.filter(x => x.uid !== uid); toast('삭제했어요');
     }
     render();
   }catch(err){ toast(errMsg(err)) }
 });
+
+/* 회원 정보 고치기 */
+let editing = null;
+function openEdit(uid){
+  const r = editing = rows.find(x => x.uid === uid); if(!r) return;
+  $('eName').value = r.name || ''; $('eGender').value = r.gender || ''; $('ePhone').value = fmtPhone(r.phone || '');
+  $('eParent').checked = !!r.parent; $('eErr').textContent = ''; $('ePw').value = '';
+  const nv = r.via === 'naver';
+  $('eEmail').value = nv || r.via === 'email' ? '' : (r.email || '');
+  $('eEmail').closest('label').classList.toggle('hide', nv || r.via === 'email');
+  $('eLoginBox').classList.toggle('hide', nv); $('eNaver').classList.toggle('hide', !nv);
+  $('eLogin').value = r.via === 'id' ? (r.loginId || '') : (r.email || '');
+  $('eDlg').showModal(); $('eName').focus();
+}
+$('ePhone').oninput = e => { e.target.value = fmtPhone(e.target.value.replace(/\D/g, '').slice(0, 11)) };
+$('eCancel').onclick = () => $('eDlg').close();
+$('eForm').onsubmit = async e => {
+  e.preventDefault();
+  const r = editing, nv = r.via === 'naver', err = t => { $('eErr').textContent = t };
+  const name = $('eName').value.trim(), phone = normPhone($('ePhone').value), email = $('eEmail').value.trim().toLowerCase();
+  const login = $('eLogin').value.trim().toLowerCase(), pw = $('ePw').value;
+  if(!name) return err('이름을 적어 주세요.');
+  if(phone && !PHONE_RE.test(phone)) return err('휴대폰 번호를 다시 확인해 주세요.');
+  if(pw && pw.length < 8) return err('임시 비밀번호는 8자 이상이어야 해요.');
+  const data = { name, gender: $('eGender').value, parent: $('eParent').checked, phone };
+  if(!nv && r.via !== 'email') data.email = email;
+  const oldLogin = r.via === 'id' ? (r.loginId || '') : (r.email || '');
+  $('eSave').disabled = true;
+  try{
+    if(!nv && login !== oldLogin){
+      if(!(ID_RE.test(login) || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(login))) return err('로그인 아이디는 영어 소문자·숫자 4~20자(또는 이메일)로 적어 주세요.');
+      await adminCall('setLoginId', { uid: r.uid, loginId: login });
+      Object.assign(data, login.includes('@') ? { via: 'email', email: login, loginId: '' } : { via: 'id', loginId: login });
+    }
+    if(!nv && pw) await adminCall('setPassword', { uid: r.uid, password: pw });
+    await editMember(r.uid, r.phone, data);
+    Object.assign(r, data); $('eDlg').close(); render();
+    toast(pw ? `저장했어요. ${name}님께 임시 비밀번호를 알려 주세요` : '저장했어요');
+  }catch(e2){ err(errMsg(e2)) }
+  finally{ $('eSave').disabled = false }
+};
 $('list').addEventListener('change', async e => {
   const s = e.target.closest('select[data-type]'); if(!s) return;
   const r = rows.find(x => x.uid === s.dataset.type);
