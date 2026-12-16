@@ -106,6 +106,33 @@
   .btn-sub:hover{background:var(--purple);color:#fff}
   .hero-card{background:#fff;border-radius:36px;padding:48px;box-shadow:0 24px 60px rgba(94,58,140,.14);text-align:center}
   .hero-card img{width:100%;max-width:380px;border-radius:16px}
+  /* 대문 · 카페처럼 최근 글 */
+  .hero .wrap>*{min-width:0}
+  .feed{background:#fff;border-radius:28px;box-shadow:0 24px 60px rgba(94,58,140,.14);overflow:hidden;text-align:left}
+  .feed-h{display:flex;align-items:center;gap:12px;padding:20px 22px 14px}
+  .feed-h img{width:54px;height:54px;object-fit:contain;border-radius:14px;background:var(--rose);padding:4px}
+  .feed-h div{flex:1;min-width:0}
+  .feed-h b{display:block;font-size:19px;color:var(--purple)}
+  .feed-h small{color:var(--muted);font-size:13px}
+  .feed-h a{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .feed-h a:hover{color:var(--pink)}
+  .feed-tabs{display:flex;gap:6px;padding:0 22px 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .feed-tabs button{border:0;background:var(--lavender);color:var(--purple);font:inherit;font-size:13px;font-weight:700;padding:6px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .feed-tabs button.on{background:var(--pink);color:#fff}
+  .feed-list{list-style:none;margin:0;padding:6px 0;min-height:290px}
+  .feed-list li a{display:flex;align-items:center;gap:12px;padding:11px 22px;transition:.15s}
+  .feed-list li a:hover{background:var(--rose)}
+  .feed-list .chip{flex:none;width:46px;text-align:center;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--lavender);color:var(--purple)}
+  .feed-list .chip.notice{background:#FFF1D6;color:#B86E00}
+  .feed-list .chip.donation{background:#FFE4EC;color:var(--pink)}
+  .feed-list .chip.gallery{background:#E3F4EA;color:#2E8B57}
+  .feed-list .t{flex:1;min-width:0}
+  .feed-list .t b{display:block;font-size:15px;font-weight:700;color:var(--ink,#333);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .feed-list .t small{color:var(--muted);font-size:12px}
+  .feed-list .new{display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:#fff;background:var(--pink);border-radius:4px;padding:1px 4px;vertical-align:2px}
+  .feed-list .th{flex:none;width:46px;height:46px;border-radius:10px;background:var(--lavender) center/cover}
+  .feed-empty{padding:40px 22px;text-align:center;color:var(--muted);font-size:14px}
+  .feed-empty a{color:var(--pink);font-weight:700}
   .dot{position:absolute;border-radius:50%}
   .d1{width:160px;height:160px;background:var(--coral);top:-50px;left:-50px;opacity:.45}
   .d2{width:70px;height:70px;background:var(--purple);bottom:120px;left:48%;opacity:.18}
@@ -332,6 +359,7 @@
     .hero{padding:60px 0 120px}
     .hero .wrap{grid-template-columns:1fr;gap:36px;text-align:center}
     .hero-card{max-width:420px;margin:0 auto;padding:32px}
+    .feed{max-width:520px;width:100%;margin:0 auto}
     .quick ul{grid-template-columns:repeat(3,1fr)}
     .quick li+li{border-left:0}
     .quick li{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -443,7 +471,17 @@
       <p>방과 후 안전한 돌봄부터 공부와 놀이, 마음 돌봄까지.<br>지역사회와 함께 아이들의 하루를 지켜 갑니다.</p>
       <a href="#guide" class="btn btn-main">이용 안내 보기</a><a href="#support" class="btn btn-sub">후원·봉사 참여</a>
     </div>
-    <div class="hero-card"><img src="logo.png" alt="원미지역아동센터 로고"></div>
+    <div class="feed" aria-label="최근 글">
+      <div class="feed-h">
+        <img src="logo.png" alt="">
+        <div><b>원미 소식</b><small>우리 센터 최근 이야기</small></div>
+        <a href="board.html#notice">전체 보기 ›</a>
+      </div>
+      <div class="feed-tabs" role="tablist">
+        <button class="on" data-f="all">전체</button><button data-f="notice">📢 공지</button><button data-f="donation">💝 후원금</button><button data-f="gallery">📷 갤러리</button>
+      </div>
+      <ul class="feed-list" id="feedList"><li class="feed-empty">불러오는 중…</li></ul>
+    </div>
   </div>
 </div>
 
@@ -758,7 +796,7 @@ renderCal();
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf } from './fb.js';
-import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=2';
+import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=4';
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
@@ -934,6 +972,7 @@ async function loadHomeNotice(){
 let galLoaded = null;
 async function loadHomeGallery(ok){
   if(galLoaded === ok) return; galLoaded = ok;
+  loadFeed(ok);
   const g = $id('homeGallery');
   if(!ok){ g.innerHTML = '<div class="ph">활동 사진</div>'.repeat(8); return }
   try{
@@ -943,6 +982,36 @@ async function loadHomeGallery(ok){
       : '<div class="gal-empty">아직 올라온 사진이 없어요</div>';
   }catch(e){ console.warn(e); galLoaded = null; g.innerHTML = '<div class="gal-empty">사진을 불러오지 못했어요</div>' }
 }
+/* ---------- 대문 · 카페처럼 최근 글 (공지 + 후원금 + 갤러리) ---------- */
+const FEED = { notice:'공지', donation:'후원금', gallery:'갤러리' };
+let feedPosts = [], feedTab = 'all', feedGal = false, feedSeq = 0;
+async function loadFeed(galOk){
+  const seq = ++feedSeq; feedGal = galOk;
+  const boards = galOk ? ['notice', 'donation', 'gallery'] : ['notice', 'donation'];
+  const res = await Promise.all(boards.map(b => listPosts(b, 6).then(r => r.posts.map(p => ({ ...p, board: b }))).catch(e => { console.warn(e); return [] })));
+  if(seq !== feedSeq) return;
+  const t = p => p.createdAt?.toMillis?.() || 0;
+  feedPosts = res.flat().sort((a, b) => (b.board === 'notice' && b.pinned) - (a.board === 'notice' && a.pinned) || t(b) - t(a));
+  drawFeed();
+}
+function drawFeed(){
+  const ul = $id('feedList');
+  if(feedTab === 'gallery' && !feedGal){
+    ul.innerHTML = '<li class="feed-empty">📷 활동 사진은 아이들 보호를 위해<br>승인된 회원만 볼 수 있어요<br><br><a href="#" onclick="openAuth();return false">로그인하기 ›</a></li>'; return;
+  }
+  const list = (feedTab === 'all' ? feedPosts : feedPosts.filter(p => p.board === feedTab)).slice(0, 6);
+  ul.innerHTML = list.length ? list.map(p => `<li><a href="board.html#${p.board}/${p.id}">
+      ${p.board === 'gallery' && p.cover ? `<span class="th" style="background-image:url('${p.cover}')"></span>` : `<span class="chip ${p.board}">${p.board === 'notice' && p.pinned ? '중요' : FEED[p.board]}</span>`}
+      <span class="t"><b>${bEsc(p.title)}${bNew(p.createdAt) ? '<span class="new">N</span>' : ''}</b><small>${bEsc(p.authorName || '원미지역아동센터')} · ${bDate(p.createdAt).slice(2)}</small></span></a></li>`).join('')
+    : `<li class="feed-empty">아직 올라온 글이 없어요</li>`;
+  document.querySelector('.feed-h a').href = 'board.html#' + (feedTab === 'all' ? 'notice' : feedTab);
+}
+document.querySelector('.feed-tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('.feed-tabs button').forEach(x => x.classList.toggle('on', x === b));
+  feedTab = b.dataset.f; drawFeed();
+});
+loadFeed(false);
 loadHomeNotice();
 if(new URLSearchParams(location.search).has('login')){ history.replaceState(null, '', location.pathname); openM('fLogin') }
 </script>
