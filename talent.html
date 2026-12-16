@@ -797,7 +797,21 @@ let reasonsSig = '';
 function fillReasonSelectOnce(){ const s = JSON.stringify(D.reasons); if(s!==reasonsSig){ reasonsSig = s; fillReasonSelect() } }
 $('q').oninput = renderKids; $('sort').onchange = renderKids;
 
-showLock();
+/* ====== 선생님 회원 확인 ====== */
+// 홈페이지에서 네이버로 로그인하고 회원 구분이 '선생님'인 경우에만 들어올 수 있어요.
+function teacherSession(){
+  try{ const s = JSON.parse(localStorage.getItem('wm_session')); return s && s.type === '선생님' ? s : null }catch(e){ return null }
+}
+function showGate(){
+  $('app').classList.add('hide'); $('lockView').classList.remove('hide');
+  $('lockForm').classList.add('hide');
+  $('lockMsg').innerHTML = '<b>선생님 회원만 이용할 수 있어요.</b><br>홈페이지에서 <b>네이버로 로그인</b>한 뒤<br>회원 구분을 <b>선생님</b>으로 가입해 주세요.';
+}
+const teacher = teacherSession();
+if(teacher){
+  document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m" style="color:var(--muted);font-size:14px">${esc(teacher.name)} 선생님</span>`);
+  showLock();
+} else showGate();
 </script>
 </body>
 </html>
