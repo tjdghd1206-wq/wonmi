@@ -167,7 +167,7 @@ function render(){
   $('list').innerHTML = list.length ? list.map(r => `
     <tr>
       <td><b>${esc(r.name)}</b></td>
-      <td class="em">${esc(r.email)}</td>
+      <td class="em">${r.via === "naver" ? "<b style=\"color:#03C75A\">N</b> " : ""}${esc(r.email) || "(이메일 없음)"}</td>
       <td><select class="in" data-type="${r.uid}">${TYPES.map(x => `<option ${x===r.type?'selected':''}>${x}</option>`).join('')}</select></td>
       <td><span class="st ${r.status}">${STATUS_LABEL[r.status] || r.status}</span></td>
       <td class="em">${fmtDate(r.createdAt)}</td>
