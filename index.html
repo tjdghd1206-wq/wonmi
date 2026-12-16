@@ -262,6 +262,27 @@
   .demo{font-size:12px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:14px;line-height:1.5}
 
   /* ===== 반응형 ===== */
+  /* 유튜브 */
+  .yt{display:grid;grid-template-columns:1.65fr 1fr;gap:26px;align-items:start}
+  .yt-player{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:22px;overflow:hidden;background:#000;cursor:pointer;box-shadow:0 18px 40px rgba(94,58,140,.16)}
+  .yt-player img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+  .yt-player:hover img{transform:scale(1.03)}
+  .yt-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .yt-play{position:absolute;left:50%;top:50%;width:76px;height:54px;margin:-27px 0 0 -38px;border-radius:16px;background:#FF0033;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  .yt-play::after{content:"";position:absolute;left:31px;top:16px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
+  .yt-title{font-size:22px;color:var(--purple);margin-top:16px}
+  .yt-list{display:flex;flex-direction:column;gap:10px}
+  .yt-item{display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;transition:.2s;font:inherit;color:inherit}
+  .yt-item:hover{border-color:#F7B9C8;transform:translateY(-2px)}
+  .yt-item.on{border-color:var(--pink);background:#FFF5F8}
+  .yt-item img{width:132px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none}
+  .yt-item b{display:block;font-size:14.5px;line-height:1.4}
+  .yt-item small{color:var(--muted);font-size:12.5px}
+  .yt-more{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;padding:14px;border-radius:14px;background:#FF0033;color:#fff;font-weight:700;transition:.2s}
+  .yt-more:hover{background:#D9002B}
+  .yt-logo{display:inline-grid;place-items:center;width:26px;height:19px;border-radius:6px;background:#fff;color:#FF0033;font-size:11px}
+  @media (max-width:1023px){ .yt{grid-template-columns:1fr} .yt-list{display:grid;grid-template-columns:1fr 1fr} .yt-more{grid-column:1/-1} }
+  @media (max-width:640px){ .yt-list{grid-template-columns:1fr} .yt-item img{width:116px} .yt-title{font-size:19px} }
   @media (max-width:1200px){
     .gnb>li>a{padding:0 18px;font-size:16px}
     .gnb>li>a::after{left:18px;right:18px}
@@ -333,7 +354,7 @@
       <span data-role="teacher" class="hide"><span class="sep">|</span><a href="talent.html">선생님 · 달란트 관리</a></span>
       <span data-role="admin" class="hide"><span class="sep">|</span><a href="admin.html">⚙ 관리자</a></span>
       <span class="sep">|</span>
-      <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a>
+      <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><span class="sep">|</span><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a>
     </div>
   </div>
 </div>
@@ -346,7 +367,7 @@
       <li><a href="#program">프로그램</a><div class="sub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="#news">월간 일정</a></div></li>
       <li><a href="#guide">이용안내</a><div class="sub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
       <li><a href="#support">후원·봉사</a><div class="sub"><a href="#support">후원 안내</a><a href="#support">자원봉사</a></div></li>
-      <li><a href="#news">커뮤니티</a><div class="sub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a></div></li>
+      <li><a href="#news">커뮤니티</a><div class="sub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a><a href="#video">영상</a></div></li>
     </ul>
     <button class="burger" aria-label="메뉴 열기" onclick="drawer(true)">☰</button>
   </div>
@@ -365,7 +386,7 @@
     <li><button>프로그램</button><div class="dsub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="#news">월간 일정</a></div></li>
     <li><button>이용안내</button><div class="dsub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
     <li><button>후원·봉사</button><div class="dsub"><a href="#support">후원 안내</a><a href="#support">자원봉사</a></div></li>
-    <li><button>커뮤니티</button><div class="dsub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a><a href="#video">영상</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
   </ul>
   <a href="talent.html" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">🔒 선생님 · 달란트 관리</a>
   <a href="admin.html" data-role="admin" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">⚙ 관리자 (회원 승인)</a>
@@ -504,7 +525,29 @@
   </div>
 </section>
 
-<section id="support">
+<section id="video">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">VIDEO</div><h2>영상으로 보는 원미</h2><p>센터 유튜브 채널의 영상이에요</p></div>
+    <div class="yt">
+      <div class="yt-main">
+        <button class="yt-player" id="ytPlayer" data-id="klJw5pUPh4I" aria-label="영상 재생: 원미지역아동센터를 소개합니다!">
+          <img src="https://i.ytimg.com/vi/klJw5pUPh4I/hqdefault.jpg" alt="" loading="lazy">
+          <span class="yt-play"></span>
+        </button>
+        <h3 class="yt-title" id="ytTitle">원미지역아동센터를 소개합니다!</h3>
+      </div>
+      <div class="yt-list">
+        <button class="yt-item on" data-id="klJw5pUPh4I"><img src="https://i.ytimg.com/vi/klJw5pUPh4I/mqdefault.jpg" alt="" loading="lazy"><span><b>원미지역아동센터를 소개합니다!</b><small>2024. 4.</small></span></button>
+        <button class="yt-item" data-id="SoyxyY_7jl0"><img src="https://i.ytimg.com/vi/SoyxyY_7jl0/mqdefault.jpg" alt="" loading="lazy"><span><b>씽씽 음악교실 (트럼본_아리랑)</b><small>2025. 9. · 문화예술지원사업</small></span></button>
+        <button class="yt-item" data-id="s0HIEJOWH3Q"><img src="https://i.ytimg.com/vi/s0HIEJOWH3Q/mqdefault.jpg" alt="" loading="lazy"><span><b>우리지역을 소개합니다 서울랜드 편</b><small>2023. 1.</small></span></button>
+        <button class="yt-item" data-id="RiHrgnpInkI"><img src="https://i.ytimg.com/vi/RiHrgnpInkI/mqdefault.jpg" alt="" loading="lazy"><span><b>원미시장 색깔먹방 흰색편</b><small>2022. 10.</small></span></button>
+        <a class="yt-more" href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener"><span class="yt-logo">▶</span> 유튜브 채널에서 더 보기 · 구독하기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="support" class="alt">
   <div class="wrap">
     <div class="sec-head"><div class="eyebrow">SUPPORT</div><h2>함께해 주세요</h2></div>
     <div class="support">
@@ -524,7 +567,7 @@
   </div>
 </section>
 
-<section id="location" class="alt">
+<section id="location">
   <div class="wrap">
     <div class="sec-head"><div class="eyebrow">LOCATION</div><h2>오시는 길</h2></div>
     <div class="loc">
@@ -535,6 +578,7 @@
         <p><strong>전화</strong><a href="tel:0326148439">032-614-8439</a></p>
         <p><strong>이메일</strong><span class="fill">[이메일 주소]</span></p>
         <p><strong>네이버 카페</strong><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener" style="color:var(--purple);font-weight:700">원미지역아동센터 카페 바로가기 →</a></p>
+        <p><strong>유튜브</strong><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener" style="color:var(--purple);font-weight:700">원미지역아동센터 채널 바로가기 →</a></p>
       </div>
     </div>
   </div>
@@ -544,7 +588,7 @@
   <div class="wrap">
     <div><b>원미지역아동센터</b><br>아이들이 웃으며 자라는 우리 동네 두 번째 집</div>
     <div>
-      <div class="links"><a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><a href="talent.html" data-role="teacher" class="hide">교사용 달란트 관리</a><a href="admin.html" data-role="admin" class="hide">관리자</a></div>
+      <div class="links"><a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a><a href="talent.html" data-role="teacher" class="hide">교사용 달란트 관리</a><a href="admin.html" data-role="admin" class="hide">관리자</a></div>
       주소 경기도 부천시 원미구 원미로124번길 33-19 (우)14565 · 전화 032-614-8439<br>
       시설신고번호 <span class="fill">[번호]</span> · 개인정보보호책임자 <span class="fill">[이름]</span><br>
       © 2026 원미지역아동센터. All rights reserved.
@@ -820,6 +864,23 @@ Object.assign(window, {
   openAuth: () => openM('fLogin'), openSignup: () => openM('fSignup'), closeAuth, showStep,
   doLogin, doSignup, doReset, showMyInfo, saveMe, doResend, logout, naverGo, doJoin
 });
+</script>
+<script>
+/* ---------- 유튜브 영상 (누르면 그때 영상을 불러와요) ---------- */
+(function(){
+  const player = document.getElementById('ytPlayer'), title = document.getElementById('ytTitle');
+  function play(id){
+    player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${title.textContent.replace(/"/g,'&quot;')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  }
+  player.addEventListener('click', () => { if(!player.querySelector('iframe')) play(player.dataset.id) });
+  document.querySelectorAll('.yt-item').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.yt-item').forEach(x => x.classList.toggle('on', x === b));
+    player.dataset.id = b.dataset.id;
+    title.textContent = b.querySelector('b').textContent;
+    play(b.dataset.id);
+    if(innerWidth <= 1023) player.scrollIntoView({ behavior:'smooth', block:'center' });
+  }));
+})();
 </script>
 </body>
 </html>
