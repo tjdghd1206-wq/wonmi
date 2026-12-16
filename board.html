@@ -143,6 +143,7 @@
 <nav class="tabs"><div class="wrap">
   <a href="#notice" data-b="notice">📢 공지사항</a>
   <a href="#gallery" data-b="gallery">📷 활동 갤러리</a>
+  <a href="#donation" data-b="donation">💝 후원금 보고</a>
   <a href="#files" data-b="files" class="hide" id="tabFiles">📁 선생님 자료실</a>
 </div></nav>
 
@@ -153,7 +154,7 @@
 <script type="module">
 import { auth, watchMember } from './fb.js';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText } from './board.js?v=2';
+         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText } from './board.js?v=3';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -161,9 +162,10 @@ let me = { user:null, profile:null, role:{ approved:false, staff:false, admin:fa
 let urls = [];   // 만들어 둔 사진 주소 (화면 바뀔 때 정리)
 
 function toast(t){ $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 2600) }
-const canRead = b => b === 'notice' || (b === 'gallery' && me.role.approved) || (b === 'files' && me.role.staff);
+const canRead = b => b === 'notice' || b === 'donation' || (b === 'gallery' && me.role.approved) || (b === 'files' && me.role.staff);
+const canWrite = b => BOARDS[b].adminOnly ? me.role.admin : me.role.staff;   // 후원금 보고는 관리자만 써요
 const myName = () => (me.profile && me.profile.name) || (me.user && me.user.displayName) || '선생님';
-const canEdit = p => me.role.staff && (p.authorUid === me.user.uid || me.role.admin);
+const canEdit = (b, p) => canWrite(b) && (p.authorUid === me.user.uid || me.role.admin);
 
 watchMember((user, profile, admin) => {
   me = { user, profile, role: roleOf(profile, admin) };
@@ -186,16 +188,17 @@ function route(){
   document.title = `${BOARDS[b].name} · 원미지역아동센터`;
   scrollTo(0, 0);
   if(!canRead(b)) return gateView(b);
-  if(a === 'write') return me.role.staff ? writeView(b) : gateView(b);
+  if(a === 'write') return canWrite(b) ? writeView(b) : gateView(b, true);
   if(a === 'edit') return editView(b, id);
   if(a) return postView(b, a);
   listView(b);
 }
 
 /* ---------- 볼 수 없을 때 ---------- */
-function gateView(b){
+function gateView(b, writing){
   const B = BOARDS[b];
-  const why = !me.user ? '로그인하면 볼 수 있어요.'
+  const why = !me.user ? (writing ? '로그인하면 쓸 수 있어요.' : '로그인하면 볼 수 있어요.')
+    : writing && B.adminOnly ? '관리자만 글을 쓸 수 있어요.'
     : b === 'gallery' ? (me.profile && me.profile.status === 'pending' ? '센터 승인 후 볼 수 있어요. 조금만 기다려 주세요.' : '승인된 회원만 볼 수 있어요.')
     : '선생님·관리자만 이용할 수 있어요.';
   V.innerHTML = `<div class="panel gatebox"><h3>🔒 ${B.name}</h3><p>${why}</p>${!me.user ? '<a class="btn btn-main" href="index.html?login=1">로그인하기</a>' : ''}</div>`;
@@ -206,7 +209,7 @@ async function listView(b){
   const B = BOARDS[b];
   V.innerHTML = `
     <div class="bhead"><div><h2>${B.icon} ${B.name}</h2><p>${B.who}</p></div>
-      ${me.role.staff ? `<a class="btn btn-main" href="#${b}/write">✏️ ${b === 'gallery' ? '사진 올리기' : '글쓰기'}</a>` : ''}</div>
+      ${canWrite(b) ? `<a class="btn btn-main" href="#${b}/write">✏️ ${b === 'gallery' ? '사진 올리기' : '글쓰기'}</a>` : ''}</div>
     <div id="items" class="${b === 'gallery' ? 'grid' : 'panel list'}"><div class="empty" style="grid-column:1/-1">불러오는 중…</div></div>
     <button class="btn btn-l more hide" id="moreBtn">더 보기</button>`;
   let last = null, first = true;
@@ -217,7 +220,7 @@ async function listView(b){
       let posts = r.posts;
       if(b === 'notice' && first) posts = [...posts.filter(p => p.pinned), ...posts.filter(p => !p.pinned)];
       const html = posts.map(p => b === 'gallery' ? galleryCard(b, p) : row(b, p)).join('');
-      if(first) $('items').innerHTML = html || `<div class="empty" style="grid-column:1/-1">아직 ${b === 'gallery' ? '사진이' : '글이'} 없어요.${me.role.staff ? '<br>첫 글을 올려 보세요!' : ''}</div>`;
+      if(first) $('items').innerHTML = html || `<div class="empty" style="grid-column:1/-1">아직 ${b === 'gallery' ? '사진이' : '글이'} 없어요.${canWrite(b) ? '<br>첫 글을 올려 보세요!' : ''}</div>`;
       else $('items').insertAdjacentHTML('beforeend', html);
       first = false;
       $('moreBtn').classList.toggle('hide', !r.more);
@@ -253,7 +256,7 @@ async function postView(b, id){
       <div class="body">${richText(p.body)}</div>
       ${imgs.length ? `<div class="imgs">${imgs.map((m, i) => `<div class="ph" id="im${i}" style="aspect-ratio:${m.w || 4}/${m.h || 3}">사진 불러오는 중…</div>`).join('')}</div>` : ''}
       ${files.length ? `<div class="atts"><h4>첨부 파일 ${files.length}개</h4>${files.map((f, i) => `<button class="att" data-f="${i}"><span>${fileIcon(f.name)}</span><span class="nm">${esc(f.name)}</span><span class="sz">${fmtSize(f.size)} · 받기 ⬇</span></button>`).join('')}</div>` : ''}
-      ${canEdit(p) ? `<div class="acts"><a class="btn btn-l" href="#${b}/edit/${p.id}">수정</a><button class="btn btn-red" id="delBtn">삭제</button></div>` : ''}
+      ${canEdit(b, p) ? `<div class="acts"><a class="btn btn-l" href="#${b}/edit/${p.id}">수정</a><button class="btn btn-red" id="delBtn">삭제</button></div>` : ''}
     </article>`;
   // 사진은 하나씩 불러와요
   imgs.forEach(async (m, i) => {
@@ -384,7 +387,7 @@ function writeView(b){
 async function editView(b, id){
   V.innerHTML = `<div class="empty">불러오는 중…</div>`;
   const p = await getPost(b, id).catch(() => null);
-  if(!p || !canEdit(p)){ V.innerHTML = `<a class="back" href="#${b}">← 목록으로</a><div class="panel empty">수정할 수 없는 글이에요.</div>`; return }
+  if(!p || !canEdit(b, p)){ V.innerHTML = `<a class="back" href="#${b}">← 목록으로</a><div class="panel empty">수정할 수 없는 글이에요.</div>`; return }
   V.innerHTML = formHTML(b, p);
   $('wf').onsubmit = async e => {
     e.preventDefault();

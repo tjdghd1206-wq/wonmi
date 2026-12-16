@@ -78,13 +78,21 @@ service cloud.firestore {
       allow delete: if canDeletePost();
     }
 
+    // 후원금 보고: 누구나 읽기, 쓰기·수정·삭제는 관리자(센터장·관리자)만
+    match /donations/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && validPost() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isAdmin() && validPost() && request.resource.data.authorUid == resource.data.authorUid;
+      allow delete: if isAdmin();
+    }
+
     // 첨부 파일·사진 조각: 그 게시판을 볼 수 있는 사람만 읽기
     match /blobs/{id} {
-      allow read: if resource.data.board == 'notice'
+      allow read: if resource.data.board == 'notice' || resource.data.board == 'donation'
         || (resource.data.board == 'gallery' && isApproved())
         || (resource.data.board == 'files' && isStaff());
       allow create: if isStaff()
-        && request.resource.data.board in ['notice', 'gallery', 'files']
+        && request.resource.data.board in ['notice', 'gallery', 'files', 'donation']
         && request.resource.data.b is bytes
         && request.resource.data.b.size() <= 1000000;
       allow delete: if isStaff();

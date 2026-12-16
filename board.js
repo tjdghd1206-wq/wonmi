@@ -1,4 +1,4 @@
-// 원미지역아동센터 – 게시판 공통 기능 (공지사항 · 활동 갤러리 · 선생님 자료실)
+// 원미지역아동센터 – 게시판 공통 기능 (공지사항 · 활동 갤러리 · 선생님 자료실 · 후원금 보고)
 // 사진·파일은 Firebase 데이터베이스(Firestore)에 원래 파일 형태(바이트)로 잘게 나눠 저장해요. (카드 등록 없는 무료 요금제용)
 // 누가 무엇을 볼 수 있는지는 보안 규칙(firestore.rules)이 지켜요.
 
@@ -11,7 +11,8 @@ import {
 export const BOARDS = {
   notice:  { col: 'notices', name: '공지사항',     icon: '📢', who: '누구나 볼 수 있어요' },
   gallery: { col: 'gallery', name: '활동 갤러리',  icon: '📷', who: '승인된 회원만 볼 수 있어요' },
-  files:   { col: 'files',   name: '선생님 자료실', icon: '📁', who: '선생님·관리자만 볼 수 있어요' }
+  files:   { col: 'files',   name: '선생님 자료실', icon: '📁', who: '선생님·관리자만 볼 수 있어요' },
+  donation:{ col: 'donations', name: '후원금 보고', icon: '💝', who: '누구나 볼 수 있어요 · 후원금 수입과 사용 내역을 투명하게 알려 드려요', adminOnly: true }
 };
 export const MAX_FILE = 10 * 1024 * 1024;   // 파일 하나 최대 10MB
 export const MAX_FILES = 5;                 // 글 하나에 파일 5개까지
