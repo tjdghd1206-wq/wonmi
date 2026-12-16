@@ -117,7 +117,6 @@
     </div>
     <div class="panel"><table>
       <thead><tr><th>이름</th><th>이메일</th><th>회원 구분</th><th>상태</th><th>신청일</th><th></th></tr></thead>
-import { storageUsage, QUOTA, fmtSize } from './board.js?v=2';
       <tbody id="list"></tbody>
     </table></div>
   </main>
@@ -126,6 +125,7 @@ import { storageUsage, QUOTA, fmtSize } from './board.js?v=2';
 
 <script type="module">
 import { auth, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, serverTimestamp } from './fb.js';
+import { storageUsage, QUOTA, fmtSize } from './board.js?v=2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows = [], filter = 'pending';
