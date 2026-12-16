@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>달란트 관리 · 원미지역아동센터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#EE4F78; --coral:#F47A8C; --rose:#FDE8EE;
+    --purple:#5E3A8C; --purple2:#7C55B0; --lavender:#EEE7F7;
+    --ink:#2E2440; --muted:#6F6680; --bg:#FFFBFC; --line:#F1E3EA;
+    --green:#2E9E6A; --gold:#F5A524;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;word-break:keep-all;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .cute,h1,h2,h3{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+  .hide{display:none!important}
+
+  /* header */
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .hd{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+  .hd .left{display:flex;align-items:center;gap:14px}
+  .hd img{height:48px;border-radius:10px;display:block}
+  .hd h1{font-size:24px;color:var(--purple)}
+  .hd h1 span{color:var(--pink)}
+  .hd .right{display:flex;gap:8px}
+  .ghost{background:#fff;border:2px solid var(--line);border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px;color:var(--purple)}
+  .ghost:hover{border-color:var(--purple)}
+
+  /* tabs */
+  .tabs{background:#fff;border-bottom:1px solid var(--line)}
+  .tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+  .tabs button{background:none;border:0;padding:14px 20px;font-weight:700;color:var(--muted);border-bottom:4px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--pink);border-bottom-color:var(--pink)}
+
+  main{padding:28px 0 80px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+  .stat{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 22px}
+  .stat small{color:var(--muted);font-weight:700;font-size:13px}
+  .stat b{display:block;font-family:'Jua';font-weight:400;font-size:30px;color:var(--purple)}
+  .stat:nth-child(1) b{color:var(--pink)}
+
+  /* toolbar */
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:18px}
+  .bar .grow{flex:1}
+  .in{border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;outline:none;min-width:0}
+  .in:focus{border-color:var(--pink)}
+  .btn{border:0;border-radius:10px;padding:10px 18px;font-weight:700;transition:.15s;white-space:nowrap}
+  .btn-p{background:var(--pink);color:#fff}
+  .btn-p:hover{background:#E03A66}
+  .btn-v{background:var(--purple);color:#fff}
+  .btn-v:hover{background:#4D2E75}
+  .btn-l{background:var(--lavender);color:var(--purple)}
+  .btn-d{background:#fff;color:#D23A3A;border:2px solid #F5CACA}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--rose);border-radius:12px;padding:8px 10px}
+  .bulk b{color:var(--pink);font-size:14px}
+
+  /* kid cards */
+  .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .kid{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 16px 14px;position:relative;transition:.15s}
+  .kid:hover{border-color:var(--coral);box-shadow:0 10px 24px rgba(238,79,120,.1)}
+  .kid.sel{border-color:var(--pink);background:#FFF6F8}
+  .kid .chk{position:absolute;top:14px;right:14px;width:20px;height:20px;accent-color:var(--pink)}
+  .kid .nm{font-weight:700;font-size:17px;cursor:pointer;display:inline-block;padding-right:26px}
+  .kid .nm:hover{color:var(--pink)}
+  .kid .gr{font-size:12.5px;color:var(--muted)}
+  .kid .bal{display:flex;align-items:baseline;gap:4px;margin:8px 0 10px}
+  .kid .bal b{font-family:'Jua';font-weight:400;font-size:40px;line-height:1;color:var(--purple)}
+  .kid .bal span{color:var(--muted);font-size:13px}
+  .coin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;font-weight:900;margin-right:4px;vertical-align:2px}
+  .kid .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .kid .acts button{border:0;border-radius:10px;padding:8px 0;font-weight:700;font-size:14px}
+  .plus{background:var(--rose);color:var(--pink)}
+  .plus:hover{background:var(--pink);color:#fff}
+  .minus{background:var(--lavender);color:var(--purple)}
+  .minus:hover{background:var(--purple);color:#fff}
+  .more{background:var(--bg);color:var(--muted);border:2px solid var(--line)!important}
+  .empty{text-align:center;color:var(--muted);padding:60px 20px;background:#fff;border:2px dashed var(--line);border-radius:20px}
+
+  /* tables */
+  .panel{background:#fff;border:2px solid var(--line);border-radius:20px;padding:22px}
+  .panel h3{font-size:22px;color:var(--purple);margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{text-align:left;color:var(--muted);font-size:13px;padding:10px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:11px 10px;border-bottom:1px solid var(--line)}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  .pos{color:var(--green);font-weight:700}
+  .neg{color:#D23A3A;font-weight:700}
+  .xbtn{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
+  .tscroll{overflow-x:auto}
+
+  /* market */
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+  .item{background:#fff;border:2px solid var(--line);border-radius:20px;padding:20px;text-align:center}
+  .item .em{font-size:44px;line-height:1.2}
+  .item h4{font-size:17px;margin:6px 0 2px}
+  .item .pr{font-family:'Jua';font-size:22px;color:var(--pink);margin-bottom:10px}
+  .item .row{display:flex;gap:6px;justify-content:center}
+
+  /* settings */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .reasons li{display:flex;gap:8px;align-items:center;padding:6px 0;list-style:none}
+  .reasons .in{flex:1}
+  .reasons .amt{width:80px;flex:none}
+  .help{font-size:13px;color:var(--muted);margin:6px 0 12px;line-height:1.6}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(46,36,64,.5);z-index:100;display:none;place-items:center;padding:16px}
+  .modal.on{display:grid}
+  .mbox{background:#fff;border-radius:24px;width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow-y:auto;padding:26px;position:relative}
+  .mbox .x{position:absolute;top:12px;right:16px;background:none;border:0;font-size:26px;color:var(--muted)}
+  .mbox h3{font-size:26px;color:var(--purple)}
+  .mbal{font-family:'Jua';font-size:46px;color:var(--pink);line-height:1.1;margin:4px 0 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+  .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+  .chip.p{color:var(--green)} .chip.n{color:#D23A3A}
+  .chip:hover{border-color:var(--pink)}
+  .row2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .row2 .in{flex:1}
+  .lbl{font-size:13px;font-weight:700;color:var(--purple);margin:14px 0 4px;display:block}
+  .hist{max-height:240px;overflow-y:auto;border:2px solid var(--line);border-radius:14px}
+  .hist div{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}
+  .hist div span:first-child{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .hist div span:nth-child(2){flex:1}
+
+  /* lock */
+  .lock{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--rose),#fff 50%,var(--lavender))}
+  .lockbox{background:#fff;border-radius:28px;padding:36px;width:100%;max-width:400px;text-align:center;box-shadow:0 24px 60px rgba(94,58,140,.15)}
+  .lockbox img{height:64px;border-radius:12px}
+  .lockbox h2{color:var(--purple);font-size:28px;margin:10px 0 4px}
+  .lockbox p{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .lockbox .in{width:100%;margin-bottom:10px;text-align:center;font-size:18px;letter-spacing:.3em}
+  .lockbox .btn{width:100%;padding:13px}
+  .lockbox .in::placeholder{letter-spacing:normal;font-size:15px}
+  .err{color:var(--pink);font-weight:700;font-size:13px;min-height:20px;margin-bottom:6px}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px 12px 20px;display:flex;gap:14px;align-items:center;opacity:0;visibility:hidden;transition:.2s;z-index:200;max-width:calc(100vw - 32px)}
+  .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .toast button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;white-space:nowrap}
+
+  /* settle */
+  .setgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .setgrid .in{width:100%}
+  .setgrid .lbl{margin-top:0}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:4px;white-space:nowrap}
+  .tag.cap{background:#FFE7E7;color:#C0392B}
+  .tag.min{background:#E4F6EC;color:var(--green)}
+  .tag.rnd{background:var(--lavender);color:var(--purple)}
+  .money{font-weight:700;color:var(--pink)}
+  tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;background:var(--bg)}
+  .shist div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+  .print-only{display:none}
+
+  @media print{
+    @page{margin:14mm}
+    body{background:#fff}
+    header,.tabs,.no-print,.toast,.modal,#lockView{display:none!important}
+    main{padding:0}
+    .wrap{max-width:none;padding:0}
+    div.print-only{display:block}
+    th.print-only,td.print-only{display:table-cell;width:70px}
+    .panel{border:0;padding:0}
+    .stats{grid-template-columns:repeat(4,1fr);gap:8px}
+    .stat{padding:8px 12px}
+    .stat b{font-size:20px}
+    table{font-size:12.5px}
+    td,th{padding:6px 8px}
+    tr{break-inside:avoid}
+  }
+
+  @media (max-width:900px){
+    .setgrid{grid-template-columns:repeat(2,1fr)}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .setgrid{grid-template-columns:1fr}
+    .wrap{padding:0 14px}
+    .hd{height:62px}
+    .hd img{height:38px}
+    .hd h1{font-size:19px}
+    .hd .right .ghost{padding:6px 10px;font-size:13px}
+    .hide-m{display:none}
+    .stat{padding:12px 16px}
+    .stat b{font-size:24px}
+    .kids{grid-template-columns:repeat(2,1fr);gap:10px}
+    .kid{padding:12px}
+    .kid .bal b{font-size:32px}
+    .bar .in,.bar .btn{flex:1 1 auto}
+    .mbox{padding:22px 18px}
+    .tabs button{padding:12px 14px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 잠금 화면 -->
+<div class="lock" id="lockView">
+  <div class="lockbox">
+    <img src="logo.png" alt="원미지역아동센터">
+    <h2>달란트 관리</h2>
+    <p id="lockMsg">선생님 전용 페이지예요</p>
+    <form id="lockForm">
+      <input class="in" id="pin1" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" required>
+      <input class="in hide" id="pin2" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 확인">
+      <div class="err" id="lockErr"></div>
+      <button class="btn btn-p" id="lockBtn">들어가기</button>
+    </form>
+    <p style="margin:16px 0 0"><a href="index.html" style="color:var(--purple);font-weight:700">← 홈페이지로</a></p>
+  </div>
+</div>
+
+<!-- 앱 -->
+<div id="app" class="hide">
+<header>
+  <div class="wrap hd">
+    <div class="left"><a href="index.html"><img src="logo.png" alt="홈으로"></a><h1>달란트 <span>관리</span></h1></div>
+    <div class="right"><a class="ghost hide-m" href="index.html">홈페이지</a><button class="ghost" onclick="lockNow()">🔒 잠금</button></div>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap">
+  <button data-tab="kids" class="on">👧 아동 현황</button>
+  <button data-tab="market">🎁 달란트 시장</button>
+  <button data-tab="settle">💰 연말 정산</button>
+  <button data-tab="log">📋 지급·사용 내역</button>
+  <button data-tab="settings">⚙️ 설정</button>
+</div></nav>
+
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><small>등록 아동</small><b id="sKids">0</b></div>
+    <div class="stat"><small>전체 보유 달란트 <span style="font-weight:400">(1달란트 = 1원)</span></small><b id="sTotal">0</b></div>
+    <div class="stat"><small>이번 달 지급</small><b id="sGive">0</b></div>
+    <div class="stat"><small>이번 달 사용</small><b id="sUse">0</b></div>
+  </div>
+
+  <!-- 아동 현황 -->
+  <section data-view="kids">
+    <div class="bar">
+      <input class="in grow" id="q" placeholder="🔍 이름 검색">
+      <select class="in" id="sort"><option value="name">이름순</option><option value="bal">달란트 많은 순</option><option value="grade">학년순</option></select>
+      <button class="btn btn-l" onclick="selectAll()">전체 선택</button>
+      <button class="btn btn-v" onclick="openKidForm()">+ 아동 추가</button>
+    </div>
+    <div class="bar bulk hide" id="bulk">
+      <b id="bulkN">0명 선택</b>
+      <select class="in" id="bulkReason"></select>
+      <input class="in" id="bulkAmt" type="number" style="width:80px">
+      <button class="btn btn-p" onclick="bulkApply()">한꺼번에 적용</button>
+      <button class="btn btn-l" onclick="clearSel()">선택 해제</button>
+    </div>
+    <div class="kids" id="kids"></div>
+  </section>
+
+  <!-- 시장 -->
+  <section data-view="market" class="hide">
+    <div class="bar"><span class="grow" style="color:var(--muted);font-size:14px">아이들이 모은 달란트로 교환할 수 있는 상품이에요</span><button class="btn btn-v" onclick="openItemForm()">+ 상품 추가</button></div>
+    <div class="items" id="items"></div>
+  </section>
+
+  <!-- 연말 정산 -->
+  <section data-view="settle" class="hide">
+    <div class="panel no-print" style="margin-bottom:18px">
+      <h3>정산 기준</h3>
+      <p class="help">1달란트 = 1원으로 계산해요. 값을 바꾸면 아래 표가 바로 다시 계산돼요.</p>
+      <div class="setgrid">
+        <label><span class="lbl">금액 단위</span>
+          <select class="in" id="stUnit"><option value="1000">1,000원 단위</option><option value="500">500원 단위</option><option value="100">100원 단위</option></select></label>
+        <label><span class="lbl">남는 금액 처리</span>
+          <select class="in" id="stMode"><option value="ceil">올림 (아이에게 유리)</option><option value="round">반올림</option><option value="floor">버림</option></select></label>
+        <label><span class="lbl">최소 보장 금액 (원)</span><input class="in" id="stMin" type="number" min="0" step="1000"></label>
+        <label><span class="lbl">1명당 상한 금액 (원)</span><input class="in" id="stCap" type="number" min="0" step="1000"></label>
+      </div>
+      <p class="help" style="margin:10px 0 0">최소 보장이나 상한을 쓰지 않으려면 0으로 두세요.</p>
+    </div>
+
+    <div class="print-only" style="margin-bottom:14px"><h2 class="cute" style="color:var(--purple);font-size:26px">원미지역아동센터 달란트 정산표</h2><div id="printDate" style="color:var(--muted)"></div></div>
+
+    <div class="stats" id="stStats"></div>
+
+    <div class="bar no-print">
+      <span class="grow" style="color:var(--muted);font-size:14px">정산 금액대로 다이소·마트에서 구입한 뒤, <b>정산 완료 처리</b>를 누르면 모든 아이의 달란트가 0에서 다시 시작해요.</span>
+      <button class="btn btn-l" onclick="settleCSV()">⬇ 엑셀(CSV)</button>
+      <button class="btn btn-l" onclick="settlePrint()">🖨 인쇄</button>
+      <button class="btn btn-p" onclick="settleDone()">정산 완료 처리</button>
+    </div>
+
+    <div class="panel tscroll"><table>
+      <thead><tr><th>이름</th><th>학년</th><th class="num">보유 달란트</th><th class="num">정산 금액</th><th>비고</th><th class="print-only">확인</th></tr></thead>
+      <tbody id="stBody"></tbody>
+      <tfoot id="stFoot"></tfoot>
+    </table></div>
+
+    <div class="panel no-print" style="margin-top:18px" id="stHistWrap">
+      <h3>지난 정산 기록</h3>
+      <div id="stHist"></div>
+    </div>
+  </section>
+
+  <!-- 내역 -->
+  <section data-view="log" class="hide">
+    <div class="bar">
+      <select class="in" id="fKid"></select>
+      <input class="in" id="fMonth" type="month">
+      <span class="grow"></span>
+      <button class="btn btn-l" onclick="downloadCSV()">⬇ 엑셀(CSV)로 받기</button>
+    </div>
+    <div class="panel tscroll"><table>
+      <thead><tr><th>날짜</th><th>아동</th><th>사유</th><th class="num">달란트</th><th></th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table></div>
+  </section>
+
+  <!-- 설정 -->
+  <section data-view="settings" class="hide">
+    <div class="grid2">
+      <div class="panel">
+        <h3>자주 쓰는 사유</h3>
+        <p class="help">아동 카드나 한꺼번에 적용할 때 고를 수 있는 항목이에요. 차감은 음수(-)로 적어요.</p>
+        <ul class="reasons" id="reasons"></ul>
+        <button class="btn btn-l" onclick="addReason()" style="margin-top:8px">+ 사유 추가</button>
+        <button class="btn btn-p" onclick="saveReasons()" style="margin-top:8px">저장</button>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:20px">
+          <h3>백업 · 복원</h3>
+          <p class="help">달란트 기록은 <b>지금 이 컴퓨터의 이 브라우저에만</b> 저장돼요. 브라우저 기록을 지우거나 다른 컴퓨터를 쓰면 보이지 않으니, 주기적으로 백업 파일을 받아 두세요.</p>
+          <div class="row2"><button class="btn btn-v" onclick="backup()">⬇ 백업 파일 받기</button><label class="btn btn-l">⬆ 백업 파일 불러오기<input type="file" accept=".json" class="hide" onchange="restore(this)"></label></div>
+        </div>
+        <div class="panel" style="margin-bottom:20px">
+          <h3>비밀번호 변경</h3>
+          <div class="row2"><input class="in" id="newPin" type="password" placeholder="새 비밀번호 (4자 이상)"><button class="btn btn-v" onclick="changePin()">변경</button></div>
+        </div>
+        <div class="panel">
+          <h3>전체 초기화</h3>
+          <p class="help">모든 아동, 내역, 상품이 지워져요. 먼저 백업해 두세요.</p>
+          <button class="btn btn-d" onclick="resetAll()">모든 기록 지우기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- 아동 상세 모달 -->
+<div class="modal" id="mKid"><div class="mbox">
+  <button class="x" onclick="closeM()">×</button>
+  <h3 id="dName"></h3><div class="gr" id="dGrade" style="color:var(--muted)"></div>
+  <div class="mbal"><span class="coin" style="width:34px;height:34px;font-size:18px;vertical-align:6px">달</span><span id="dBal"></span></div>
+  <span class="lbl">빠른 적용</span>
+  <div class="chips" id="dChips"></div>
+  <span class="lbl">직접 입력</span>
+  <div class="row2"><input class="in" id="dReason" placeholder="사유 (예: 발표 잘함)"><input class="in" id="dAmt" type="number" placeholder="수" style="max-width:90px"></div>
+  <div class="row2"><button class="btn btn-p" style="flex:1" onclick="detailApply(1)">+ 지급</button><button class="btn btn-v" style="flex:1" onclick="detailApply(-1)">− 차감</button></div>
+  <span class="lbl">최근 내역</span>
+  <div class="hist" id="dHist"></div>
+  <div class="row2" style="margin-top:16px"><button class="btn btn-l" onclick="openKidForm(curKid)">정보 수정</button><span style="flex:1"></span><button class="btn btn-d" onclick="deleteKid()">아동 삭제</button></div>
+</div></div>
+
+<!-- 아동 추가/수정 모달 -->
+<div class="modal" id="mKidForm"><div class="mbox" style="max-width:420px">
+  <button class="x" onclick="closeM()">×</button>
+  <h3 id="kfTitle">아동 추가</h3>
+  <form id="kidForm">
+    <label class="lbl" for="kfName">이름</label><input class="in" id="kfName" style="width:100%" required maxlength="20">
+    <label class="lbl" for="kfGrade">학년</label>
+    <select class="in" id="kfGrade" style="width:100%">
+      <option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중1</option><option>중2</option><option>중3</option>
+    </select>
+    <label class="lbl" for="kfStart">시작 달란트 <small style="color:var(--muted)">(추가할 때만)</small></label><input class="in" id="kfStart" type="number" value="0" style="width:100%">
+    <button class="btn btn-p" style="width:100%;margin-top:18px">저장</button>
+  </form>
+</div></div>
+
+<!-- 상품 추가 모달 -->
+<div class="modal" id="mItemForm"><div class="mbox" style="max-width:420px">
+  <button class="x" onclick="closeM()">×</button>
+  <h3 id="ifTitle">상품 추가</h3>
+  <form id="itemForm">
+    <label class="lbl" for="ifEmoji">그림 (이모지)</label><input class="in" id="ifEmoji" style="width:100%" value="🎁" maxlength="4">
+    <label class="lbl" for="ifName">상품 이름</label><input class="in" id="ifName" style="width:100%" required maxlength="30">
+    <label class="lbl" for="ifPrice">필요한 달란트</label><input class="in" id="ifPrice" type="number" min="1" style="width:100%" required>
+    <button class="btn btn-p" style="width:100%;margin-top:18px">저장</button>
+  </form>
+</div></div>
+
+<!-- 교환 모달 -->
+<div class="modal" id="mBuy"><div class="mbox" style="max-width:420px">
+  <button class="x" onclick="closeM()">×</button>
+  <h3>상품 교환</h3>
+  <p id="buyInfo" style="margin:8px 0 4px"></p>
+  <label class="lbl" for="buyKid">누가 교환하나요?</label>
+  <select class="in" id="buyKid" style="width:100%"></select>
+  <div class="err" id="buyErr" style="margin-top:8px"></div>
+  <button class="btn btn-p" style="width:100%" onclick="buy()">교환하기</button>
+</div></div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">되돌리기</button></div>
+
+<script>
+/* ====== 저장소 (이 브라우저에만 저장) ====== */
+const KEY = 'wm_talent_v1';
+let mem = null;
+const DEFAULT = {
+  pin: null,
+  kids: [],
+  tx: [],
+  items: [
+    {id:'i1', emoji:'🍫', name:'과자 묶음', price:1000},
+    {id:'i2', emoji:'✏️', name:'필기구 세트', price:2000},
+    {id:'i3', emoji:'📒', name:'다꾸 스티커·노트', price:3000},
+    {id:'i4', emoji:'🧸', name:'인형 키링', price:5000}
+  ],
+  reasons: [
+    {label:'한 달 개근', amt:1000}, {label:'일주일 숙제 완료', amt:200},
+    {label:'책 1권 읽기', amt:100}, {label:'청소·정리 도움', amt:100},
+    {label:'친구 도움', amt:100}, {label:'발표·적극 참여', amt:100},
+    {label:'특별상', amt:1000}, {label:'약속 안 지킴', amt:-100}
+  ]
+};
+function load(){
+  try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s) }catch(e){ if(mem) return mem }
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)) }catch(e){ mem = D } }
+let D = load();
+const SETTLE_DEFAULT = {unit:1000, mode:'ceil', min:5000, cap:30000};
+function fillDefaults(){
+  D.settle = Object.assign({}, SETTLE_DEFAULT, D.settle || {});
+  if(!Array.isArray(D.settlements)) D.settlements = [];
+}
+fillDefaults();
+
+/* ====== 도구 ====== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+// 간단한 해시 (아이들이 실수로 들어오는 것을 막는 정도의 잠금)
+const hash = s => { let h=5381; for(const c of s) h=((h<<5)+h+c.charCodeAt(0))|0; return 'h'+(h>>>0).toString(36) };
+const fmtDate = t => { const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` };
+const ym = t => { const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` };
+const balance = id => D.tx.reduce((s,t) => t.kidId===id ? s+t.amt : s, 0);
+const kidById = id => D.kids.find(k => k.id===id);
+const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3'];
+
+/* ====== 잠금 ====== */
+let unlocked = false;
+function showLock(){
+  $('app').classList.add('hide'); $('lockView').classList.remove('hide');
+  const first = !D.pin;
+  $('lockMsg').textContent = first ? '처음 사용하시네요! 선생님용 비밀번호를 정해 주세요 (4자 이상)' : '선생님 전용 페이지예요';
+  $('pin2').classList.toggle('hide', !first); $('pin2').required = first;
+  $('lockBtn').textContent = first ? '비밀번호 정하고 시작' : '들어가기';
+  $('pin1').value = ''; $('pin2').value = ''; $('lockErr').textContent = '';
+  setTimeout(()=>$('pin1').focus(), 50);
+}
+$('lockForm').onsubmit = e => {
+  e.preventDefault();
+  const p = $('pin1').value;
+  if(!D.pin){
+    if(p.length < 4) return $('lockErr').textContent = '4자 이상으로 정해 주세요.';
+    if(p !== $('pin2').value) return $('lockErr').textContent = '두 비밀번호가 달라요.';
+    D.pin = hash(p); save();
+  } else if(hash(p) !== D.pin){
+    return $('lockErr').textContent = '비밀번호가 맞지 않아요.';
+  }
+  unlocked = true;
+  $('lockView').classList.add('hide'); $('app').classList.remove('hide');
+  render();
+};
+function lockNow(){ unlocked = false; closeM(); showLock() }
+
+/* ====== 탭 ====== */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
+  document.querySelectorAll('[data-view]').forEach(v => v.classList.toggle('hide', v.dataset.view !== b.dataset.tab));
+  render();
+});
+
+/* ====== 거래 기록 ====== */
+let lastTx = [], lastUndoExtra = null;
+function addTx(kidId, amt, reason){
+  const t = {id:uid(), kidId, amt:Number(amt), reason:reason||'', at:Date.now()};
+  D.tx.push(t); return t;
+}
+function commit(txs, message){
+  save(); lastTx = txs.map(t=>t.id); lastUndoExtra = null; render();
+  if(curKid) renderDetail();
+  toast(message, true);
+}
+function undo(){
+  if(!lastTx.length) return;
+  D.tx = D.tx.filter(t => !lastTx.includes(t.id)); lastTx = [];
+  if(lastUndoExtra){ lastUndoExtra(); lastUndoExtra = null }
+  save(); render(); if(curKid) renderDetail();
+  toast('되돌렸어요', false);
+}
+let toastTimer;
+function toast(msg, canUndo){
+  $('toastMsg').textContent = msg;
+  $('toastUndo').classList.toggle('hide', !canUndo);
+  $('toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('toast').classList.remove('on'), 5000);
+}
+$('toastUndo').onclick = undo;
+const fmt = n => Number(n).toLocaleString('ko-KR');
+const sign = n => (n>0?'+':'') + fmt(n);
+
+/* ====== 아동 현황 ====== */
+const sel = new Set();
+function renderKids(){
+  const q = $('q').value.trim();
+  let list = D.kids.filter(k => !q || k.name.includes(q));
+  const s = $('sort').value;
+  list.sort((a,b) => s==='bal' ? balance(b.id)-balance(a.id)
+                  : s==='grade' ? GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade) || a.name.localeCompare(b.name,'ko')
+                  : a.name.localeCompare(b.name,'ko'));
+  $('kids').innerHTML = list.length ? list.map(k => `
+    <div class="kid ${sel.has(k.id)?'sel':''}">
+      <input type="checkbox" class="chk" ${sel.has(k.id)?'checked':''} onchange="toggleSel('${k.id}')" aria-label="${esc(k.name)} 선택">
+      <span class="nm" onclick="openKid('${k.id}')">${esc(k.name)}</span>
+      <div class="gr">${esc(k.grade)}</div>
+      <div class="bal"><span class="coin">달</span><b>${fmt(balance(k.id))}</b><span>달란트</span></div>
+      <div class="acts">
+        <button class="minus" onclick="quick('${k.id}',-100)">−100</button>
+        <button class="plus" onclick="quick('${k.id}',100)">+100</button>
+        <button class="more" onclick="openKid('${k.id}')">더보기</button>
+      </div>
+    </div>`).join('')
+    : `<div class="empty" style="grid-column:1/-1">${D.kids.length ? '검색 결과가 없어요' : '아직 등록된 아동이 없어요.<br>오른쪽 위 <b>+ 아동 추가</b>로 시작해 보세요!'}</div>`;
+  $('bulk').classList.toggle('hide', !sel.size);
+  $('bulkN').textContent = `${sel.size}명 선택`;
+}
+function quick(id, n){ const k=kidById(id); commit([addTx(id, n, n>0?'칭찬':'차감')], `${k.name} ${sign(n)} 달란트`) }
+function toggleSel(id){ sel.has(id) ? sel.delete(id) : sel.add(id); renderKids() }
+function selectAll(){ const all = D.kids.every(k=>sel.has(k.id)); D.kids.forEach(k => all ? sel.delete(k.id) : sel.add(k.id)); renderKids() }
+function clearSel(){ sel.clear(); renderKids() }
+function fillReasonSelect(){
+  $('bulkReason').innerHTML = D.reasons.map((r,i)=>`<option value="${i}">${esc(r.label)} (${sign(r.amt)})</option>`).join('');
+  $('bulkAmt').value = D.reasons[0] ? D.reasons[0].amt : 1;
+}
+$('bulkReason').onchange = () => $('bulkAmt').value = D.reasons[$('bulkReason').value].amt;
+function bulkApply(){
+  const r = D.reasons[$('bulkReason').value], n = Number($('bulkAmt').value);
+  if(!n) return toast('달란트 수를 입력해 주세요', false);
+  const txs = [...sel].map(id => addTx(id, n, r ? r.label : ''));
+  commit(txs, `${sel.size}명에게 ${r?r.label+' ':''}${sign(n)} 달란트`);
+  sel.clear(); renderKids();
+}
+
+/* ====== 아동 상세 ====== */
+let curKid = null;
+function openKid(id){ curKid = id; renderDetail(); openM('mKid') }
+function renderDetail(){
+  const k = kidById(curKid); if(!k) return;
+  $('dName').textContent = k.name; $('dGrade').textContent = k.grade;
+  $('dBal').textContent = fmt(balance(k.id));
+  $('dChips').innerHTML = D.reasons.map((r,i)=>`<button class="chip ${r.amt>0?'p':'n'}" onclick="chipApply(${i})">${esc(r.label)} ${sign(r.amt)}</button>`).join('');
+  const h = D.tx.filter(t=>t.kidId===k.id).slice(-50).reverse();
+  $('dHist').innerHTML = h.length ? h.map(t=>`<div><span>${fmtDate(t.at)}</span><span>${esc(t.reason)}</span><span class="${t.amt>0?'pos':'neg'}">${sign(t.amt)}</span></div>`).join('') : '<div><span></span><span style="color:var(--muted)">아직 내역이 없어요</span><span></span></div>';
+}
+function chipApply(i){ const r=D.reasons[i], k=kidById(curKid); commit([addTx(curKid, r.amt, r.label)], `${k.name} ${r.label} ${sign(r.amt)}`) }
+function detailApply(dir){
+  const n = Math.abs(Number($('dAmt').value)); if(!n) return toast('달란트 수를 입력해 주세요', false);
+  const k = kidById(curKid), reason = $('dReason').value.trim() || (dir>0?'지급':'차감');
+  commit([addTx(curKid, dir*n, reason)], `${k.name} ${reason} ${sign(dir*n)}`);
+  $('dAmt').value=''; $('dReason').value='';
+}
+function deleteKid(){
+  const k = kidById(curKid);
+  if(!confirm(`${k.name} 아동과 달란트 내역을 모두 지울까요?\n되돌릴 수 없어요.`)) return;
+  D.kids = D.kids.filter(x=>x.id!==k.id); D.tx = D.tx.filter(t=>t.kidId!==k.id); sel.delete(k.id);
+  save(); closeM(); render(); toast(`${k.name} 아동을 삭제했어요`, false);
+}
+
+/* ====== 아동 추가/수정 ====== */
+let editKid = null;
+function openKidForm(id){
+  editKid = id || null; const k = id && kidById(id);
+  $('kfTitle').textContent = k ? '정보 수정' : '아동 추가';
+  $('kfName').value = k ? k.name : ''; $('kfGrade').value = k ? k.grade : '초1';
+  $('kfStart').value = 0; $('kfStart').disabled = !!k;
+  openM('mKidForm'); setTimeout(()=>$('kfName').focus(), 50);
+}
+$('kidForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('kfName').value.trim(); if(!name) return;
+  if(editKid){ Object.assign(kidById(editKid), {name, grade:$('kfGrade').value}); save(); closeM(); render(); openKid(editKid); return }
+  const k = {id:uid(), name, grade:$('kfGrade').value}; D.kids.push(k);
+  const st = Number($('kfStart').value); if(st) addTx(k.id, st, '시작 달란트');
+  save(); render();
+  $('kfName').value=''; $('kfStart').value=0; $('kfName').focus();
+  toast(`${name} 아동을 추가했어요 (계속 입력할 수 있어요)`, false);
+};
+
+/* ====== 시장 ====== */
+let editItem = null, buyItem = null;
+function renderItems(){
+  $('items').innerHTML = D.items.length ? D.items.map(it=>`
+    <div class="item"><div class="em">${esc(it.emoji)}</div><h4>${esc(it.name)}</h4><div class="pr"><span class="coin">달</span>${fmt(it.price)}</div>
+    <div class="row"><button class="btn btn-p" onclick="openBuy('${it.id}')">교환</button><button class="btn btn-l" onclick="openItemForm('${it.id}')">수정</button></div></div>`).join('')
+    : '<div class="empty" style="grid-column:1/-1">상품을 추가해 주세요</div>';
+}
+function openItemForm(id){
+  editItem = id||null; const it = id && D.items.find(x=>x.id===id);
+  $('ifTitle').textContent = it ? '상품 수정' : '상품 추가';
+  $('ifEmoji').value = it ? it.emoji : '🎁'; $('ifName').value = it ? it.name : ''; $('ifPrice').value = it ? it.price : '';
+  openM('mItemForm');
+}
+$('itemForm').onsubmit = e => {
+  e.preventDefault();
+  const v = {emoji:$('ifEmoji').value||'🎁', name:$('ifName').value.trim(), price:Math.max(1,Number($('ifPrice').value))};
+  if(editItem) Object.assign(D.items.find(x=>x.id===editItem), v); else D.items.push({id:uid(), ...v});
+  save(); closeM(); render();
+};
+function openBuy(id){
+  buyItem = D.items.find(x=>x.id===id);
+  $('buyInfo').innerHTML = `${esc(buyItem.emoji)} <b>${esc(buyItem.name)}</b> · ${fmt(buyItem.price)} 달란트`;
+  $('buyKid').innerHTML = D.kids.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'))
+    .map(k=>`<option value="${k.id}">${esc(k.name)} (${k.grade}) – ${fmt(balance(k.id))} 달란트</option>`).join('');
+  $('buyErr').textContent = D.kids.length ? '' : '먼저 아동을 등록해 주세요.';
+  openM('mBuy');
+}
+function buy(){
+  const id = $('buyKid').value; if(!id) return;
+  const k = kidById(id);
+  if(balance(id) < buyItem.price) return $('buyErr').textContent = `${k.name}의 달란트가 ${fmt(buyItem.price - balance(id))} 부족해요.`;
+  closeM(); commit([addTx(id, -buyItem.price, `시장: ${buyItem.name}`)], `${k.name} – ${buyItem.name} 교환 완료!`);
+}
+
+/* ====== 내역 ====== */
+function logRows(){
+  const kid = $('fKid').value, m = $('fMonth').value;
+  return D.tx.filter(t => (!kid || t.kidId===kid) && (!m || ym(t.at)===m)).slice().reverse();
+}
+function renderLog(){
+  const cur = $('fKid').value;
+  $('fKid').innerHTML = '<option value="">전체 아동</option>' + D.kids.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('');
+  $('fKid').value = cur;
+  const rows = logRows();
+  $('logBody').innerHTML = rows.length ? rows.slice(0,500).map(t=>{
+    const k = kidById(t.kidId);
+    return `<tr><td>${fmtDate(t.at)}</td><td>${k?esc(k.name):'(삭제됨)'}</td><td>${esc(t.reason)}</td><td class="num ${t.amt>0?'pos':'neg'}">${sign(t.amt)}</td><td class="num"><button class="xbtn" onclick="delTx('${t.id}')">취소</button></td></tr>`;
+  }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:40px">내역이 없어요</td></tr>';
+}
+function delTx(id){ if(!confirm('이 기록을 취소할까요?')) return; D.tx = D.tx.filter(t=>t.id!==id); save(); render() }
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function downloadCSV(){
+  const q = v => `"${String(v).replace(/"/g,'""')}"`;
+  const lines = [['날짜','아동','학년','사유','달란트'].join(',')].concat(logRows().map(t=>{
+    const k = kidById(t.kidId)||{name:'(삭제됨)',grade:''}; const d=new Date(t.at);
+    return [q(d.toLocaleString('ko-KR')), q(k.name), q(k.grade), q(t.reason), t.amt].join(',');
+  }));
+  download(`달란트내역_${new Date().toISOString().slice(0,10)}.csv`, '﻿'+lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+$('fKid').onchange = renderLog; $('fMonth').onchange = renderLog;
+
+/* ====== 설정 ====== */
+let draftReasons = [];
+function renderReasons(){
+  $('reasons').innerHTML = draftReasons.map((r,i)=>`<li><input class="in" value="${esc(r.label)}" oninput="draftReasons[${i}].label=this.value"><input class="in amt" type="number" value="${r.amt}" oninput="draftReasons[${i}].amt=Number(this.value)"><button class="xbtn" onclick="draftReasons.splice(${i},1);renderReasons()">삭제</button></li>`).join('');
+}
+function addReason(){ draftReasons.push({label:'', amt:100}); renderReasons() }
+function saveReasons(){
+  D.reasons = draftReasons.filter(r=>r.label.trim() && r.amt).map(r=>({label:r.label.trim(), amt:r.amt}));
+  save(); render(); toast('사유를 저장했어요', false);
+}
+function backup(){ download(`달란트백업_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(D), 'application/json') }
+function restore(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!Array.isArray(d.kids) || !Array.isArray(d.tx)) throw 0;
+      if(!confirm(`백업 파일을 불러올까요?\n아동 ${d.kids.length}명, 기록 ${d.tx.length}개\n지금 기록은 이 파일 내용으로 바뀌어요.`)) return;
+      D = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), d); fillDefaults(); save(); render(); toast('백업을 불러왔어요', false);
+    }catch(e){ alert('올바른 백업 파일이 아니에요.') }
+    input.value = '';
+  };
+  r.readAsText(f);
+}
+function changePin(){
+  const p = $('newPin').value; if(p.length<4) return toast('4자 이상으로 정해 주세요', false);
+  D.pin = hash(p); save(); $('newPin').value=''; toast('비밀번호를 바꿨어요', false);
+}
+function resetAll(){
+  if(prompt('정말 모든 기록을 지우려면 "삭제"라고 입력하세요') !== '삭제') return;
+  const pin = D.pin; D = JSON.parse(JSON.stringify(DEFAULT)); D.pin = pin; fillDefaults(); sel.clear(); save(); render(); toast('모든 기록을 지웠어요', false);
+}
+
+/* ====== 연말 정산 ====== */
+// 보유 달란트 → 정산 금액 (단위 맞춤 → 최소 보장 → 상한 순서로 적용)
+function settleAmount(bal){
+  const {unit, mode, min, cap} = D.settle;
+  const base = Math.max(0, bal);
+  const f = mode==='ceil' ? Math.ceil : mode==='floor' ? Math.floor : Math.round;
+  let amt = f(base / unit) * unit, notes = [];
+  if(amt !== base) notes.push(['rnd', `${amt>base?'올림':'버림'} ${sign(amt-base)}`]);
+  if(min > 0 && amt < min){ amt = min; notes.push(['min', '최소 보장']) }
+  if(cap > 0 && amt > cap){ amt = cap; notes.push(['cap', '상한 적용']) }
+  return {bal, amt, notes};
+}
+function settleRows(){
+  return D.kids.slice()
+    .sort((a,b)=>GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade) || a.name.localeCompare(b.name,'ko'))
+    .map(k => ({kid:k, ...settleAmount(balance(k.id))}));
+}
+function renderSettle(){
+  const s = D.settle;
+  $('stUnit').value = s.unit; $('stMode').value = s.mode; $('stMin').value = s.min; $('stCap').value = s.cap;
+  const rows = settleRows();
+  const total = rows.reduce((t,r)=>t+r.amt,0), balSum = rows.reduce((t,r)=>t+Math.max(0,r.bal),0);
+  const nCap = rows.filter(r=>r.notes.some(n=>n[0]==='cap')).length, nMin = rows.filter(r=>r.notes.some(n=>n[0]==='min')).length;
+  $('stStats').innerHTML = `
+    <div class="stat"><small>정산 대상</small><b>${rows.length}명</b></div>
+    <div class="stat"><small>총 정산 금액</small><b style="color:var(--pink)">${fmt(total)}원</b></div>
+    <div class="stat"><small>1명 평균</small><b>${fmt(rows.length ? Math.round(total/rows.length) : 0)}원</b></div>
+    <div class="stat"><small>상한 / 최소 보장 적용</small><b>${nCap}명 / ${nMin}명</b></div>`;
+  $('stBody').innerHTML = rows.length ? rows.map(r=>`
+    <tr><td>${esc(r.kid.name)}</td><td>${esc(r.kid.grade)}</td><td class="num">${fmt(r.bal)}</td>
+    <td class="num money">${fmt(r.amt)}원</td>
+    <td>${r.notes.map(n=>`<span class="tag ${n[0]}">${n[1]}</span>`).join('')}</td><td class="print-only"></td></tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">등록된 아동이 없어요</td></tr>';
+  $('stFoot').innerHTML = rows.length ? `<tr><td colspan="2">합계</td><td class="num">${fmt(balSum)}</td><td class="num money">${fmt(total)}원</td><td></td><td class="print-only"></td></tr>` : '';
+  $('stHist').innerHTML = D.settlements.length
+    ? '<div class="shist">' + D.settlements.slice().reverse().map(h=>`<div><span>${new Date(h.at).toLocaleDateString('ko-KR')} 정산</span><span>${h.count}명 · <b class="money">${fmt(h.total)}원</b></span></div>`).join('') + '</div>'
+    : '<p class="help" style="margin:0">아직 정산한 기록이 없어요</p>';
+}
+['stUnit','stMode','stMin','stCap'].forEach(id => $(id).addEventListener('change', () => {
+  D.settle = {
+    unit: Number($('stUnit').value), mode: $('stMode').value,
+    min: Math.max(0, Number($('stMin').value)||0), cap: Math.max(0, Number($('stCap').value)||0)
+  };
+  if(D.settle.cap && D.settle.min > D.settle.cap) toast('최소 보장 금액이 상한보다 커요. 상한이 먼저 적용돼요.', false);
+  save(); renderSettle();
+}));
+function settleCSV(){
+  const q = v => `"${String(v).replace(/"/g,'""')}"`;
+  const rows = settleRows();
+  const lines = [['이름','학년','보유 달란트','정산 금액(원)','비고'].join(',')]
+    .concat(rows.map(r=>[q(r.kid.name), q(r.kid.grade), r.bal, r.amt, q(r.notes.map(n=>n[1]).join(' / '))].join(',')))
+    .concat([[q('합계'),'',rows.reduce((t,r)=>t+Math.max(0,r.bal),0), rows.reduce((t,r)=>t+r.amt,0),''].join(',')]);
+  download(`달란트정산_${new Date().toISOString().slice(0,10)}.csv`, '﻿'+lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function settlePrint(){ $('printDate').textContent = `정산일 ${new Date().toLocaleDateString('ko-KR')} · 1달란트 = 1원`; window.print() }
+function settleDone(){
+  const rows = settleRows().filter(r=>r.bal !== 0 || r.amt > 0);
+  if(!rows.length) return toast('정산할 달란트가 없어요', false);
+  const total = rows.reduce((t,r)=>t+r.amt,0);
+  if(!confirm(`${rows.length}명, 총 ${fmt(total)}원으로 정산을 마칠까요?\n\n모든 아이의 달란트가 0이 되고, 내역에 정산 기록이 남아요.\n(먼저 엑셀이나 인쇄로 정산표를 저장해 두세요)`)) return;
+  const year = new Date().getFullYear();
+  const txs = rows.filter(r=>r.bal !== 0).map(r => addTx(r.kid.id, -r.bal, `${year} 연말 정산 (${fmt(r.amt)}원)`));
+  D.settlements.push({at:Date.now(), total, count:rows.length, rows:rows.map(r=>({name:r.kid.name, grade:r.kid.grade, bal:r.bal, amt:r.amt}))});
+  const settleIdx = D.settlements.length - 1;
+  commit(txs, `정산 완료! ${rows.length}명 · ${fmt(total)}원`);
+  // 되돌리기를 누르면 정산 기록도 함께 지움
+  lastUndoExtra = () => { D.settlements.splice(settleIdx, 1) };
+}
+
+/* ====== 모달 ====== */
+function openM(id){ document.querySelectorAll('.modal').forEach(m=>m.classList.toggle('on', m.id===id)) }
+function closeM(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); curKid = null }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if(e.target===m) closeM() }));
+addEventListener('keydown', e => { if(e.key==='Escape') closeM() });
+
+/* ====== 전체 그리기 ====== */
+function render(){
+  if(!unlocked) return;
+  const now = ym(Date.now()), monthTx = D.tx.filter(t=>ym(t.at)===now);
+  $('sKids').textContent = D.kids.length;
+  $('sTotal').textContent = fmt(D.kids.reduce((s,k)=>s+balance(k.id),0));
+  $('sGive').textContent = fmt(monthTx.filter(t=>t.amt>0).reduce((s,t)=>s+t.amt,0));
+  $('sUse').textContent = fmt(Math.abs(monthTx.filter(t=>t.amt<0).reduce((s,t)=>s+t.amt,0)));
+  const tab = document.querySelector('.tabs .on').dataset.tab;
+  if(tab==='kids'){ fillReasonSelectOnce(); renderKids() }
+  if(tab==='market') renderItems();
+  if(tab==='log') renderLog();
+  if(tab==='settle') renderSettle();
+  if(tab==='settings'){ draftReasons = D.reasons.map(r=>({...r})); renderReasons() }
+}
+let reasonsSig = '';
+function fillReasonSelectOnce(){ const s = JSON.stringify(D.reasons); if(s!==reasonsSig){ reasonsSig = s; fillReasonSelect() } }
+$('q').oninput = renderKids; $('sort').onchange = renderKids;
+
+showLock();
+</script>
+</body>
+</html>

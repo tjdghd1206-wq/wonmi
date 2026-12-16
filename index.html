@@ -1,0 +1,748 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>원미지역아동센터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#EE4F78; --coral:#F47A8C; --rose:#FDE8EE;
+    --purple:#5E3A8C; --purple2:#7C55B0; --lavender:#EEE7F7;
+    --ink:#2E2440; --muted:#6F6680; --bg:#FFFBFC; --line:#F1E3EA;
+    --radius:20px; --wrap:1240px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:110px}
+  body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;word-break:keep-all;font-size:16px}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  ul{list-style:none}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
+  h1,h2,h3,.cute{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+  .fill{background:#FFF4C2;border-bottom:2px dashed #E6B800;padding:0 4px;border-radius:4px;color:var(--ink)}
+  .hide{display:none!important}
+
+  /* ===== 상단 유틸바 (PC) ===== */
+  .topbar{background:var(--purple);color:#E9DDF7;font-size:13px}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:38px}
+  .util{display:flex;align-items:center;gap:4px}
+  .util a,.util button{background:none;border:0;color:#E9DDF7;padding:4px 10px;border-radius:6px}
+  .util a:hover,.util button:hover{background:rgba(255,255,255,.12);color:#fff}
+  .util .who{color:#fff;font-weight:700;padding:0 10px}
+  .util .sep{opacity:.35}
+
+  /* ===== 헤더 / GNB ===== */
+  header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(94,58,140,.05)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:84px}
+  .brand img{height:60px;width:auto;display:block;border-radius:12px}
+  .gnb{display:flex;height:100%}
+  .gnb>li{position:relative;height:100%}
+  .gnb>li>a{display:flex;align-items:center;height:100%;padding:0 26px;font-weight:700;font-size:17px;position:relative}
+  .gnb>li>a::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--pink);transform:scaleX(0);transition:.2s}
+  .gnb>li:hover>a{color:var(--pink)}
+  .gnb>li:hover>a::after{transform:scaleX(1)}
+  .sub{position:absolute;top:100%;left:50%;transform:translate(-50%,8px);min-width:170px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 16px 36px rgba(94,58,140,.14);opacity:0;visibility:hidden;transition:.18s}
+  .gnb>li:hover .sub{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .sub a{display:block;padding:9px 14px;border-radius:9px;font-size:15px;white-space:nowrap}
+  .sub a:hover{background:var(--rose);color:var(--pink)}
+  .burger{display:none;background:none;border:0;font-size:28px;color:var(--purple);padding:6px}
+
+  /* ===== 모바일 드로어 ===== */
+  .dim{position:fixed;inset:0;background:rgba(46,36,64,.45);z-index:90;opacity:0;visibility:hidden;transition:.2s}
+  .dim.on{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#fff;z-index:100;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .drawer-head{background:linear-gradient(135deg,var(--pink),var(--purple2));color:#fff;padding:24px}
+  .drawer-head .close{position:absolute;top:12px;right:14px;background:none;border:0;color:#fff;font-size:26px}
+  .drawer-head p{font-size:15px;margin-bottom:12px}
+  .drawer-head .row{display:flex;gap:8px}
+  .drawer-head .row button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:700;background:#fff;color:var(--purple)}
+  .drawer-head .row button.ghost{background:rgba(255,255,255,.2);color:#fff}
+  .dmenu{overflow-y:auto;flex:1}
+  .dmenu>li>button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 24px;font-weight:700;font-size:16px;display:flex;justify-content:space-between}
+  .dmenu>li>button::after{content:"+";color:var(--pink)}
+  .dmenu>li.open>button::after{content:"−"}
+  .dmenu .dsub{display:none;background:var(--bg);padding:6px 0}
+  .dmenu li.open .dsub{display:block}
+  .dmenu .dsub a{display:block;padding:10px 36px;font-size:15px;color:var(--muted)}
+
+  /* ===== 히어로 ===== */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--rose) 0%,#fff 50%,var(--lavender) 100%);padding:80px 0 140px}
+  .hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:60px;align-items:center;position:relative;z-index:1}
+  .hero .tag{display:inline-block;background:#fff;color:var(--pink);font-weight:700;font-size:14px;padding:7px 16px;border-radius:999px;box-shadow:0 2px 10px rgba(238,79,120,.15)}
+  .hero h1{font-size:clamp(34px,4.4vw,58px);line-height:1.22;margin:20px 0;color:var(--purple)}
+  .hero h1 em{font-style:normal;color:var(--pink)}
+  .hero p{font-size:clamp(16px,1.4vw,19px);color:var(--muted);margin-bottom:32px}
+  .btn{display:inline-block;padding:15px 30px;border-radius:999px;font-weight:700;transition:.2s;border:0}
+  .btn-main{background:var(--pink);color:#fff;box-shadow:0 6px 18px rgba(238,79,120,.35)}
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(238,79,120,.4)}
+  .btn-sub{background:#fff;color:var(--purple);border:2px solid var(--purple);margin-left:10px}
+  .btn-sub:hover{background:var(--purple);color:#fff}
+  .hero-card{background:#fff;border-radius:36px;padding:48px;box-shadow:0 24px 60px rgba(94,58,140,.14);text-align:center}
+  .hero-card img{width:100%;max-width:380px;border-radius:16px}
+  .dot{position:absolute;border-radius:50%}
+  .d1{width:160px;height:160px;background:var(--coral);top:-50px;left:-50px;opacity:.45}
+  .d2{width:70px;height:70px;background:var(--purple);bottom:120px;left:48%;opacity:.18}
+  .d3{width:240px;height:240px;background:var(--pink);bottom:-110px;right:-60px;opacity:.15}
+
+  /* ===== 퀵메뉴 ===== */
+  .quick{position:relative;z-index:2;margin-top:-80px}
+  .quick ul{display:grid;grid-template-columns:repeat(6,1fr);background:#fff;border-radius:24px;box-shadow:0 18px 44px rgba(94,58,140,.13);overflow:hidden}
+  .quick li+li{border-left:1px solid var(--line)}
+  .quick a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 10px;font-weight:700;font-size:15px;transition:.2s}
+  .quick a:hover{background:var(--rose);color:var(--pink)}
+  .quick .qi{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--lavender);transition:.2s}
+  .quick a:hover .qi{background:#fff;transform:translateY(-3px)}
+
+  /* ===== 공통 섹션 ===== */
+  section{padding:100px 0}
+  .sec-head{text-align:center;margin-bottom:54px}
+  .sec-head .eyebrow{color:var(--pink);font-weight:700;font-size:14px;letter-spacing:.18em}
+  .sec-head h2{font-size:clamp(28px,3vw,40px);color:var(--purple);margin-top:6px}
+  .sec-head p{color:var(--muted);margin-top:8px}
+  .alt{background:#fff}
+  .box{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:30px}
+  .box-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .box-h h3{font-size:24px;color:var(--purple)}
+  .box-h a{font-size:13px;color:var(--muted)}
+  .box-h a:hover{color:var(--pink)}
+
+  /* ===== 대시보드 (공지/일정/운영) ===== */
+  .dash{padding:70px 0 90px}
+  .dash .wrap{display:grid;grid-template-columns:1.3fr 1fr 0.9fr;gap:24px}
+  .board li{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  .board li a:hover{color:var(--pink)}
+  .board li span{color:var(--muted);font-size:13px;white-space:nowrap}
+  .badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--pink);border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+  .cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .cal-h b{font-family:'Jua';font-weight:400;font-size:20px;color:var(--purple)}
+  .cal-h button{background:var(--lavender);border:0;width:30px;height:30px;border-radius:50%;color:var(--purple)}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;gap:2px}
+  .cal .w{font-weight:700;color:var(--muted);padding:4px 0}
+  .cal .w:first-child,.cal .sun{color:var(--pink)}
+  .cal .sat{color:var(--purple2)}
+  .cal .d{padding:6px 0;border-radius:8px;position:relative}
+  .cal .ev{background:var(--rose);font-weight:700}
+  .cal .ev::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--pink)}
+  .cal .today{background:var(--purple);color:#fff!important}
+  .cal-ev{margin-top:10px;font-size:13px;color:var(--muted)}
+  .cal-ev li{padding:3px 0}
+  .cal-ev b{color:var(--pink);margin-right:6px}
+  .info-box{background:linear-gradient(160deg,var(--purple),var(--purple2));color:#fff;border:0}
+  .info-box .box-h h3{color:#fff}
+  .info-box .tel{font-family:'Jua';font-size:30px;margin:4px 0 14px}
+  .info-box dl{display:grid;grid-template-columns:70px 1fr;row-gap:8px;font-size:14px}
+  .info-box dt{opacity:.75}
+
+  /* ===== 센터 소개 ===== */
+  .about{display:grid;grid-template-columns:1.35fr 1fr;gap:36px}
+  .greet{background:var(--rose);border-radius:var(--radius);padding:44px}
+  .greet h3{font-size:28px;color:var(--pink);margin-bottom:14px}
+  .greet .sign{margin-top:20px;text-align:right;font-weight:700;color:var(--purple)}
+  .about dl{display:grid;grid-template-columns:100px 1fr;row-gap:14px}
+  .about dt{font-weight:700;color:var(--purple)}
+
+  /* ===== 프로그램 ===== */
+  .grid5{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .card{background:#fff;border-radius:var(--radius);padding:32px 22px;text-align:center;border:2px solid var(--line);transition:.25s}
+  .card:hover{transform:translateY(-6px);border-color:var(--coral);box-shadow:0 14px 30px rgba(238,79,120,.12)}
+  .card .ico{width:74px;height:74px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:34px}
+  .card:nth-child(odd) .ico{background:var(--rose)}
+  .card:nth-child(even) .ico{background:var(--lavender)}
+  .card h3{font-size:23px;color:var(--purple);margin-bottom:8px}
+  .card p{font-size:14.5px;color:var(--muted)}
+
+  /* ===== 하루 일과 (PC: 가로) ===== */
+  .timeline{display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+  .timeline::before{content:"";position:absolute;left:8%;right:8%;top:23px;height:4px;background:linear-gradient(90deg,var(--pink),var(--purple));border-radius:4px}
+  .tl{text-align:center;position:relative;padding:0 8px}
+  .tl i{display:block;width:50px;height:50px;margin:0 auto 14px;border-radius:50%;background:#fff;border:4px solid var(--pink);position:relative;font-style:normal;display:grid;place-items:center;font-size:20px}
+  .tl:nth-child(even) i{border-color:var(--purple2)}
+  .tl b{font-family:'Jua';font-weight:400;font-size:22px;color:var(--pink);display:block}
+  .tl span{font-size:15px}
+
+  /* ===== 이용 안내 ===== */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:s}
+  .step{background:#fff;border-radius:var(--radius);padding:34px 26px 28px;position:relative;border:2px solid var(--line)}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:26px;width:40px;height:40px;border-radius:50%;background:var(--purple);color:#fff;font-family:'Jua';font-size:21px;display:grid;place-items:center}
+  .step h3{font-size:21px;color:var(--pink);margin-bottom:6px}
+  .step p{font-size:14.5px;color:var(--muted)}
+  .note{margin-top:30px;background:var(--lavender);border-radius:var(--radius);padding:24px 32px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .note b{display:block;color:var(--purple)}
+
+  /* ===== 갤러리 (회원 전용) ===== */
+  .gal-wrap{position:relative}
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .ph{aspect-ratio:4/3;border-radius:16px;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center}
+  .ph:nth-child(3n+1){background:var(--rose)}
+  .ph:nth-child(3n+2){background:var(--lavender)}
+  .ph:nth-child(3n){background:#FFF1E6}
+  .locked .gallery{filter:blur(8px);pointer-events:none;user-select:none}
+  .lock{display:none;position:absolute;inset:0;place-items:center;text-align:center}
+  .locked .lock{display:grid}
+  .lock div{background:#fff;padding:30px 40px;border-radius:var(--radius);box-shadow:0 16px 40px rgba(94,58,140,.18)}
+  .lock p{margin:6px 0 16px;color:var(--muted)}
+
+  /* ===== 후원 ===== */
+  .support{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .sup{border-radius:var(--radius);padding:44px;color:#fff}
+  .sup.p1{background:linear-gradient(135deg,var(--pink),var(--coral))}
+  .sup.p2{background:linear-gradient(135deg,var(--purple),var(--purple2))}
+  .sup h3{font-size:30px;margin-bottom:10px}
+  .sup ul{margin:14px 0 0 18px;list-style:disc}
+  .sup .acct{margin-top:22px;background:rgba(255,255,255,.18);border-radius:14px;padding:15px 20px;font-weight:700}
+
+  /* ===== 오시는 길 ===== */
+  .loc{display:grid;grid-template-columns:1.5fr 1fr;gap:28px}
+  .map{border-radius:var(--radius);background:var(--lavender);min-height:360px;overflow:hidden}
+  .map iframe{width:100%;height:100%;min-height:360px;border:0;display:block}
+  .maplinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .maplinks a{font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;background:var(--lavender);color:var(--purple)}
+  .maplinks a.nv{background:#03C75A;color:#fff}
+  .maplinks a.kk{background:#FEE500;color:#3C1E1E}
+  .info-box .tel a{color:#fff}
+  .card ul{font-size:14.5px;color:var(--muted);text-align:left;display:inline-block}
+  .card li{padding-left:14px;position:relative;margin:3px 0}
+  .card li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--coral)}
+  .free{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#fff;background:var(--pink);border-radius:999px;padding:3px 12px}
+  .contact p{margin-bottom:16px}
+  .contact strong{display:block;color:var(--pink);font-size:14px}
+
+  footer{background:#2E2440;color:#CFC4DE;padding:44px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  footer b{color:#fff;font-family:'Jua';font-size:24px;font-weight:400}
+  footer .links{display:flex;gap:16px;margin-bottom:8px}
+  footer .links a:hover{color:#fff}
+
+  /* ===== 플로팅 (PC) ===== */
+  .float{position:fixed;right:24px;bottom:28px;z-index:40;display:flex;flex-direction:column;gap:10px}
+  .float a,.float button{width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1.2;text-align:center;box-shadow:0 8px 20px rgba(94,58,140,.2)}
+  .float .f1{background:var(--pink);color:#fff}
+  .float .f2{background:#fff;color:var(--purple);font-size:20px;opacity:0;visibility:hidden;transition:.2s}
+  .float .f2.on{opacity:1;visibility:visible}
+
+  /* ===== 로그인 모달 ===== */
+  .modal{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(46,36,64,.55);padding:20px}
+  .modal.on{display:grid}
+  .mbox{background:#fff;width:100%;max-width:440px;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.25);max-height:calc(100vh - 40px);overflow-y:auto}
+  .mtop{text-align:center;padding:28px 28px 0;position:relative}
+  .mtop img{height:56px;border-radius:10px}
+  .mtop .close{position:absolute;top:14px;right:16px;background:none;border:0;font-size:26px;color:var(--muted)}
+  .sns{padding:20px 28px 0}
+  .btn-naver{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#03C75A;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:16px;transition:.2s}
+  .btn-naver:hover{background:#02B350}
+  .btn-naver .n{font-family:Arial,sans-serif;font-weight:900;font-size:18px;line-height:1}
+  .sns .msg{margin-top:8px;margin-bottom:0;line-height:1.5}
+  .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 28px 0}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  #naverIdLogin{display:none}
+  .tabs{display:flex;margin:18px 28px 0;background:var(--bg);border-radius:12px;padding:4px}
+  .tabs button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:700;color:var(--muted)}
+  .tabs button.on{background:#fff;color:var(--pink);box-shadow:0 2px 8px rgba(94,58,140,.1)}
+  form{padding:22px 28px 28px}
+  .fld{margin-bottom:14px}
+  .fld label{display:block;font-size:13px;font-weight:700;color:var(--purple);margin-bottom:5px}
+  .fld input,.fld select{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:15px;outline:none;background:#fff}
+  .fld input:focus,.fld select:focus{border-color:var(--pink)}
+  .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:4px 0 16px}
+  .chk input{accent-color:var(--pink);width:17px;height:17px}
+  .msg{font-size:13px;min-height:20px;margin-bottom:6px;color:var(--pink);font-weight:700}
+  .msg.ok{color:#2E9E6A}
+  form .btn{width:100%}
+  .mfoot{display:flex;justify-content:center;gap:14px;font-size:13px;color:var(--muted);margin-top:14px}
+  .mfoot a:hover{color:var(--pink)}
+  .demo{font-size:12px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:14px;line-height:1.5}
+
+  /* ===== 반응형 ===== */
+  @media (max-width:1200px){
+    .gnb>li>a{padding:0 18px;font-size:16px}
+    .gnb>li>a::after{left:18px;right:18px}
+    .dash .wrap{grid-template-columns:1fr 1fr}
+    .dash .info-box{grid-column:1/-1}
+    .info-box .inner{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
+  }
+  @media (max-width:1023px){
+    .topbar,.gnb{display:none}
+    .burger{display:block}
+    .nav{height:70px}
+    .brand img{height:50px}
+    html{scroll-padding-top:80px}
+    .wrap{padding:0 24px}
+    .hero{padding:60px 0 120px}
+    .hero .wrap{grid-template-columns:1fr;gap:36px;text-align:center}
+    .hero-card{max-width:420px;margin:0 auto;padding:32px}
+    .quick ul{grid-template-columns:repeat(3,1fr)}
+    .quick li+li{border-left:0}
+    .quick li{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .quick li:nth-child(3n){border-right:0}
+    .quick li:nth-child(n+4){border-bottom:0}
+    .about,.support,.loc{grid-template-columns:1fr}
+    .grid5{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:repeat(2,1fr);row-gap:36px}
+    .gallery{grid-template-columns:repeat(3,1fr)}
+    section{padding:80px 0}
+    .float .f1{display:none}
+  }
+  @media (max-width:767px){
+    .dash .wrap{grid-template-columns:1fr}
+    .info-box .inner{display:block}
+    .timeline{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+    .timeline::before{left:23px;right:auto;top:10px;bottom:10px;width:4px;height:auto;background:linear-gradient(var(--pink),var(--purple))}
+    .tl{display:grid;grid-template-columns:50px 70px 1fr;gap:12px;align-items:center;text-align:left;padding:8px 0}
+    .tl i{margin:0}
+    .tl b{font-size:19px}
+    .note{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    body{font-size:15px}
+    .wrap{padding:0 18px}
+    section{padding:64px 0}
+    .sec-head{margin-bottom:38px}
+    .btn{padding:13px 22px}
+    .btn-sub{margin-left:6px}
+    .quick{margin-top:-70px}
+    .quick a{padding:18px 4px;font-size:13px}
+    .quick .qi{width:46px;height:46px;font-size:21px}
+    .grid5{grid-template-columns:1fr;gap:14px}
+    .card{padding:22px 14px}
+    .steps{grid-template-columns:1fr}
+    .gallery{grid-template-columns:repeat(2,1fr);gap:10px}
+    .greet,.sup{padding:28px}
+    .box{padding:22px}
+    .float{right:14px;bottom:16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 상단 유틸바 (PC) -->
+<div class="topbar">
+  <div class="wrap">
+    <span>아이들이 웃으며 자라는 우리 동네 두 번째 집</span>
+    <div class="util">
+      <span data-auth="out"><button onclick="openAuth('login')">로그인</button><span class="sep">|</span><button onclick="openAuth('signup')">회원가입</button></span>
+      <span data-auth="in" class="hide"><span class="who"><span class="uname"></span>님</span><span class="sep">|</span><button onclick="logout()">로그아웃</button></span>
+      <span class="sep">|</span>
+      <a href="talent.html">선생님 · 달란트 관리</a>
+      <span class="sep">|</span>
+      <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
+    <ul class="gnb">
+      <li><a href="#about">센터소개</a><div class="sub"><a href="#about">인사말</a><a href="#about">운영 안내</a><a href="#location">오시는 길</a></div></li>
+      <li><a href="#program">프로그램</a><div class="sub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="#news">월간 일정</a></div></li>
+      <li><a href="#guide">이용안내</a><div class="sub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
+      <li><a href="#support">후원·봉사</a><div class="sub"><a href="#support">후원 안내</a><a href="#support">자원봉사</a></div></li>
+      <li><a href="#news">커뮤니티</a><div class="sub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a></div></li>
+    </ul>
+    <button class="burger" aria-label="메뉴 열기" onclick="drawer(true)">☰</button>
+  </div>
+</header>
+
+<!-- 모바일 드로어 -->
+<div class="dim" onclick="drawer(false)"></div>
+<aside class="drawer" aria-label="모바일 메뉴">
+  <div class="drawer-head">
+    <button class="close" onclick="drawer(false)" aria-label="닫기">×</button>
+    <div data-auth="out"><p>로그인하고 센터 소식을 받아 보세요</p><div class="row"><button onclick="openAuth('login')">로그인</button><button class="ghost" onclick="openAuth('signup')">회원가입</button></div></div>
+    <div data-auth="in" class="hide"><p><b class="uname"></b>님, 반가워요!</p><div class="row"><button class="ghost" onclick="logout()">로그아웃</button></div></div>
+  </div>
+  <ul class="dmenu">
+    <li><button>센터소개</button><div class="dsub"><a href="#about">인사말</a><a href="#about">운영 안내</a><a href="#location">오시는 길</a></div></li>
+    <li><button>프로그램</button><div class="dsub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="#news">월간 일정</a></div></li>
+    <li><button>이용안내</button><div class="dsub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
+    <li><button>후원·봉사</button><div class="dsub"><a href="#support">후원 안내</a><a href="#support">자원봉사</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="#news">공지사항</a><a href="#gallery">활동 갤러리</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a></div></li>
+  </ul>
+  <a href="talent.html" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">🔒 선생님 · 달란트 관리</a>
+</aside>
+
+<div class="hero">
+  <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+  <div class="wrap">
+    <div>
+      <span class="tag">● 우리 동네 아이들의 두 번째 집</span>
+      <h1>아이들이 <em>웃으며</em> 자라는<br>원미지역아동센터</h1>
+      <p>방과 후 안전한 돌봄부터 공부와 놀이, 마음 돌봄까지.<br>지역사회와 함께 아이들의 하루를 지켜 갑니다.</p>
+      <a href="#guide" class="btn btn-main">이용 안내 보기</a><a href="#support" class="btn btn-sub">후원·봉사 참여</a>
+    </div>
+    <div class="hero-card"><img src="logo.png" alt="원미지역아동센터 로고"></div>
+  </div>
+</div>
+
+<!-- 퀵메뉴 -->
+<div class="quick"><div class="wrap"><ul>
+  <li><a href="#guide"><span class="qi">💬</span>이용 상담</a></li>
+  <li><a href="#news"><span class="qi">📢</span>공지사항</a></li>
+  <li><a href="#news"><span class="qi">📅</span>월간 일정</a></li>
+  <li><a href="#gallery"><span class="qi">📷</span>활동 갤러리</a></li>
+  <li><a href="#support"><span class="qi">💝</span>후원하기</a></li>
+  <li><a href="#location"><span class="qi">📍</span>오시는 길</a></li>
+</ul></div></div>
+
+<!-- 공지 / 일정 / 운영정보 -->
+<div class="dash" id="news">
+  <div class="wrap">
+    <div class="box board">
+      <div class="box-h"><h3>공지사항</h3><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">더보기 +</a></div>
+      <ul>
+        <li><a href="#"><span class="badge">NEW</span><span class="fill">[공지 제목 1]</span></a><span>2026.12.</span></li>
+        <li><a href="#"><span class="fill">[공지 제목 2]</span></a><span>2026.12.</span></li>
+        <li><a href="#"><span class="fill">[공지 제목 3]</span></a><span>2026.11.</span></li>
+        <li><a href="#"><span class="fill">[공지 제목 4]</span></a><span>2026.11.</span></li>
+        <li><a href="#"><span class="fill">[공지 제목 5]</span></a><span>2026.10.</span></li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="cal-h"><button onclick="moveCal(-1)" aria-label="이전 달">‹</button><b id="calTitle"></b><button onclick="moveCal(1)" aria-label="다음 달">›</button></div>
+      <div class="cal" id="cal"></div>
+      <ul class="cal-ev" id="calEv"></ul>
+    </div>
+    <div class="box info-box">
+      <div class="inner">
+        <div><div class="box-h"><h3>상담 문의</h3></div><div class="tel"><a href="tel:0326148439">032-614-8439</a></div></div>
+        <dl>
+          <dt>학기 중</dt><dd>월~금 13:00 ~ 19:00</dd>
+          <dt>방학 중</dt><dd>월~금 09:00 ~ 19:00</dd>
+          <dt>토요일</dt><dd>10:00 ~ 16:00</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="about" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">ABOUT</div><h2>센터 소개</h2></div>
+    <div class="about">
+      <div class="greet">
+        <h3>안녕하세요, 원미지역아동센터입니다</h3>
+        <p><span class="fill">[센터장 인사말] 원미지역아동센터는 지역의 아이들이 방과 후에도 안전하고 따뜻한 환경에서 배우고 놀며 꿈을 키울 수 있도록 돕는 곳입니다. 아이 한 명 한 명의 이야기에 귀 기울이며, 가정과 학교, 지역사회를 잇는 든든한 울타리가 되겠습니다.</span></p>
+        <p class="sign">센터장 장희자</p>
+      </div>
+      <div class="box">
+        <dl>
+          <dt>설립</dt><dd><span class="fill">[설립 연도]</span></dd>
+          <dt>운영 주체</dt><dd><span class="fill">[개인/법인명]</span></dd>
+          <dt>이용 대상</dt><dd>초등학교 1학년 ~ 중학생 중 돌봄이 필요한 아동</dd>
+          <dt>급식</dt><dd>급식·간식 무료 (학기 중 석식, 방학 중 중식·석식)</dd>
+          <dt>정원</dt><dd>40명</dd>
+          <dt>운영 시간</dt><dd>학기 중 월~금 13:00 ~ 19:00<br>방학 중 월~금 09:00 ~ 19:00<br>토요일 10:00 ~ 16:00</dd>
+          <dt>휴무</dt><dd><span class="fill">[일요일·공휴일]</span></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="program">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">PROGRAM</div><h2>함께하는 프로그램</h2><p>일정이나 프로그램은 센터 상황에 따라 변경될 수 있어요</p></div>
+    <div class="grid5">
+      <div class="card"><div class="ico">🏠</div><h3>보호</h3><ul><li>일상생활 관리</li><li>위생·건강 관리</li><li>급식·간식 지원</li></ul><br><span class="free">학기 중 석식 · 방학 중 중식·석식 무료</span></div>
+      <div class="card"><div class="ico">📚</div><h3>교육</h3><ul><li>학습지도 (숙제·교과학습)</li><li>예체능 – 체육</li><li>예체능 – 트럼본, 피아노, 플루트</li></ul></div>
+      <div class="card"><div class="ico">🎬</div><h3>문화</h3><ul><li>영화·뮤지컬·공연 관람</li><li>견학 등 체험활동</li><li>캠프 및 여행</li></ul></div>
+      <div class="card"><div class="ico">🤝</div><h3>지역사회연계</h3><ul><li>교사·부모·아동 교육</li><li>인적·물적 자원 연계</li><li>음악회</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="daily" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">DAILY</div><h2>센터의 하루</h2><p>학기 중 (월~금) 기준이에요</p></div>
+    <div class="timeline">
+      <div class="tl"><i>🎒</i><b class="fill">13:00</b><span>등원 · 간식</span></div>
+      <div class="tl"><i>✏️</i><b class="fill">14:00</b><span>숙제 · 교과학습</span></div>
+      <div class="tl"><i>🎵</i><b class="fill">16:00</b><span>예체능 · 체험활동</span></div>
+      <div class="tl"><i>🍚</i><b class="fill">17:30</b><span>석식</span></div>
+      <div class="tl"><i>🏡</i><b>19:00</b><span>귀가 지도</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="guide">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">GUIDE</div><h2>이용 안내</h2></div>
+    <div class="steps">
+      <div class="step"><h3>이용 상담</h3><p>전화(032-614-8439) 또는 방문으로 상담을 신청해 주세요.</p></div>
+      <div class="step"><h3>서류 제출</h3><p>이용 신청서와 필요 서류를 제출합니다.</p></div>
+      <div class="step"><h3>등록 결정</h3><p>이용 기준과 정원을 확인해 등록을 안내합니다.</p></div>
+      <div class="step"><h3>이용 시작</h3><p>적응 기간을 거쳐 센터 생활을 시작해요.</p></div>
+    </div>
+    <div class="note">
+      <div><b>필요 서류</b><span class="fill">[이용신청서, 개인정보 동의서 등]</span></div>
+      <div><b>이용료</b><span class="fill">[무료 / 금액]</span></div>
+      <div><b>차량 운행</b><span class="fill">[운행 범위]</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>활동 갤러리</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p></div>
+    <div class="gal-wrap locked" id="galWrap">
+      <div class="gallery">
+        <div class="ph">활동 사진 1</div><div class="ph">활동 사진 2</div><div class="ph">활동 사진 3</div><div class="ph">활동 사진 4</div>
+        <div class="ph">활동 사진 5</div><div class="ph">활동 사진 6</div><div class="ph">활동 사진 7</div><div class="ph">활동 사진 8</div>
+      </div>
+      <div class="lock"><div><h3 class="cute" style="font-size:24px;color:var(--purple)">🔒 회원 전용</h3><p>로그인하면 활동 사진을 볼 수 있어요</p><button class="btn btn-main" onclick="openAuth('login')">로그인</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="support">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">SUPPORT</div><h2>함께해 주세요</h2></div>
+    <div class="support">
+      <div class="sup p1">
+        <h3>후원하기</h3>
+        <p>여러분의 나눔이 아이들의 따뜻한 한 끼와 꿈이 됩니다.</p>
+        <ul><li>정기후원 · 일시후원</li><li>물품후원 (학용품, 도서, 간식 등)</li><li>기부금 영수증 <span class="fill">[발급 가능 여부]</span></li></ul>
+        <div class="acct">후원계좌 · 농협 176277-51-003790<br><small>예금주 : 원미지역아동센터</small></div>
+      </div>
+      <div class="sup p2">
+        <h3>자원봉사</h3>
+        <p>아이들과 함께할 따뜻한 손길을 기다립니다.</p>
+        <ul><li>학습지도 · 독서지도</li><li>예체능 활동 (미술, 음악, 체육)</li><li>급식 · 환경 정리</li></ul>
+        <div class="acct">신청 · 032-614-8439 로 연락해 주세요</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="location" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">LOCATION</div><h2>오시는 길</h2></div>
+    <div class="loc">
+      <div class="map"><iframe title="원미지역아동센터 위치 지도" src="https://maps.google.com/maps?q=경기도 부천시 원미로124번길 33-19&z=17&hl=ko&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="box contact">
+        <p><strong>주소</strong>경기도 부천시 원미구 원미로124번길 33-19<br><small style="color:var(--muted)">(우)14565 · 지번 원미동 166-27</small></p>
+        <div class="maplinks" style="margin-bottom:16px"><a class="nv" href="https://map.naver.com/p/search/원미지역아동센터" target="_blank" rel="noopener">네이버 지도</a><a class="kk" href="https://map.kakao.com/link/search/원미지역아동센터" target="_blank" rel="noopener">카카오맵</a></div>
+        <p><strong>전화</strong><a href="tel:0326148439">032-614-8439</a></p>
+        <p><strong>이메일</strong><span class="fill">[이메일 주소]</span></p>
+        <p><strong>네이버 카페</strong><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener" style="color:var(--purple);font-weight:700">원미지역아동센터 카페 바로가기 →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>원미지역아동센터</b><br>아이들이 웃으며 자라는 우리 동네 두 번째 집</div>
+    <div>
+      <div class="links"><a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><a href="talent.html">교사용 달란트 관리</a></div>
+      주소 경기도 부천시 원미구 원미로124번길 33-19 (우)14565 · 전화 032-614-8439<br>
+      시설신고번호 <span class="fill">[번호]</span> · 개인정보보호책임자 <span class="fill">[이름]</span><br>
+      © 2026 원미지역아동센터. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<div class="float">
+  <a class="f1" href="#guide">이용<br>상담</a>
+  <button class="f2" id="toTop" onclick="scrollTo({top:0,behavior:'smooth'})" aria-label="맨 위로">↑</button>
+</div>
+
+<!-- 로그인 / 회원가입 모달 -->
+<div class="modal" id="auth" role="dialog" aria-modal="true" aria-label="로그인">
+  <div class="mbox">
+    <div class="mtop">
+      <button class="close" onclick="closeAuth()" aria-label="닫기">×</button>
+      <img src="logo.png" alt="">
+    </div>
+    <div class="sns">
+      <button type="button" class="btn-naver" onclick="naverLoginStart()"><span class="n">N</span> 네이버로 로그인</button>
+      <div id="naverIdLogin"></div>
+      <div class="msg" id="nMsg"></div>
+    </div>
+    <div class="or">또는 센터 아이디로</div>
+    <div class="tabs"><button data-tab="login" onclick="tab('login')">로그인</button><button data-tab="signup" onclick="tab('signup')">회원가입</button></div>
+
+    <form id="fLogin" onsubmit="return doLogin(event)">
+      <div class="fld"><label for="lId">아이디</label><input id="lId" autocomplete="username" required></div>
+      <div class="fld"><label for="lPw">비밀번호</label><input id="lPw" type="password" autocomplete="current-password" required></div>
+      <label class="chk"><input type="checkbox" id="lKeep"> 로그인 상태 유지</label>
+      <div class="msg" id="lMsg"></div>
+      <button class="btn btn-main" type="submit">로그인</button>
+      <div class="mfoot"><a href="#" onclick="alert('센터로 문의해 주세요.');return false">아이디 찾기</a>|<a href="#" onclick="alert('센터로 문의해 주세요.');return false">비밀번호 찾기</a>|<a href="#" onclick="tab('signup');return false">회원가입</a></div>
+    </form>
+
+    <form id="fSignup" class="hide" onsubmit="return doSignup(event)">
+      <div class="fld"><label for="sName">이름</label><input id="sName" autocomplete="name" required></div>
+      <div class="fld"><label for="sType">회원 구분</label>
+        <select id="sType"><option>학부모</option><option>자원봉사자</option><option>후원자</option><option>지역주민</option></select></div>
+      <div class="fld"><label for="sId">아이디 (영문·숫자 4~16자)</label><input id="sId" autocomplete="username" required></div>
+      <div class="fld"><label for="sPw">비밀번호 (8자 이상)</label><input id="sPw" type="password" autocomplete="new-password" required></div>
+      <div class="fld"><label for="sPw2">비밀번호 확인</label><input id="sPw2" type="password" autocomplete="new-password" required></div>
+      <label class="chk"><input type="checkbox" id="sAgree"> 개인정보 수집·이용에 동의합니다 (필수)</label>
+      <div class="msg" id="sMsg"></div>
+      <button class="btn btn-main" type="submit">가입하기</button>
+      <p class="demo">※ 지금은 화면 시연용입니다. 가입 정보는 이 브라우저에만 저장되고 서버로 전송되지 않아요. 실제 운영하려면 회원 정보를 저장할 서버가 필요합니다.</p>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ---------- 모바일 드로어 ---------- */
+function drawer(on){
+  document.querySelector('.drawer').classList.toggle('on',on);
+  document.querySelector('.dim').classList.toggle('on',on);
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+document.querySelectorAll('.dmenu>li>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click',()=>drawer(false)));
+addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
+
+/* ---------- 맨 위로 버튼 ---------- */
+addEventListener('scroll',()=>document.getElementById('toTop').classList.toggle('on',scrollY>500));
+
+/* ---------- 월간 일정 달력 ---------- */
+// 일정은 'YYYY-MM-DD': '내용' 형식으로 추가하세요 (임시 예시)
+const EVENTS = {
+  '2026-12-05':'[예시] 겨울 문화체험',
+  '2026-12-19':'[예시] 학부모 상담 주간',
+  '2026-12-24':'[예시] 성탄 행사',
+  '2027-01-05':'[예시] 겨울방학 운영 시작'
+};
+const today = new Date();
+let cy = today.getFullYear(), cm = today.getMonth();
+function pad(n){return String(n).padStart(2,'0')}
+function renderCal(){
+  document.getElementById('calTitle').textContent = `${cy}년 ${cm+1}월`;
+  const first = new Date(cy,cm,1).getDay(), last = new Date(cy,cm+1,0).getDate();
+  let h = ['일','월','화','수','목','금','토'].map(w=>`<div class="w">${w}</div>`).join('');
+  for(let i=0;i<first;i++) h+='<div></div>';
+  const ev=[];
+  for(let d=1; d<=last; d++){
+    const key=`${cy}-${pad(cm+1)}-${pad(d)}`, dow=(first+d-1)%7;
+    let c='d'+(dow===0?' sun':dow===6?' sat':'');
+    if(EVENTS[key]){c+=' ev'; ev.push(`<li><b>${cm+1}/${d}</b>${EVENTS[key]}</li>`)}
+    if(cy===today.getFullYear()&&cm===today.getMonth()&&d===today.getDate()) c+=' today';
+    h+=`<div class="${c}" title="${EVENTS[key]||''}">${d}</div>`;
+  }
+  document.getElementById('cal').innerHTML=h;
+  document.getElementById('calEv').innerHTML = ev.join('') || '<li>이달 일정이 없어요</li>';
+}
+function moveCal(n){cm+=n; if(cm<0){cm=11;cy--} if(cm>11){cm=0;cy++} renderCal()}
+renderCal();
+
+/* ---------- 로그인 (시연용: 브라우저 저장소 사용) ---------- */
+const mem = {};
+const store = {
+  get(k, s){ try{ return JSON.parse(window[s||"localStorage"].getItem(k)) }catch(e){ return mem[k] ?? null } },
+  set(k, v, s){ try{ window[s||"localStorage"].setItem(k, JSON.stringify(v)) }catch(e){ mem[k]=v } },
+  del(k){ for(const s of ["localStorage","sessionStorage"]){ try{ window[s].removeItem(k) }catch(e){} } delete mem[k] }
+};
+// 시연용 해시 (실서비스에서는 서버에서 안전한 방식으로 처리해야 함)
+function hash(s){ let h=5381; for(const ch of s) h=((h<<5)+h+ch.charCodeAt(0))|0; return 'h'+(h>>>0).toString(36) }
+
+function users(){ return store.get('wm_users') || {} }
+function currentUser(){ return store.get('wm_session') || store.get('wm_session', 'sessionStorage') }
+
+function openAuth(t){ drawer(false); tab(t); document.getElementById('auth').classList.add('on'); setTimeout(()=>document.querySelector(t==='login'?'#lId':'#sName').focus(),50) }
+function closeAuth(){ document.getElementById('auth').classList.remove('on'); ['lMsg','sMsg','nMsg'].forEach(i=>{const m=document.getElementById(i);m.textContent='';m.className='msg'}) }
+function tab(t){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.getElementById('fLogin').classList.toggle('hide',t!=='login');
+  document.getElementById('fSignup').classList.toggle('hide',t!=='signup');
+}
+document.getElementById('auth').addEventListener('click',e=>{ if(e.target.id==='auth') closeAuth() });
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeAuth(); drawer(false) } });
+
+function msg(id, text, ok){ const m=document.getElementById(id); m.textContent=text; m.className='msg'+(ok?' ok':'') }
+
+function doSignup(e){
+  e.preventDefault();
+  const name=sName.value.trim(), id=sId.value.trim(), pw=sPw.value, pw2=sPw2.value;
+  if(!/^[a-zA-Z0-9]{4,16}$/.test(id)) return msg('sMsg','아이디는 영문·숫자 4~16자로 입력해 주세요.'),false;
+  if(pw.length<8) return msg('sMsg','비밀번호는 8자 이상이어야 해요.'),false;
+  if(pw!==pw2) return msg('sMsg','비밀번호가 서로 달라요.'),false;
+  if(!sAgree.checked) return msg('sMsg','개인정보 수집·이용에 동의해 주세요.'),false;
+  const u=users(); if(u[id.toLowerCase()]) return msg('sMsg','이미 사용 중인 아이디예요.'),false;
+  u[id.toLowerCase()]={name, type:sType.value, pw:hash(pw)}; store.set('wm_users',u);
+  fSignup.reset(); tab('login'); lId.value=id; lPw.focus();
+  msg('lMsg','가입이 완료됐어요! 로그인해 주세요.',true);
+  return false;
+}
+function doLogin(e){
+  e.preventDefault();
+  const id=lId.value.trim().toLowerCase(), u=users()[id];
+  if(!u || u.pw!==hash(lPw.value)) return msg('lMsg','아이디 또는 비밀번호가 맞지 않아요.'),false;
+  const s={id, name:u.name, type:u.type};
+  store.set('wm_session', s, lKeep.checked ? 'localStorage' : 'sessionStorage');
+  if(!lKeep.checked) mem.wm_session = s;
+  fLogin.reset(); closeAuth(); renderAuth();
+  return false;
+}
+function logout(){ store.del('wm_session'); if(naverLogin) naverLogin.logout(); drawer(false); renderAuth() }
+
+/* ---------- 네이버 로그인 ----------
+   1) https://developers.naver.com 에서 애플리케이션 등록 → 'Client ID' 발급
+   2) 아래 NAVER_CLIENT_ID 에 붙여 넣기
+   3) 개발자센터의 'Callback URL' 에 이 페이지 주소를 그대로 등록
+      (예: http://localhost:5500/index.html , 실제 도메인 https://원미아동센터.kr/index.html)
+*/
+const NAVER_CLIENT_ID = '';            // ← 발급받은 Client ID
+const NAVER_CALLBACK  = location.origin + location.pathname.replace(/\/$/, '/index.html');  // 주소가 / 로 끝나도 index.html 로 통일
+let naverLogin = null;
+
+function naverMsg(t){ msg('nMsg', t) }
+function naverReady(){ return NAVER_CLIENT_ID && /^https?:$/.test(location.protocol) }
+
+function naverLoginStart(){
+  if(!NAVER_CLIENT_ID) return naverMsg('네이버 로그인 준비 중이에요. (관리자: 코드의 NAVER_CLIENT_ID를 설정하세요)');
+  if(!/^https?:$/.test(location.protocol)) return naverMsg('네이버 로그인은 웹 서버(http/https)로 연 페이지에서만 작동해요.');
+  if(!naverLogin) return naverMsg('네이버 로그인을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+  const a = document.querySelector('#naverIdLogin a');      // SDK가 만든 공식 버튼을 대신 눌러 줌
+  if(a) a.click(); else naverMsg('네이버 로그인 버튼을 불러오지 못했어요.');
+}
+
+function initNaver(){
+  if(!naverReady()) return;
+  const s = document.createElement('script');
+  s.src = 'https://static.nid.naver.com/js/naveridlogin_js_sdk_2.0.2.js';
+  s.onload = () => {
+    naverLogin = new naver.LoginWithNaverId({
+      clientId: NAVER_CLIENT_ID,
+      callbackUrl: NAVER_CALLBACK,
+      isPopup: false,
+      loginButton: { color:'green', type:1, height:40 }
+    });
+    naverLogin.init();
+    const back = /access_token=|error=/.test(location.hash);   // 네이버에서 돌아온 직후인지
+    naverLogin.getLoginStatus(status => {
+      if(status){
+        const u = naverLogin.user;
+        const name = u.getName() || u.getNickName() || '네이버 회원';
+        store.set('wm_session', { id:'naver:'+u.getId(), name, type:'네이버' }, 'sessionStorage');
+        mem.wm_session = { id:'naver:'+u.getId(), name, type:'네이버' };
+        renderAuth();
+      } else if(back){
+        openAuth('login');
+        naverMsg(/error=access_denied/.test(location.hash) ? '네이버 로그인을 취소했어요.' : '네이버 로그인에 실패했어요. 다시 시도해 주세요.');
+      }
+      if(back) history.replaceState(null, '', location.pathname + location.search);  // 주소창의 토큰 지우기
+    });
+  };
+  s.onerror = () => naverMsg('네이버 로그인을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+  document.head.appendChild(s);
+}
+initNaver();
+function renderAuth(){
+  const s=currentUser();
+  document.querySelectorAll('[data-auth="out"]').forEach(el=>el.classList.toggle('hide',!!s));
+  document.querySelectorAll('[data-auth="in"]').forEach(el=>el.classList.toggle('hide',!s));
+  document.querySelectorAll('.uname').forEach(el=>el.textContent = s ? `${s.name}(${s.type})` : '');
+  document.getElementById('galWrap').classList.toggle('locked',!s);
+}
+renderAuth();
+</script>
+</body>
+</html>
