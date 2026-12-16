@@ -35,6 +35,12 @@
   .pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .pills button{background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;color:var(--muted)}
   .pills button.on{border-color:var(--pink);color:var(--pink);background:var(--rose)}
+  .pills button i{font-style:normal;display:inline-block;min-width:20px;padding:0 6px;margin-left:2px;border-radius:10px;background:var(--line);color:var(--muted);font-size:12px;line-height:18px;text-align:center}
+  .pills button.on i{background:var(--pink);color:#fff}
+  .pills button i:empty{display:none}
+  .pills .sep{flex:1}
+  .pills button.aux{border-style:dashed}
+  @media (max-width:760px){.pills .sep{flex-basis:100%;height:0}}
   .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
   .usage{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:18px}
   .usage .uh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:14.5px}
@@ -169,11 +175,12 @@
   </main>
   <main class="wrap" id="membersView">
     <div class="pills" id="mFilter">
-      <button data-f="pending" class="on">⏳ 승인 대기</button>
-      <button data-f="approved">✅ 승인된 회원</button>
-      <button data-f="rejected">⛔ 거절됨</button>
-      <button data-f="all">전체</button>
-      <button data-f="orphan" title="로그인 계정은 있는데 가입 정보가 없는 계정">🧩 가입 미완료</button>
+      <button data-f="all">👥 전체 <i data-n="all"></i></button>
+      <button data-f="pending" class="on">⏳ 승인 대기 <i data-n="pending"></i></button>
+      <button data-f="approved">✅ 승인됨 <i data-n="approved"></i></button>
+      <button data-f="rejected">⛔ 거절됨 <i data-n="rejected"></i></button>
+      <span class="sep"></span>
+      <button data-f="orphan" class="aux" title="로그인 계정은 있는데 가입 정보가 없는 계정">🧩 가입 미완료</button>
     </div>
     <div class="usage" id="usage"><div class="uh"><b>💾 저장 공간</b><span id="uText">계산하는 중…</span></div><div class="ubar"><i id="uBar"></i></div><p class="em" id="uNote">사진·파일은 무료 저장 공간(약 1GB)에 함께 저장돼요.</p></div>
     <div class="bar">
@@ -282,6 +289,7 @@ function loginLabel(r){
 }
 function render(){
   $('cPending').textContent = rows.filter(r => r.status === 'pending').length;
+  document.querySelectorAll('#mFilter i[data-n]').forEach(i => { const f = i.dataset.n; i.textContent = f === 'all' ? rows.length : rows.filter(r => r.status === f).length });
   if(filter === 'orphan') return renderOrphans();
   $('mHead').innerHTML = '<tr><th>이름</th><th>아이디 · 연락처</th><th>회원 구분</th><th>상태</th><th>신청일</th><th></th></tr>';
   const q = $('q').value.trim().toLowerCase(), qd = q.replace(/\D/g, ''), t = $('fType').value;
