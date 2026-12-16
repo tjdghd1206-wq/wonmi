@@ -31,6 +31,13 @@
   .cnt{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;margin-left:4px}
   main{padding:26px 0 80px}
   .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .usage{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:18px}
+  .usage .uh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:14.5px}
+  .usage .uh b{color:var(--purple)}
+  .ubar{height:12px;background:var(--line);border-radius:12px;overflow:hidden}
+  .ubar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#8BC34A);transition:width .6s}
+  .ubar i.warn{background:linear-gradient(90deg,#FFB800,#FF8A00)} .ubar i.full{background:linear-gradient(90deg,#E0475B,#B3182F)}
+  .usage .em{margin-top:6px}
   .in{border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;outline:none}
   .in:focus{border-color:var(--pink)}
   .grow{flex:1}
@@ -102,6 +109,7 @@
     <button data-f="all">전체</button>
   </div></nav>
   <main class="wrap">
+    <div class="usage" id="usage"><div class="uh"><b>💾 저장 공간</b><span id="uText">계산하는 중…</span></div><div class="ubar"><i id="uBar"></i></div><p class="em" id="uNote">사진·파일은 무료 저장 공간(약 1GB)에 함께 저장돼요.</p></div>
     <div class="bar">
       <input class="in grow" id="q" placeholder="🔍 이름·이메일 검색">
       <select class="in" id="fType"><option value="">모든 구분</option></select>
@@ -109,6 +117,7 @@
     </div>
     <div class="panel"><table>
       <thead><tr><th>이름</th><th>이메일</th><th>회원 구분</th><th>상태</th><th>신청일</th><th></th></tr></thead>
+import { storageUsage, QUOTA, fmtSize } from './board.js';
       <tbody id="list"></tbody>
     </table></div>
   </main>
@@ -138,7 +147,7 @@ watchMember(async (user, profile, admin) => {
   }
   $('who').textContent = `${profile?.name || user.email} · 관리자`;
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
-  load();
+  load(); loadUsage();
 });
 
 $('gForm').onsubmit = async e => {
@@ -204,6 +213,20 @@ $('list').addEventListener('change', async e => {
   try{ await setMember(r.uid, { type: s.value }); r.type = s.value; toast(`${r.name}님을 ${s.value}(으)로 바꿨어요`) }
   catch(err){ toast(errMsg(err)); s.value = r.type }
 });
+/* 저장 공간 사용량 */
+async function loadUsage(){
+  try{
+    const u = await storageUsage();
+    const pct = Math.min(100, u.bytes / QUOTA * 100);
+    $('uText').innerHTML = `사진 <b>${u.photos.toLocaleString()}</b>장 · 파일 <b>${u.files.toLocaleString()}</b>개 · <b>${fmtSize(u.bytes)}</b> / 1GB (${pct < 1 ? pct.toFixed(1) : Math.round(pct)}%)`;
+    $('uBar').style.width = Math.max(pct, 0.5) + '%';
+    $('uBar').className = pct >= 80 ? 'full' : pct >= 60 ? 'warn' : '';
+    const left = Math.max(0, Math.floor((QUOTA - u.bytes) / 150000));
+    $('uNote').textContent = pct >= 80 ? '⚠ 저장 공간이 거의 찼어요. 더 큰 저장소(Cloudflare R2 등)로 옮기는 걸 준비해 주세요.'
+      : `앞으로 사진 약 ${left.toLocaleString()}장을 더 올릴 수 있어요. (사진 한 장 약 150KB 기준)`;
+  }catch(e){ console.warn(e); $('uText').textContent = '계산하지 못했어요' }
+}
+
 </script>
 </body>
 </html>

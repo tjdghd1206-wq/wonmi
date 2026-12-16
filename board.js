@@ -1,11 +1,11 @@
 // 원미지역아동센터 – 게시판 공통 기능 (공지사항 · 활동 갤러리 · 선생님 자료실)
-// 사진·파일은 Firebase 데이터베이스(Firestore)에 잘게 나눠 저장해요. (카드 등록 없는 무료 요금제용)
+// 사진·파일은 Firebase 데이터베이스(Firestore)에 원래 파일 형태(바이트)로 잘게 나눠 저장해요. (카드 등록 없는 무료 요금제용)
 // 누가 무엇을 볼 수 있는지는 보안 규칙(firestore.rules)이 지켜요.
 
 import { auth, db } from './fb.js';
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  query, orderBy, limit, startAfter, serverTimestamp
+  query, orderBy, limit, startAfter, serverTimestamp, Bytes
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 export const BOARDS = {
@@ -16,7 +16,8 @@ export const BOARDS = {
 export const MAX_FILE = 10 * 1024 * 1024;   // 파일 하나 최대 10MB
 export const MAX_FILES = 5;                 // 글 하나에 파일 5개까지
 export const MAX_IMAGES = 20;               // 갤러리 글 하나에 사진 20장까지
-const CHUNK = 700 * 1024;                   // 한 조각 700KB (문서 1MB 제한 안쪽)
+const CHUNK = 900 * 1000;                   // 한 조각 900KB (문서 1MB 제한 안쪽)
+export const QUOTA = 1024 * 1024 * 1024;    // 무료 저장 공간 1GB
 
 /* 회원 권한: 승인된 회원 / 선생님·관리자 */
 export function roleOf(profile, admin){
@@ -56,21 +57,14 @@ export async function deletePost(board, post){
 
 /* ---------- 파일 조각 저장 ---------- */
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-function toBase64(blob){
-  return new Promise((ok, no) => {
-    const r = new FileReader();
-    r.onload = () => ok(String(r.result).split(',')[1] || '');
-    r.onerror = () => no(r.error);
-    r.readAsDataURL(blob);
-  });
-}
 /* 파일을 올리고 {fileId, name, type, size, chunks} 를 돌려줘요. onBytes(올린 바이트) */
 export async function uploadBlob(board, blob, name, type, onBytes){
   const fileId = newId();
   const n = Math.max(1, Math.ceil(blob.size / CHUNK));
   for(let i = 0; i < n; i++){
     const part = blob.slice(i * CHUNK, (i + 1) * CHUNK);
-    await setDoc(doc(db, 'blobs', `${fileId}_${i}`), { board, i, n, d: await toBase64(part) });
+    const b = Bytes.fromUint8Array(new Uint8Array(await part.arrayBuffer()));   // 원래 파일 형태 그대로
+    await setDoc(doc(db, 'blobs', `${fileId}_${i}`), { board, i, n, b });
     onBytes && onBytes(part.size);
   }
   return { fileId, name, type: type || 'application/octet-stream', size: blob.size, chunks: n };
@@ -80,9 +74,13 @@ export async function downloadBlob(meta, onPart){
   for(let i = 0; i < meta.chunks; i++){
     const s = await getDoc(doc(db, 'blobs', `${meta.fileId}_${i}`));
     if(!s.exists()) throw new Error('파일 조각을 찾을 수 없어요');
-    const bin = atob(s.data().d), arr = new Uint8Array(bin.length);
-    for(let j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
-    parts.push(arr);
+    const x = s.data();
+    if(x.b) parts.push(x.b.toUint8Array());          // 새 방식: 바이트 그대로
+    else {                                         // 예전 방식: 글자(base64)
+      const bin = atob(x.d), arr = new Uint8Array(bin.length);
+      for(let j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+      parts.push(arr);
+    }
     onPart && onPart(i + 1, meta.chunks);
   }
   return new Blob(parts, { type: meta.type || 'application/octet-stream' });
@@ -107,13 +105,33 @@ function draw(img, max){
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
   return c;
 }
-/* 큰 사진(최대 1600px)과 목록용 작은 사진(최대 480px, 글자로 저장) 만들기 */
+/* 보기용 사진(최대 1280px)과 목록용 작은 사진(최대 400px) 만들기 */
 export async function prepareImage(file){
   const img = await loadImage(file);
-  const big = draw(img, 1600);
-  const blob = await new Promise(ok => big.toBlob(ok, 'image/jpeg', 0.82));
-  const thumb = draw(img, 480).toDataURL('image/jpeg', 0.7);
+  const big = draw(img, 1280);
+  const blob = await new Promise(ok => big.toBlob(ok, 'image/jpeg', 0.78));
+  const thumb = draw(img, 400).toDataURL('image/jpeg', 0.65);
   return { blob, thumb, w: big.width, h: big.height };
+}
+
+/* ---------- 저장 공간 사용량 (관리자용) ---------- */
+// 모든 글의 사진·파일 크기를 더해서 계산해요. (글 목록만 읽어서 가벼워요)
+export async function storageUsage(){
+  const r = { bytes: 0, photos: 0, files: 0, posts: 0 };
+  for(const b of Object.keys(BOARDS)){
+    let last = null;
+    do{
+      const page = await listPosts(b, 200, last);
+      for(const p of page.posts){
+        r.posts++;
+        r.bytes += 1024 + (p.title || '').length * 3 + (p.body || '').length * 3 + (p.cover || '').length;
+        for(const m of p.images || []){ r.photos++; r.bytes += m.size || 0 }
+        for(const m of p.files || []){ r.files++; r.bytes += m.size || 0 }
+      }
+      last = page.more ? page.last : null;
+    }while(last);
+  }
+  return r;
 }
 
 /* ---------- 표시용 도구 ---------- */

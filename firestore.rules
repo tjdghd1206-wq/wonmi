@@ -76,8 +76,8 @@ service cloud.firestore {
         || (resource.data.board == 'files' && isStaff());
       allow create: if isStaff()
         && request.resource.data.board in ['notice', 'gallery', 'files']
-        && request.resource.data.d is string
-        && request.resource.data.d.size() <= 1000000;
+        && request.resource.data.b is bytes
+        && request.resource.data.b.size() <= 1000000;
       allow delete: if isStaff();
     }
 
