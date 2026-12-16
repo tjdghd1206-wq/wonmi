@@ -761,7 +761,7 @@
 
 <div class="float">
   <a class="f1" href="#guide">이용<br>상담</a>
-  <button class="f2" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="맨 위로">↑</button>
+  <button class="f2" id="toTop" onclick="goTop()" aria-label="맨 위로">↑</button>
 </div>
 
 <!-- 로그인 / 회원가입 모달 (Firebase · 관리자 승인제) -->
@@ -867,6 +867,8 @@ addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 
 /* ---------- 맨 위로 버튼 ---------- */
 addEventListener('scroll',()=>document.getElementById('toTop').classList.toggle('on',scrollY>500));
+/* 맨 위로: 부드럽게 올라가고, 브라우저가 부드러운 이동을 안 하면 바로 맨 위로 */
+function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' }); setTimeout(() => { if(scrollY >= y - 5) window.scrollTo(0, 0) }, 350) }
 
 /* ---------- 월간 일정 달력 ---------- */
 // 일정표는 '월간 일정' 게시판에 올려요. 달력에 점을 찍고 싶은 날은 'YYYY-MM-DD': '내용' 형식으로 추가하세요.
