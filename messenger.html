@@ -160,7 +160,7 @@
 
 <div class="app hide" id="app">
   <aside class="side">
-    <div class="side-h"><b>대화</b><button class="bell" id="bell" title="새 메시지 알림 켜기">🔔</button><button class="newbtn" id="newBtn">+ 새 대화</button></div>
+    <div class="side-h"><b>대화</b><button class="bell" id="snd" title="알림음">🔊</button><button class="bell" id="bell" title="새 메시지 알림 켜기">🔔</button><button class="newbtn" id="newBtn">+ 새 대화</button></div>
     <ul class="rooms" id="rooms"><li class="empty">불러오는 중…</li></ul>
   </aside>
   <section class="chat" id="chat">
@@ -205,6 +205,7 @@
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=4';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=11';
+import { chime, chimeOnce } from './chatdock.js?v=1';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -298,8 +299,9 @@ $('rooms').onclick = e => { const li = e.target.closest('li[data-id]'); if(li) o
 
 /* ---------- 알림 ---------- */
 function notify(r){
-  if(!('Notification' in window) || Notification.permission !== 'granted') return;
   if(!document.hidden && cur && cur.id === r.id) return;
+  if(!r.last.sys) chimeOnce(r.id + ':' + ms(r.last.at));   // 알림음 (홈페이지 다른 탭과 겹쳐 울리지 않게)
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
   const n = new Notification(roomTitle(r), { body: (r.dm ? '' : r.last.name + ': ') + r.last.text, tag: r.id, icon: 'logo-mark.png' });
   n.onclick = () => { window.focus(); openRoom(r.id); n.close() };
 }
@@ -309,6 +311,10 @@ function bellState(){
   $('bell').title = ok ? '새 메시지 알림이 켜져 있어요' : '새 메시지 알림 켜기';
 }
 bellState();
+/* 알림음 켜기·끄기 (이 기기에 기억해요) */
+function sndState(){ const on = localStorage.getItem('wonmi-chat-sound') !== 'off'; $('snd').textContent = on ? '🔊' : '🔇'; $('snd').title = on ? '알림음 켜짐 (눌러서 끄기)' : '알림음 꺼짐 (눌러서 켜기)' }
+sndState();
+$('snd').onclick = () => { const on = localStorage.getItem('wonmi-chat-sound') !== 'off'; localStorage.setItem('wonmi-chat-sound', on ? 'off' : 'on'); sndState(); if(!on) chime(); toast(on ? '알림음을 껐어요' : '알림음을 켰어요') };
 $('bell').onclick = async () => {
   if(!('Notification' in window)) return toast('이 브라우저는 알림을 지원하지 않아요');
   if(Notification.permission === 'denied') return toast('브라우저 설정에서 이 사이트 알림을 허용해 주세요');

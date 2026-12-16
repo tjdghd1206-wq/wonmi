@@ -761,7 +761,7 @@
 
 <div class="float">
   <a class="f1" href="#guide">이용<br>상담</a>
-  <button class="f2" id="toTop" onclick="scrollTo({top:0,behavior:'smooth'})" aria-label="맨 위로">↑</button>
+  <button class="f2" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="맨 위로">↑</button>
 </div>
 
 <!-- 로그인 / 회원가입 모달 (Firebase · 관리자 승인제) -->
@@ -1197,5 +1197,6 @@ if(new URLSearchParams(location.search).has('login')){ history.replaceState(null
   }));
 })();
 </script>
+<script type="module" src="chatdock.js?v=1"></script>
 </body>
 </html>

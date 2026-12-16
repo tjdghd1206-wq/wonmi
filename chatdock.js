@@ -1,0 +1,122 @@
+// 원미지역아동센터 – 메신저 알림 (홈페이지 모든 페이지 공통)
+// 선생님·관리자에게만: 오른쪽 아래 💬 버튼(안 읽은 대화 수), 새 메시지가 오면 버튼 위에 알림 팝업 + 알림음.
+// 버튼이나 팝업을 누르면 메신저가 작은 창으로 따로 떠요 (홈페이지를 보면서 대화할 수 있게).
+import { db, watchMember } from './fb.js?v=4';
+import { roleOf } from './board.js?v=11';
+import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+/* ---------- 알림음: 파일 없이 브라우저에서 바로 만드는 '딩동' ---------- */
+let actx = null;
+const unlock = () => { try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume() }catch(e){} };
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, unlock, { passive: true }));   // 브라우저는 한 번 누른 뒤에야 소리를 허락해요
+export function chime(){
+  if(localStorage.getItem('wonmi-chat-sound') === 'off') return;
+  try{
+    unlock(); if(!actx) return;
+    const t = actx.currentTime, g = actx.createGain();
+    g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    [[880, 0], [1318.5, 0.16]].forEach(([f, d]) => {   // 라 → 미 (딩-동)
+      const o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      o.connect(g); o.start(t + d); o.stop(t + 0.9);
+    });
+  }catch(e){}
+}
+/* 같은 메시지로 여러 탭이 동시에 울리지 않게: 먼저 잡은 탭만 울려요 */
+export function chimeOnce(key){
+  const k = 'wonmi-chime:' + key, now = Date.now(), prev = +localStorage.getItem(k) || 0;
+  if(now - prev < 5000) return;
+  localStorage.setItem(k, now); chime();
+  setTimeout(() => localStorage.removeItem(k), 10000);
+}
+
+/* 메신저 창 띄우기 (이미 떠 있으면 그 창으로) */
+export function openChat(roomId){
+  const url = 'messenger.html' + (roomId ? '?room=' + encodeURIComponent(roomId) : '');
+  if(matchMedia('(max-width:700px)').matches){ location.href = url; return }   // 휴대폰은 그냥 이동
+  const w = Math.min(460, screen.availWidth), h = Math.min(720, screen.availHeight - 40);
+  const win = window.open(url, 'wonmiChat', `width=${w},height=${h},left=${screen.availWidth - w - 20},top=40`);
+  if(win){ win.focus() } else location.href = url;   // 팝업이 막혔으면 그냥 이동
+}
+
+if(!/messenger\.html$/.test(location.pathname)) start();
+
+function start(){
+  const css = `
+  .cdock{position:fixed;right:24px;bottom:24px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:'NanumSquareRound','Noto Sans KR',sans-serif}
+
+  .cdock .cbtn,.float .cbtn{width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,#FF8A80,#EC5F9C 55%,#B655AC);color:#fff;font-size:24px;box-shadow:0 8px 22px rgba(190,90,90,.3);cursor:pointer;position:relative;display:grid;place-items:center;transition:transform .15s}
+  .cbtn:hover{transform:scale(1.06)}
+  .cbtn .cn{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:#E0479A;font-size:12px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .cbtn .cn:empty{display:none}
+  .cbtn.ring{animation:cring .9s}
+  @keyframes cring{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}
+  .cpop{position:fixed;right:24px;z-index:91;width:300px;max-width:calc(100vw - 32px);background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(80,40,50,.25);border:2px solid #FBD3E4;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;animation:cin .25s ease-out}
+  .cpop .av{flex:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#FF8A80,#EC5F9C);color:#fff;display:grid;place-items:center;font-weight:800}
+  .cpop b{display:block;color:#3A3236;font-size:14.5px;margin-bottom:2px}
+  .cpop p{margin:0;color:#7A6F74;font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+  .cpop small{display:block;color:#E0479A;font-weight:800;font-size:12px;margin-top:6px}
+  .cpop .x{position:absolute;top:6px;right:10px;border:0;background:none;color:#B9AEB2;font-size:18px;cursor:pointer}
+  @keyframes cin{from{opacity:0;transform:translateY(12px)}}
+  @media (prefers-reduced-motion:reduce){.cpop,.cbtn.ring{animation:none}}
+  @media (max-width:700px){.cdock{right:14px;bottom:14px}.cpop{right:16px}}`;
+  let me = null, unsub = null, first = true, seen = {}, btn = null, pops = [];
+
+  watchMember((user, profile, admin) => {
+    if(unsub){ unsub(); unsub = null }
+    if(!user || !roleOf(profile, admin).staff){ btn?.remove(); btn = null; return }
+    me = user.uid; first = true; seen = {};
+    mount();
+    unsub = onSnapshot(query(collection(db, 'rooms'), where('members', 'array-contains', me)), snap => {
+      const rooms = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+      let n = 0;
+      for(const r of rooms){
+        const at = ms(r.last?.at), read = ms(r.reads?.[me]);
+        const unread = r.last && r.last.uid !== me && at > read;
+        if(unread) n++;
+        if(unread && !first && seen[r.id] !== at && !r.last.sys) alert(r, at);
+        seen[r.id] = at;
+      }
+      first = false;
+      btn.querySelector('.cn').textContent = n ? (n > 9 ? '9+' : n) : '';
+      btn.title = n ? `안 읽은 대화 ${n}개 · 메신저 열기` : '메신저 열기';
+    }, e => console.warn(e));
+  });
+
+  function mount(){
+    if(btn) return;
+    if(!document.getElementById('cdock-css')){ const s = document.createElement('style'); s.id = 'cdock-css'; s.textContent = css; document.head.appendChild(s) }
+    btn = document.createElement('button');
+    btn.className = 'cbtn'; btn.type = 'button'; btn.setAttribute('aria-label', '메신저 열기');
+    btn.innerHTML = '💬<span class="cn"></span>';
+    btn.onclick = () => openChat();
+    const float = document.querySelector('.float');   // 첫 화면: 이용 상담·맨 위로 버튼과 한 줄로
+    if(float) float.prepend(btn);
+    else { const d = document.createElement('div'); d.className = 'cdock'; d.appendChild(btn); document.body.appendChild(d) }
+  }
+
+  function alert(r, at){
+    chimeOnce(r.id + ':' + at);
+    btn.classList.remove('ring'); void btn.offsetWidth; btn.classList.add('ring');
+    pops.filter(p => p.dataset.room === r.id).forEach(p => p.remove());   // 같은 방 알림은 하나만
+    const title = r.dm ? (r.names?.[r.last.uid] || r.last.name) : (r.name || '단체 대화');
+    const p = document.createElement('div');
+    p.className = 'cpop'; p.dataset.room = r.id; p.setAttribute('role', 'status');
+    p.innerHTML = `<span class="av"></span><div><b></b><p></p><small>눌러서 답장하기 →</small></div><button class="x" aria-label="닫기">×</button>`;
+    p.querySelector('.av').textContent = (r.last.name || '?').slice(0, 1);
+    p.querySelector('b').textContent = title;
+    p.querySelector('p').textContent = (r.dm ? '' : r.last.name + ': ') + (r.last.text || '');
+    p.onclick = e => { close(p); if(!e.target.closest('.x')) openChat(r.id) };
+    document.body.appendChild(p); pops.push(p); place();
+    p._t = setTimeout(() => close(p), 8000);
+  }
+  function close(p){ clearTimeout(p._t); p.remove(); pops = pops.filter(x => x !== p); place() }
+  function place(){   // 버튼 위로 차곡차곡 (최근 3개까지)
+    while(pops.length > 3) close(pops[0]);
+    const b = btn.getBoundingClientRect(); let y = innerHeight - b.top + 12;
+    [...pops].reverse().forEach(p => { p.style.bottom = y + 'px'; y += p.offsetHeight + 10 });
+  }
+}
+function ms(t){ return t ? (t.toMillis ? t.toMillis() : +t) : 0 }
