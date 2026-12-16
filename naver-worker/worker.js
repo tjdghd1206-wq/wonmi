@@ -52,6 +52,9 @@ export default {
     const uid = 'naver_' + String(nv.id).replace(/[^A-Za-z0-9_-]/g, '');
     const token = await firebaseCustomToken(sa, uid);
 
+    // 3) Firebase 콘솔 '식별자' 칸에 누군지 보이게: 로그인 계정에 네이버 이메일·이름 적기 (실패해도 로그인은 계속)
+    try { await labelNaverUser(sa, uid, (nv.email || '').toLowerCase(), nv.name || nv.nickname || ''); } catch (e) {}
+
     return json({ token, name: nv.name || nv.nickname || '', email: nv.email || '' });
   }
 };
@@ -115,6 +118,23 @@ async function adminAction(sa, body) {
     }
     default: throw fail('bad_request', 400);
   }
+}
+
+/* 네이버 계정에 이메일·이름 표시 (처음이면 계정을 미리 만들어요. 같은 이메일을 다른 계정이 쓰고 있으면 이름만) */
+async function labelNaverUser(sa, uid, email, name) {
+  const token = await googleAccessToken(sa);
+  const call = (op, payload) => fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts${op}`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  }).then(async r => ({ ok: r.ok, msg: (await r.json().catch(() => ({}))).error?.message || '' }));
+  const info = { localId: uid, ...(name ? { displayName: name.slice(0, 40) } : {}) };
+  const look = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts:lookup`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ localId: [uid] })
+  }).then(r => r.json()).catch(() => ({}));
+  const cur = look.users?.[0];
+  if (cur && (cur.email || '') === email && (!name || cur.displayName === info.displayName)) return;   // 이미 적혀 있음
+  const op = cur ? ':update' : '';
+  let r = await call(op, email ? { ...info, email } : info);
+  if (!r.ok && /EMAIL_EXISTS|DUPLICATE_EMAIL/.test(r.msg)) await call(op, info);
 }
 
 /* 서비스 계정으로 Google API 사용 허가(액세스 토큰) 받기 */

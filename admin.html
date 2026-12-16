@@ -31,6 +31,7 @@
   .tabs button{background:none;border:0;padding:14px 20px;font-weight:700;color:var(--muted);border-bottom:4px solid transparent;white-space:nowrap}
   .tabs button.on{color:var(--pink);border-bottom-color:var(--pink)}
   .cnt{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;margin-left:4px}
+  .cnt:empty{display:none}
   main{padding:26px 0 80px}
   .pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .pills button{background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;color:var(--muted)}
@@ -129,8 +130,8 @@
     <div style="display:flex;gap:10px;align-items:center"><span class="who" id="who"></span><button class="ghost" id="logout">로그아웃</button></div>
   </div></header>
   <nav class="tabs"><div class="wrap">
-    <button data-v="members" class="on">👥 회원 관리<span class="cnt" id="cPending">0</span></button>
-    <button data-v="kids">👧 아동 관리<span class="cnt" id="cKids" style="background:var(--purple2)">0</span></button>
+    <button data-v="members" class="on">👥 회원 관리<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
+    <button data-v="kids">👧 아동 관리<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></button>
   </div></nav>
   <!-- 아동 명단 -->
   <main class="wrap hide" id="kidsView">
@@ -288,7 +289,7 @@ function loginLabel(r){
   return `<span class="ln">${esc(r.email)}</span>`;
 }
 function render(){
-  $('cPending').textContent = rows.filter(r => r.status === 'pending').length;
+  $('cPending').textContent = rows.filter(r => r.status === 'pending').length || '';
   document.querySelectorAll('#mFilter i[data-n]').forEach(i => { const f = i.dataset.n; i.textContent = f === 'all' ? rows.length : rows.filter(r => r.status === f).length });
   if(filter === 'orphan') return renderOrphans();
   $('mHead').innerHTML = '<tr><th>이름</th><th>아이디 · 연락처</th><th>회원 구분</th><th>상태</th><th>신청일</th><th></th></tr>';
@@ -414,7 +415,7 @@ function watchKids(){
   if(kidsUnsub) return;
   kidsUnsub = onSnapshot(collection(db, 'children'), snap => {
     kids = snap.docs.map(d => ({ id: d.id, ...d.data() })); kidsErr = '';
-    $('cKids').textContent = kids.filter(k => k.status !== '퇴소').length;
+    $('cKids').textContent = kids.filter(k => k.status !== '퇴소').length || '';
     renderKids();
   }, err => {
     console.warn(err); kidsUnsub = null;   // 규칙을 게시한 뒤 새로고침하면 다시 불러와요
