@@ -323,7 +323,7 @@
     <span>아이들이 웃으며 자라는 우리 동네 두 번째 집</span>
     <div class="util">
       <span data-auth="out"><button onclick="openAuth('login')">로그인</button><span class="sep">|</span><button onclick="openAuth('signup')">회원가입</button></span>
-      <span data-auth="in" class="hide"><span class="who"><span class="uname"></span>님</span><span class="sep">|</span><button onclick="logout()">로그아웃</button></span>
+      <span data-auth="in" class="hide"><span class="who"><span class="uname"></span>님</span><span class="sep">|</span><button onclick="showMyInfo()">내 정보</button><span class="sep">|</span><button onclick="logout()">로그아웃</button></span>
       <span class="sep">|</span>
       <a href="talent.html">선생님 · 달란트 관리</a>
       <span class="sep">|</span>
@@ -352,7 +352,7 @@
   <div class="drawer-head">
     <button class="close" onclick="drawer(false)" aria-label="닫기">×</button>
     <div data-auth="out"><p>로그인하고 센터 소식을 받아 보세요</p><div class="row"><button onclick="openAuth('login')">로그인</button><button class="ghost" onclick="openAuth('signup')">회원가입</button></div></div>
-    <div data-auth="in" class="hide"><p><b class="uname"></b>님, 반가워요!</p><div class="row"><button class="ghost" onclick="logout()">로그아웃</button></div></div>
+    <div data-auth="in" class="hide"><p><b class="uname"></b>님, 반가워요!</p><div class="row"><button onclick="showMyInfo()">내 정보</button><button class="ghost" onclick="logout()">로그아웃</button></div></div>
   </div>
   <ul class="dmenu">
     <li><button>센터소개</button><div class="dsub"><a href="#about">인사말</a><a href="#about">운영 안내</a><a href="#location">오시는 길</a></div></li>
@@ -689,7 +689,7 @@ function logout(){ store.del('wm_session'); if(naverLogin) naverLogin.logout(); 
    3) 개발자센터의 'Callback URL' 에 이 페이지 주소를 그대로 등록
       (예: http://localhost:5500/index.html , 실제 도메인 https://원미아동센터.kr/index.html)
 */
-const NAVER_CLIENT_ID = '';            // ← 발급받은 Client ID
+const NAVER_CLIENT_ID = '8vnbPe4VqrHnyN6fo2Yn';   // 네이버 개발자센터 Client ID (공개돼도 되는 값)
 const NAVER_CALLBACK  = location.origin + location.pathname.replace(/\/$/, '/index.html');  // 주소가 / 로 끝나도 index.html 로 통일
 let naverLogin = null;
 
@@ -735,6 +735,15 @@ function initNaver(){
   document.head.appendChild(s);
 }
 initNaver();
+// 내 정보: 네이버 고유번호 확인 (관리자 등록에 사용)
+function showMyInfo(){
+  const s = currentUser(); if(!s) return;
+  if(String(s.id).startsWith('naver:')){
+    prompt(`${s.name}님의 네이버 고유번호예요.\n관리자 등록이 필요하면 이 번호를 복사해 센터장님께 알려 주세요.`, s.id.slice(6));
+  } else {
+    alert(`${s.name}님 (${s.type})\n센터 아이디로 로그인했어요. 관리자 등록은 네이버 로그인으로만 할 수 있어요.`);
+  }
+}
 function renderAuth(){
   const s=currentUser();
   document.querySelectorAll('[data-auth="out"]').forEach(el=>el.classList.toggle('hide',!!s));
