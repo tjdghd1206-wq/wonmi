@@ -264,6 +264,7 @@
   .meinfo div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
   .meinfo span{color:var(--muted)}
   .st-pending{color:#D98A00}.st-approved{color:#2E9E6A}.st-rejected{color:#D23A3A}
+  .rbadge{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;background:#F3EBFB;color:var(--purple);border-radius:6px;padding:2px 8px;vertical-align:1px}
   .mtitle{text-align:center;font-size:24px;color:var(--purple);padding:10px 28px 0}
   .mdesc{text-align:center;color:var(--muted);font-size:14px;padding:4px 28px 0}
   .sns{padding:20px 28px 0}
@@ -808,14 +809,19 @@ async function doReset(){
 }
 
 /* 내 정보 */
+/* 회원 구분과 권한을 한 줄로: 예) 선생님 + 관리자 권한 */
+function roleText(p){
+  const adminType = ['센터장', '관리자'].includes(p.type);
+  if(!p.type) return me.admin ? '관리자' : '센터에서 정해요';
+  return esc(p.type) + (me.admin && !adminType ? ' <small class="rbadge">관리자 권한</small>' : '');
+}
 function showMyInfo(){
   if(!me.user) return;
   const p = me.profile || {};
   $id('meInfo').innerHTML = `
     ${isNaverUser() ? `<div><span>가입 방법</span><b>네이버</b></div>` : `<div><span>이메일</span><b>${esc(me.user.email)}${me.user.emailVerified ? " ✅" : " <small>(인증 전)</small>"}</b></div>`}
-    <div><span>회원 구분</span><b>${esc(p.type || '센터에서 정해요')}</b></div>
-    <div><span>상태</span><b class="st-${p.status}">${STATUS_LABEL[p.status] || '회원 정보 없음'}</b></div>
-    ${me.admin ? '<div><span>권한</span><b>관리자</b></div>' : ''}`;
+    <div><span>회원 구분</span><b>${roleText(p)}</b></div>
+    <div><span>상태</span><b class="st-${p.status}">${STATUS_LABEL[p.status] || '회원 정보 없음'}</b></div>`;
   $id('mName').value = p.name || me.user.displayName || '';
   $id('mVerify').classList.toggle('hide', me.user.emailVerified || isNaverUser());
   openM('fMe');
