@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -93,12 +93,30 @@
   .dmenu .dsub a{display:block;padding:10px 36px;font-size:15px;color:var(--muted)}
 
   /* ===== 히어로 ===== */
-  .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--rose) 0%,#fff 50%,var(--lavender) 100%);padding:80px 0 140px}
-  .hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:60px;align-items:center;position:relative;z-index:1}
-  .hero .tag{display:inline-block;background:#fff;color:var(--pink);font-weight:700;font-size:14px;padding:7px 16px;border-radius:999px;box-shadow:0 2px 10px rgba(238,79,120,.15)}
-  .hero h1{font-size:clamp(34px,4.4vw,58px);line-height:1.22;margin:20px 0;color:var(--purple)}
+  .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--rose) 0%,#fff 50%,var(--lavender) 100%);padding:38px 0 40px}
+  .hero .wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;align-items:center;position:relative;z-index:1}
+  .hero .tag{display:inline-block;background:#fff;color:var(--pink);font-weight:700;font-size:13px;padding:5px 14px;border-radius:999px;box-shadow:0 2px 10px rgba(238,79,120,.15)}
+  .hero h1{font-size:clamp(26px,2.7vw,38px);line-height:1.25;margin:12px 0 8px;color:var(--purple)}
   .hero h1 em{font-style:normal;color:var(--pink)}
-  .hero p{font-size:clamp(16px,1.4vw,19px);color:var(--muted);margin-bottom:32px}
+  .hero p{font-size:16px;color:var(--muted);margin-bottom:18px}
+  .hero .btn{padding:11px 22px;font-size:15px}
+  /* 대문 바로 가기 */
+  .hq{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .hq a{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:18px;padding:14px 6px;font-weight:700;font-size:14px;box-shadow:0 8px 22px rgba(94,58,140,.10);transition:.2s}
+  .hq a span{font-size:24px}
+  .hq a:hover{color:var(--pink);transform:translateY(-2px)}
+  /* 게시글 중심 첫 화면 */
+  .home{padding:36px 0 80px}
+  .home-top{display:grid;grid-template-columns:1.7fr 1fr;gap:24px;align-items:start}
+  .home-side{display:grid;gap:24px}
+  .bcards{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:24px}
+  .bcards .box{padding:22px 24px}
+  .bcards .box-h h3{font-size:19px}
+  .bcards .board li{font-size:14px;padding:10px 0}
+  .bcards .board li a{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bcards .board li:last-child{border-bottom:0}
+  .cal-link{display:block;margin-top:12px;text-align:center;background:var(--rose);color:var(--pink);font-weight:700;font-size:14px;border-radius:12px;padding:10px}
+  .cal-link:hover{background:var(--pink);color:#fff}
   .btn{display:inline-block;padding:15px 30px;border-radius:999px;font-weight:700;transition:.2s;border:0}
   .btn-main{background:var(--pink);color:#fff;box-shadow:0 6px 18px rgba(238,79,120,.35)}
   .btn-main:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(238,79,120,.4)}
@@ -119,13 +137,15 @@
   .feed-tabs{display:flex;gap:6px;padding:0 22px 12px;border-bottom:1px solid var(--line);overflow-x:auto}
   .feed-tabs button{border:0;background:var(--lavender);color:var(--purple);font:inherit;font-size:13px;font-weight:700;padding:6px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
   .feed-tabs button.on{background:var(--pink);color:#fff}
-  .feed-list{list-style:none;margin:0;padding:6px 0;min-height:290px}
+  .feed-list{list-style:none;margin:0;padding:6px 0;min-height:360px}
   .feed-list li a{display:flex;align-items:center;gap:12px;padding:11px 22px;transition:.15s}
   .feed-list li a:hover{background:var(--rose)}
   .feed-list .chip{flex:none;width:46px;text-align:center;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--lavender);color:var(--purple)}
   .feed-list .chip.notice{background:#FFF1D6;color:#B86E00}
   .feed-list .chip.donation{background:#FFE4EC;color:var(--pink)}
   .feed-list .chip.gallery{background:#E3F4EA;color:#2E8B57}
+  .feed-list .chip.newsletter{background:#E4EEFF;color:#3A66C4}
+  .feed-list .chip.schedule{background:#F1E6FF;color:var(--purple)}
   .feed-list .t{flex:1;min-width:0}
   .feed-list .t b{display:block;font-size:15px;font-weight:700;color:var(--ink,#333);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .feed-list .t small{color:var(--muted);font-size:12px}
@@ -135,7 +155,7 @@
   .feed-empty a{color:var(--pink);font-weight:700}
   .dot{position:absolute;border-radius:50%}
   .d1{width:160px;height:160px;background:var(--coral);top:-50px;left:-50px;opacity:.45}
-  .d2{width:70px;height:70px;background:var(--purple);bottom:120px;left:48%;opacity:.18}
+  .d2{display:none}
   .d3{width:240px;height:240px;background:var(--pink);bottom:-110px;right:-60px;opacity:.15}
 
   /* ===== 퀵메뉴 ===== */
@@ -347,7 +367,7 @@
     .hdr-r .hico{display:none} .hdr-r .hvl{display:none}
     .dash .wrap{grid-template-columns:1fr 1fr}
     .dash .info-box{grid-column:1/-1}
-    .info-box .inner{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
+    .dash .info-box .inner{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
   }
   @media (max-width:1023px){
     .gnb,.hdr-r{display:none}
@@ -356,10 +376,13 @@
     .brand img{height:50px}
     html{scroll-padding-top:80px}
     .wrap{padding:0 24px}
-    .hero{padding:60px 0 120px}
-    .hero .wrap{grid-template-columns:1fr;gap:36px;text-align:center}
+    .hero{padding:30px 0 32px}
+    .hero .wrap{grid-template-columns:1fr;gap:22px;text-align:center}
     .hero-card{max-width:420px;margin:0 auto;padding:32px}
-    .feed{max-width:520px;width:100%;margin:0 auto}
+    .hq{grid-template-columns:repeat(6,1fr)}
+    .home-top{grid-template-columns:1fr}
+    .home-side{grid-template-columns:1fr 1fr}
+    .bcards{grid-template-columns:1fr 1fr}
     .quick ul{grid-template-columns:repeat(3,1fr)}
     .quick li+li{border-left:0}
     .quick li{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -375,6 +398,9 @@
   @media (max-width:767px){
     .dash .wrap{grid-template-columns:1fr}
     .info-box .inner{display:block}
+    .home-side,.bcards{grid-template-columns:1fr}
+    .hq{grid-template-columns:repeat(3,1fr)}
+    .hero .tag{display:none}
     .timeline{grid-template-columns:1fr;max-width:420px;margin:0 auto}
     .timeline::before{left:23px;right:auto;top:10px;bottom:10px;width:4px;height:auto;background:linear-gradient(var(--pink),var(--purple))}
     .tl{display:grid;grid-template-columns:50px 70px 1fr;gap:12px;align-items:center;text-align:left;padding:8px 0}
@@ -409,10 +435,10 @@
     <a href="#" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
     <ul class="gnb">
       <li><a href="#about">센터소개</a><div class="sub"><a href="#about">인사말</a><a href="#about">운영 안내</a><a href="#location">오시는 길</a></div></li>
-      <li><a href="#program">프로그램</a><div class="sub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="#news">월간 일정</a></div></li>
+      <li><a href="#program">프로그램</a><div class="sub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
       <li><a href="#guide">이용안내</a><div class="sub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
       <li><a href="#support">후원·봉사</a><div class="sub"><a href="#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="#support">자원봉사</a></div></li>
-      <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
+      <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
     </ul>
     <div class="hdr-r">
       <a class="hico" href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener" title="유튜브" aria-label="센터 유튜브"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
@@ -451,10 +477,10 @@
   </div>
   <ul class="dmenu">
     <li><button>센터소개</button><div class="dsub"><a href="#about">인사말</a><a href="#about">운영 안내</a><a href="#location">오시는 길</a></div></li>
-    <li><button>프로그램</button><div class="dsub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="#news">월간 일정</a></div></li>
+    <li><button>프로그램</button><div class="dsub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
     <li><button>이용안내</button><div class="dsub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
     <li><button>후원·봉사</button><div class="dsub"><a href="#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="#support">자원봉사</a></div></li>
-    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
   </ul>
   <a href="talent.html" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">🪙 달란트 관리</a>
   <a href="board.html#files" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">📁 선생님 자료실</a>
@@ -467,46 +493,43 @@
   <div class="wrap">
     <div>
       <span class="tag">● 우리 동네 아이들의 두 번째 집</span>
-      <h1>아이들이 <em>웃으며</em> 자라는<br>원미지역아동센터</h1>
-      <p>방과 후 안전한 돌봄부터 공부와 놀이, 마음 돌봄까지.<br>지역사회와 함께 아이들의 하루를 지켜 갑니다.</p>
+      <h1>아이들이 <em>웃으며</em> 자라는 원미지역아동센터</h1>
+      <p>방과 후 안전한 돌봄부터 공부와 놀이, 마음 돌봄까지 지역사회와 함께 지켜 갑니다.</p>
       <a href="#guide" class="btn btn-main">이용 안내 보기</a><a href="#support" class="btn btn-sub">후원·봉사 참여</a>
     </div>
-    <div class="feed" aria-label="최근 글">
-      <div class="feed-h">
-        <img src="logo-mark.png" alt="">
-        <div><b>원미 소식</b><small>우리 센터 최근 이야기</small></div>
-        <a href="board.html#notice">전체 보기 ›</a>
-      </div>
-      <div class="feed-tabs" role="tablist">
-        <button class="on" data-f="all">전체</button><button data-f="notice">📢 공지</button><button data-f="donation">💝 후원금</button><button data-f="gallery">📷 갤러리</button>
-      </div>
-      <ul class="feed-list" id="feedList"><li class="feed-empty">불러오는 중…</li></ul>
-    </div>
+    <ul class="hq" aria-label="바로 가기">
+      <li><a href="#guide"><span>💬</span>이용 상담</a></li>
+      <li><a href="board.html#notice"><span>📢</span>공지사항</a></li>
+      <li><a href="board.html#newsletter"><span>📰</span>소식지</a></li>
+      <li><a href="board.html#schedule"><span>📅</span>월간 일정</a></li>
+      <li><a href="#support"><span>💝</span>후원하기</a></li>
+      <li><a href="#location"><span>📍</span>오시는 길</a></li>
+    </ul>
   </div>
 </div>
 
-<!-- 퀵메뉴 -->
-<div class="quick"><div class="wrap"><ul>
-  <li><a href="#guide"><span class="qi">💬</span>이용 상담</a></li>
-  <li><a href="#news"><span class="qi">📢</span>공지사항</a></li>
-  <li><a href="#news"><span class="qi">📅</span>월간 일정</a></li>
-  <li><a href="#gallery"><span class="qi">📷</span>활동 갤러리</a></li>
-  <li><a href="#support"><span class="qi">💝</span>후원하기</a></li>
-  <li><a href="#location"><span class="qi">📍</span>오시는 길</a></li>
-</ul></div></div>
-
-<!-- 공지 / 일정 / 운영정보 -->
-<div class="dash" id="news">
+<!-- 게시글 중심 첫 화면: 최근 글 · 달력 · 상담 / 게시판별 최신 글 -->
+<div class="home" id="news">
   <div class="wrap">
-    <div class="box board">
-      <div class="box-h"><h3>공지사항</h3><a href="board.html#notice">더보기 +</a></div>
-      <ul id="homeNotice"><li><span style="color:var(--muted)">불러오는 중…</span></li></ul>
-    </div>
-    <div class="box">
-      <div class="cal-h"><button onclick="moveCal(-1)" aria-label="이전 달">‹</button><b id="calTitle"></b><button onclick="moveCal(1)" aria-label="다음 달">›</button></div>
-      <div class="cal" id="cal"></div>
-      <ul class="cal-ev" id="calEv"></ul>
-    </div>
+    <div class="home-top">
+      <div class="feed" aria-label="최근 글">
+        <div class="feed-h">
+          <img src="logo-mark.png" alt="">
+          <div><b>원미 소식</b><small>우리 센터 최근 이야기</small></div>
+          <a href="board.html#notice">전체 보기 ›</a>
+        </div>
+        <div class="feed-tabs" role="tablist">
+          <button class="on" data-f="all">전체</button><button data-f="notice">📢 공지</button><button data-f="newsletter">📰 소식지</button><button data-f="schedule">📅 월간 일정</button><button data-f="donation">💝 후원금</button><button data-f="gallery">📷 갤러리</button>
+        </div>
+        <ul class="feed-list" id="feedList"><li class="feed-empty">불러오는 중…</li></ul>
+      </div>
+      <div class="home-side">
+        <div class="box">
+          <div class="cal-h"><button onclick="moveCal(-1)" aria-label="이전 달">‹</button><b id="calTitle"></b><button onclick="moveCal(1)" aria-label="다음 달">›</button></div>
+          <div class="cal" id="cal"></div>
+          <ul class="cal-ev" id="calEv"></ul>
+          <a class="cal-link" id="calLink" href="board.html#schedule">📅 월간 일정표 보기 ›</a>
+        </div>
     <div class="box info-box">
       <div class="inner">
         <div><div class="box-h"><h3>상담 문의</h3></div><div class="tel"><a href="tel:0326148439">032-614-8439</a></div></div>
@@ -517,8 +540,52 @@
         </dl>
       </div>
     </div>
+      </div>
+    </div>
+    <div class="bcards">
+      <div class="box board"><div class="box-h"><h3>📢 공지사항</h3><a href="board.html#notice">더보기 +</a></div><ul id="bc-notice"><li><span>불러오는 중…</span></li></ul></div>
+      <div class="box board"><div class="box-h"><h3>📰 소식지</h3><a href="board.html#newsletter">더보기 +</a></div><ul id="bc-newsletter"><li><span>불러오는 중…</span></li></ul></div>
+      <div class="box board"><div class="box-h"><h3>📅 월간 일정</h3><a href="board.html#schedule">더보기 +</a></div><ul id="bc-schedule"><li><span>불러오는 중…</span></li></ul></div>
+      <div class="box board"><div class="box-h"><h3>💝 후원금 보고</h3><a href="board.html#donation">더보기 +</a></div><ul id="bc-donation"><li><span>불러오는 중…</span></li></ul></div>
+    </div>
   </div>
 </div>
+
+<section id="gallery" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>활동 갤러리</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p></div>
+    <div class="gal-wrap locked" id="galWrap">
+      <div class="gallery" id="homeGallery">
+        <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
+        <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
+      </div>
+      <div class="lock"><div><h3 class="cute" style="font-size:24px;color:var(--purple)">🔒 회원 전용</h3><p>로그인하면 활동 사진을 볼 수 있어요</p><button class="btn btn-main" onclick="openAuth('login')">로그인</button></div></div>
+    </div>
+    <div class="gal-more"><a class="btn btn-main" href="board.html#gallery">📷 갤러리 전체 보기</a><a class="btn gal-up hide" data-role="teacher" href="board.html#gallery/write">+ 사진 올리기</a></div>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">VIDEO</div><h2>영상으로 보는 원미</h2><p>센터 유튜브 채널의 영상이에요</p></div>
+    <div class="yt">
+      <div class="yt-main">
+        <button class="yt-player" id="ytPlayer" data-id="klJw5pUPh4I" aria-label="영상 재생: 원미지역아동센터를 소개합니다!">
+          <img src="https://i.ytimg.com/vi/klJw5pUPh4I/hqdefault.jpg" alt="" loading="lazy">
+          <span class="yt-play"></span>
+        </button>
+        <h3 class="yt-title" id="ytTitle">원미지역아동센터를 소개합니다!</h3>
+      </div>
+      <div class="yt-list">
+        <button class="yt-item on" data-id="klJw5pUPh4I"><img src="https://i.ytimg.com/vi/klJw5pUPh4I/mqdefault.jpg" alt="" loading="lazy"><span><b>원미지역아동센터를 소개합니다!</b><small>2024. 4.</small></span></button>
+        <button class="yt-item" data-id="SoyxyY_7jl0"><img src="https://i.ytimg.com/vi/SoyxyY_7jl0/mqdefault.jpg" alt="" loading="lazy"><span><b>씽씽 음악교실 (트럼본_아리랑)</b><small>2025. 9. · 문화예술지원사업</small></span></button>
+        <button class="yt-item" data-id="s0HIEJOWH3Q"><img src="https://i.ytimg.com/vi/s0HIEJOWH3Q/mqdefault.jpg" alt="" loading="lazy"><span><b>우리지역을 소개합니다 서울랜드 편</b><small>2023. 1.</small></span></button>
+        <button class="yt-item" data-id="RiHrgnpInkI"><img src="https://i.ytimg.com/vi/RiHrgnpInkI/mqdefault.jpg" alt="" loading="lazy"><span><b>원미시장 색깔먹방 흰색편</b><small>2022. 10.</small></span></button>
+        <a class="yt-more" href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener"><span class="yt-logo">▶</span> 유튜브 채널에서 더 보기 · 구독하기</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section id="about" class="alt">
   <div class="wrap">
@@ -582,42 +649,6 @@
       <div><b>필요 서류</b><span class="fill">[이용신청서, 개인정보 동의서 등]</span></div>
       <div><b>이용료</b><span class="fill">[무료 / 금액]</span></div>
       <div><b>차량 운행</b><span class="fill">[운행 범위]</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="gallery" class="alt">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>활동 갤러리</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p></div>
-    <div class="gal-wrap locked" id="galWrap">
-      <div class="gallery" id="homeGallery">
-        <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
-        <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
-      </div>
-      <div class="lock"><div><h3 class="cute" style="font-size:24px;color:var(--purple)">🔒 회원 전용</h3><p>로그인하면 활동 사진을 볼 수 있어요</p><button class="btn btn-main" onclick="openAuth('login')">로그인</button></div></div>
-    </div>
-    <div class="gal-more"><a class="btn btn-main" href="board.html#gallery">📷 갤러리 전체 보기</a><a class="btn gal-up hide" data-role="teacher" href="board.html#gallery/write">+ 사진 올리기</a></div>
-  </div>
-</section>
-
-<section id="video">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">VIDEO</div><h2>영상으로 보는 원미</h2><p>센터 유튜브 채널의 영상이에요</p></div>
-    <div class="yt">
-      <div class="yt-main">
-        <button class="yt-player" id="ytPlayer" data-id="klJw5pUPh4I" aria-label="영상 재생: 원미지역아동센터를 소개합니다!">
-          <img src="https://i.ytimg.com/vi/klJw5pUPh4I/hqdefault.jpg" alt="" loading="lazy">
-          <span class="yt-play"></span>
-        </button>
-        <h3 class="yt-title" id="ytTitle">원미지역아동센터를 소개합니다!</h3>
-      </div>
-      <div class="yt-list">
-        <button class="yt-item on" data-id="klJw5pUPh4I"><img src="https://i.ytimg.com/vi/klJw5pUPh4I/mqdefault.jpg" alt="" loading="lazy"><span><b>원미지역아동센터를 소개합니다!</b><small>2024. 4.</small></span></button>
-        <button class="yt-item" data-id="SoyxyY_7jl0"><img src="https://i.ytimg.com/vi/SoyxyY_7jl0/mqdefault.jpg" alt="" loading="lazy"><span><b>씽씽 음악교실 (트럼본_아리랑)</b><small>2025. 9. · 문화예술지원사업</small></span></button>
-        <button class="yt-item" data-id="s0HIEJOWH3Q"><img src="https://i.ytimg.com/vi/s0HIEJOWH3Q/mqdefault.jpg" alt="" loading="lazy"><span><b>우리지역을 소개합니다 서울랜드 편</b><small>2023. 1.</small></span></button>
-        <button class="yt-item" data-id="RiHrgnpInkI"><img src="https://i.ytimg.com/vi/RiHrgnpInkI/mqdefault.jpg" alt="" loading="lazy"><span><b>원미시장 색깔먹방 흰색편</b><small>2022. 10.</small></span></button>
-        <a class="yt-more" href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener"><span class="yt-logo">▶</span> 유튜브 채널에서 더 보기 · 구독하기</a>
-      </div>
     </div>
   </div>
 </section>
@@ -762,13 +793,8 @@ addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 addEventListener('scroll',()=>document.getElementById('toTop').classList.toggle('on',scrollY>500));
 
 /* ---------- 월간 일정 달력 ---------- */
-// 일정은 'YYYY-MM-DD': '내용' 형식으로 추가하세요 (임시 예시)
-const EVENTS = {
-  '2026-12-05':'[예시] 겨울 문화체험',
-  '2026-12-19':'[예시] 학부모 상담 주간',
-  '2026-12-24':'[예시] 성탄 행사',
-  '2027-01-05':'[예시] 겨울방학 운영 시작'
-};
+// 일정표는 '월간 일정' 게시판에 올려요. 달력에 점을 찍고 싶은 날은 'YYYY-MM-DD': '내용' 형식으로 추가하세요.
+const EVENTS = {};
 const today = new Date();
 let cy = today.getFullYear(), cm = today.getMonth();
 function pad(n){return String(n).padStart(2,'0')}
@@ -786,7 +812,7 @@ function renderCal(){
     h+=`<div class="${c}" title="${EVENTS[key]||''}">${d}</div>`;
   }
   document.getElementById('cal').innerHTML=h;
-  document.getElementById('calEv').innerHTML = ev.join('') || '<li>이달 일정이 없어요</li>';
+  document.getElementById('calEv').innerHTML = ev.join('') || '';
 }
 function moveCal(n){cm+=n; if(cm<0){cm=11;cy--} if(cm>11){cm=0;cy++} renderCal()}
 renderCal();
@@ -796,7 +822,7 @@ renderCal();
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf } from './fb.js';
-import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=4';
+import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=5';
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
@@ -959,16 +985,6 @@ Object.assign(window, {
   doLogin, doSignup, doReset, showMyInfo, saveMe, doResend, logout, naverGo, doJoin, ddToggle, ddClose
 });
 
-/* ---------- 홈 공지사항 · 활동 갤러리 (홈페이지 게시판에서 불러오기) ---------- */
-async function loadHomeNotice(){
-  const ul = $id('homeNotice');
-  try{
-    let { posts } = await listPosts('notice', 8);
-    posts = [...posts.filter(p => p.pinned), ...posts.filter(p => !p.pinned)].slice(0, 5);
-    ul.innerHTML = posts.length ? posts.map(p => `<li><a href="board.html#notice/${p.id}">${p.pinned ? '<span class="badge" style="background:#FFB800">중요</span>' : bNew(p.createdAt) ? '<span class="badge">NEW</span>' : ''}${bEsc(p.title)}</a><span>${bDate(p.createdAt).slice(2)}</span></li>`).join('')
-      : '<li><span style="color:var(--muted)">아직 공지가 없어요</span></li>';
-  }catch(e){ console.warn(e); ul.innerHTML = '<li><span style="color:var(--muted)">공지를 불러오지 못했어요</span></li>' }
-}
 let galLoaded = null;
 async function loadHomeGallery(ok){
   if(galLoaded === ok) return; galLoaded = ok;
@@ -982,27 +998,43 @@ async function loadHomeGallery(ok){
       : '<div class="gal-empty">아직 올라온 사진이 없어요</div>';
   }catch(e){ console.warn(e); galLoaded = null; g.innerHTML = '<div class="gal-empty">사진을 불러오지 못했어요</div>' }
 }
-/* ---------- 대문 · 카페처럼 최근 글 (공지 + 후원금 + 갤러리) ---------- */
-const FEED = { notice:'공지', donation:'후원금', gallery:'갤러리' };
-let feedPosts = [], feedTab = 'all', feedGal = false, feedSeq = 0;
+/* ---------- 게시글 중심 첫 화면: 최근 글 피드 + 게시판별 최신 글 ---------- */
+const FEED = { notice:'공지', newsletter:'소식지', schedule:'일정', donation:'후원금', gallery:'갤러리' };
+const PUBLIC_BOARDS = ['notice', 'newsletter', 'schedule', 'donation'];
+const tsOf = p => p.createdAt?.toMillis?.() || 0;
+let pubPosts = [], galPosts = [], feedTab = 'all', feedGal = false, feedReady = false;
 async function loadFeed(galOk){
-  const seq = ++feedSeq; feedGal = galOk;
-  const boards = galOk ? ['notice', 'donation', 'gallery'] : ['notice', 'donation'];
-  const res = await Promise.all(boards.map(b => listPosts(b, 6).then(r => r.posts.map(p => ({ ...p, board: b }))).catch(e => { console.warn(e); return [] })));
-  if(seq !== feedSeq) return;
-  const t = p => p.createdAt?.toMillis?.() || 0;
-  feedPosts = res.flat().sort((a, b) => (b.board === 'notice' && b.pinned) - (a.board === 'notice' && a.pinned) || t(b) - t(a));
-  drawFeed();
+  feedGal = galOk;
+  if(galOk){   // 갤러리는 승인된 회원일 때만 따로 불러와요
+    galPosts = await listPosts('gallery', 6).then(r => r.posts.map(p => ({ ...p, board: 'gallery' }))).catch(e => { console.warn(e); return [] });
+  } else galPosts = [];
+  if(feedReady) drawFeed();
+}
+async function loadPublic(){
+  const res = await Promise.all(PUBLIC_BOARDS.map(b => listPosts(b, 6).then(r => r.posts.map(p => ({ ...p, board: b }))).catch(e => { console.warn(e); return null })));
+  pubPosts = res.flat().filter(Boolean);
+  feedReady = true; drawFeed();
+  PUBLIC_BOARDS.forEach((b, i) => drawCard(b, res[i]));
+  const sch = (res[2] || [])[0];   // 가장 최근 월간 일정
+  if(sch){ const a = $id('calLink'); a.href = `board.html#schedule/${sch.id}`; a.textContent = `📅 ${sch.title} 보기 ›` }
+}
+function drawCard(b, posts){
+  const ul = $id('bc-' + b);
+  if(!posts){ ul.innerHTML = '<li><span>글을 불러오지 못했어요</span></li>'; return }
+  if(b === 'notice') posts = [...posts.filter(p => p.pinned), ...posts.filter(p => !p.pinned)];
+  ul.innerHTML = posts.length ? posts.slice(0, 5).map(p => `<li><a href="board.html#${b}/${p.id}">${p.pinned ? '<span class="badge" style="background:#FFB800">중요</span>' : bNew(p.createdAt) ? '<span class="badge">N</span>' : ''}${bEsc(p.title)}</a><span>${bDate(p.createdAt).slice(5)}</span></li>`).join('')
+    : '<li><span>아직 글이 없어요</span></li>';
 }
 function drawFeed(){
   const ul = $id('feedList');
   if(feedTab === 'gallery' && !feedGal){
     ul.innerHTML = '<li class="feed-empty">📷 활동 사진은 아이들 보호를 위해<br>승인된 회원만 볼 수 있어요<br><br><a href="#" onclick="openAuth();return false">로그인하기 ›</a></li>'; return;
   }
-  const list = (feedTab === 'all' ? feedPosts : feedPosts.filter(p => p.board === feedTab)).slice(0, 6);
+  const all = [...pubPosts, ...galPosts].sort((a, b) => (b.board === 'notice' && !!b.pinned) - (a.board === 'notice' && !!a.pinned) || tsOf(b) - tsOf(a));
+  const list = (feedTab === 'all' ? all : all.filter(p => p.board === feedTab)).slice(0, 8);
   ul.innerHTML = list.length ? list.map(p => `<li><a href="board.html#${p.board}/${p.id}">
-      ${p.board === 'gallery' && p.cover ? `<span class="th" style="background-image:url('${p.cover}')"></span>` : `<span class="chip ${p.board}">${p.board === 'notice' && p.pinned ? '중요' : FEED[p.board]}</span>`}
-      <span class="t"><b>${bEsc(p.title)}${bNew(p.createdAt) ? '<span class="new">N</span>' : ''}</b><small>${bEsc(p.authorName || '원미지역아동센터')} · ${bDate(p.createdAt).slice(2)}</small></span></a></li>`).join('')
+      ${p.cover && (p.board === 'gallery' || p.board === 'newsletter' || p.board === 'schedule') ? `<span class="th" style="background-image:url('${p.cover}')"></span>` : `<span class="chip ${p.board}">${p.board === 'notice' && p.pinned ? '중요' : FEED[p.board]}</span>`}
+      <span class="t"><b>${bEsc(p.title)}${bNew(p.createdAt) ? '<span class="new">N</span>' : ''}</b><small>${p.cover && p.board !== 'gallery' ? FEED[p.board] + ' · ' : ''}${bEsc(p.authorName || '원미지역아동센터')} · ${bDate(p.createdAt).slice(2)}</small></span></a></li>`).join('')
     : `<li class="feed-empty">아직 올라온 글이 없어요</li>`;
   document.querySelector('.feed-h a').href = 'board.html#' + (feedTab === 'all' ? 'notice' : feedTab);
 }
@@ -1011,8 +1043,7 @@ document.querySelector('.feed-tabs').addEventListener('click', e => {
   document.querySelectorAll('.feed-tabs button').forEach(x => x.classList.toggle('on', x === b));
   feedTab = b.dataset.f; drawFeed();
 });
-loadFeed(false);
-loadHomeNotice();
+loadPublic();
 if(new URLSearchParams(location.search).has('login')){ history.replaceState(null, '', location.pathname); openM('fLogin') }
 </script>
 <script>

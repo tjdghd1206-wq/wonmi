@@ -86,13 +86,27 @@ service cloud.firestore {
       allow delete: if canDeletePost();
     }
 
+    // 소식지·월간 일정: 누구나 읽기, 쓰기는 선생님·관리자
+    match /newsletters/{id} {
+      allow read: if true;
+      allow create: if canCreatePost();
+      allow update: if canEditPost();
+      allow delete: if canDeletePost();
+    }
+    match /schedules/{id} {
+      allow read: if true;
+      allow create: if canCreatePost();
+      allow update: if canEditPost();
+      allow delete: if canDeletePost();
+    }
+
     // 첨부 파일·사진 조각: 그 게시판을 볼 수 있는 사람만 읽기
     match /blobs/{id} {
-      allow read: if resource.data.board == 'notice' || resource.data.board == 'donation'
+      allow read: if resource.data.board in ['notice', 'donation', 'newsletter', 'schedule']
         || (resource.data.board == 'gallery' && isApproved())
         || (resource.data.board == 'files' && isStaff());
       allow create: if isStaff()
-        && request.resource.data.board in ['notice', 'gallery', 'files', 'donation']
+        && request.resource.data.board in ['notice', 'gallery', 'files', 'donation', 'newsletter', 'schedule']
         && request.resource.data.b is bytes
         && request.resource.data.b.size() <= 1000000;
       allow delete: if isStaff();

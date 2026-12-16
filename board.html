@@ -142,6 +142,8 @@
 </div></header>
 <nav class="tabs"><div class="wrap">
   <a href="#notice" data-b="notice">📢 공지사항</a>
+  <a href="#newsletter" data-b="newsletter">📰 소식지</a>
+  <a href="#schedule" data-b="schedule">📅 월간 일정</a>
   <a href="#gallery" data-b="gallery">📷 활동 갤러리</a>
   <a href="#donation" data-b="donation">💝 후원금 보고</a>
   <a href="#files" data-b="files" class="hide" id="tabFiles">📁 선생님 자료실</a>
@@ -154,7 +156,7 @@
 <script type="module">
 import { auth, watchMember } from './fb.js';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText } from './board.js?v=4';
+         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText } from './board.js?v=5';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -162,7 +164,7 @@ let me = { user:null, profile:null, role:{ approved:false, staff:false, admin:fa
 let urls = [];   // 만들어 둔 사진 주소 (화면 바뀔 때 정리)
 
 function toast(t){ $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 2600) }
-const canRead = b => b === 'notice' || b === 'donation' || (b === 'gallery' && me.role.approved) || (b === 'files' && me.role.staff);
+const canRead = b => BOARDS[b].public || (b === 'gallery' && me.role.approved) || (b === 'files' && me.role.staff);
 const canWrite = b => BOARDS[b].adminOnly ? me.role.admin : me.role.staff;   // adminOnly 게시판은 관리자만 써요
 const myName = () => (me.profile && me.profile.name) || (me.user && me.user.displayName) || '선생님';
 const canEdit = (b, p) => canWrite(b) && (p.authorUid === me.user.uid || me.role.admin);
@@ -230,9 +232,9 @@ async function listView(b){
   load();
 }
 function row(b, p){
-  const n = (p.files || []).length;
+  const n = (p.files || []).length, ni = (p.images || []).length;
   return `<a class="row${p.pinned ? ' pin' : ''}" href="#${b}/${p.id}">
-    <span class="t">${p.pinned ? '<span class="tag pin">중요</span>' : ''}${isNew(p.createdAt) ? '<span class="tag new">N</span>' : ''}${esc(p.title)}${n ? `<span class="clip">📎${n}</span>` : ''}</span>
+    <span class="t">${p.pinned ? '<span class="tag pin">중요</span>' : ''}${isNew(p.createdAt) ? '<span class="tag new">N</span>' : ''}${esc(p.title)}${ni ? `<span class="clip">📷${ni}</span>` : ''}${n ? `<span class="clip">📎${n}</span>` : ''}</span>
     <span class="ms"><span class="m au">${esc(p.authorName)}</span></span><span class="m">${fmtDate(p.createdAt)}</span></a>`;
 }
 function galleryCard(b, p){
@@ -303,8 +305,8 @@ function formHTML(b, p){
       ${b === 'notice' ? `<label class="chk"><input type="checkbox" id="wPin" ${p && p.pinned ? 'checked' : ''}> 📌 중요 공지 (목록 맨 위에 보여요)</label>` : ''}
       <div class="fld"><label for="wBody">${gal ? '설명 (선택)' : '내용'}</label><textarea class="in" id="wBody" maxlength="20000" ${gal ? 'style="min-height:120px"' : ''}>${p ? esc(p.body) : ''}</textarea></div>
       ${p ? `<p class="help" style="margin-bottom:14px">첨부한 ${gal ? '사진' : '파일'}은 수정할 수 없어요. 바꾸려면 글을 삭제하고 다시 올려 주세요.</p>` : `
-      <div class="fld"><label>${gal ? `사진 (최대 ${MAX_IMAGES}장)` : `첨부 파일 (선택 · 최대 ${MAX_FILES}개, 파일당 10MB)`}</label>
-        <div class="drop" id="drop"><b>여기를 눌러 ${gal ? '사진을' : '파일을'} 고르거나</b><br>끌어다 놓으세요</div>
+      <div class="fld"><label>${gal ? `사진 (최대 ${MAX_IMAGES}장)` : BOARDS[b].mixed ? `사진·파일 (사진 최대 ${MAX_IMAGES}장은 글에 바로 보여요 · PDF 등 파일은 ${MAX_FILES}개, 파일당 10MB)` : `첨부 파일 (선택 · 최대 ${MAX_FILES}개, 파일당 10MB)`}</label>
+        <div class="drop" id="drop"><b>여기를 눌러 ${gal ? '사진을' : BOARDS[b].mixed ? '사진·파일을' : '파일을'} 고르거나</b><br>끌어다 놓으세요</div>
         <input type="file" id="wFile" class="hide" multiple ${gal ? 'accept="image/*"' : ''}>
         <div class="${gal ? 'tlist' : 'flist'}" id="picked"></div>
         ${gal ? '<p class="help">사진은 올릴 때 알맞은 크기로 줄여져요. 승인된 회원만 볼 수 있어요.</p>' : ''}
@@ -315,12 +317,19 @@ function formHTML(b, p){
     </form>`;
 }
 function writeView(b){
-  const gal = b === 'gallery';
+  const gal = b === 'gallery', mix = !!BOARDS[b].mixed;
+  const isImg = f => /^image\/(jpeg|png|gif|webp|bmp)/.test(f.type);
   V.innerHTML = formHTML(b);
   let picked = [];   // {file, thumbUrl}
   const pick = files => {
     for(const f of files){
       if(gal && !/^image\//.test(f.type)) { toast(`${f.name}: 사진 파일만 올릴 수 있어요`); continue }
+      if(mix){   // 사진은 글 안에 보이고(크기 자동 조절), 다른 파일은 첨부로
+        const img = isImg(f), cnt = picked.filter(x => x.img === img).length;
+        if(!img && f.size > MAX_FILE){ toast(`${f.name}: 10MB가 넘어요`); continue }
+        if(cnt >= (img ? MAX_IMAGES : MAX_FILES)){ toast(img ? `사진은 최대 ${MAX_IMAGES}장까지예요` : `파일은 최대 ${MAX_FILES}개까지예요`); continue }
+        picked.push({ file: f, img }); continue;
+      }
       if(!gal && f.size > MAX_FILE){ toast(`${f.name}: 10MB가 넘어요`); continue }
       if(picked.length >= (gal ? MAX_IMAGES : MAX_FILES)){ toast(`최대 ${gal ? MAX_IMAGES : MAX_FILES}개까지예요`); break }
       const item = { file: f };
@@ -332,7 +341,7 @@ function writeView(b){
   const draw = () => {
     $('picked').innerHTML = picked.map((x, i) => gal
       ? `<div style="background-image:url('${x.url}')"><button type="button" data-rm="${i}" aria-label="빼기">×</button></div>`
-      : `<div>${fileIcon(x.file.name)}<span>${esc(x.file.name)}</span><small>${fmtSize(x.file.size)}</small><button type="button" data-rm="${i}">빼기</button></div>`).join('');
+      : `<div>${x.img ? '🖼️' : fileIcon(x.file.name)}<span>${esc(x.file.name)}</span><small>${x.img ? '글에 바로 보여요' : fmtSize(x.file.size)}</small><button type="button" data-rm="${i}">빼기</button></div>`).join('');
   };
   $('drop').onclick = () => $('wFile').click();
   $('wFile').onchange = e => { pick([...e.target.files]); e.target.value = '' };
@@ -345,14 +354,32 @@ function writeView(b){
     e.preventDefault();
     const title = $('wTitle').value.trim(), body = $('wBody').value.trim();
     if(!title) return msg('제목을 입력해 주세요.');
-    if(!gal && !body) return msg('내용을 입력해 주세요.');
+    if(!gal && !body && !(mix && picked.length)) return msg(mix ? '내용을 쓰거나 사진·파일을 올려 주세요.' : '내용을 입력해 주세요.');
     if(gal && !picked.length) return msg('사진을 한 장 이상 골라 주세요.');
     $('wBtn').disabled = true; $('bar').classList.remove('hide');
     const done = [];
     try{
       const data = { title, body, authorName: myName() };
       if(b === 'notice') data.pinned = $('wPin').checked;
-      if(gal){
+      if(mix){
+        const imgs = picked.filter(x => x.img), others = picked.filter(x => !x.img);
+        if(imgs.length) msg('사진을 준비하고 있어요…', true);
+        const prepared = [];
+        for(const x of imgs) prepared.push(await prepareImage(x.file));
+        const total = prepared.reduce((s, x) => s + x.blob.size, 0) + others.reduce((s, x) => s + x.file.size, 0) || 1; let sent = 0;
+        data.images = []; data.files = [];
+        for(const [i, x] of prepared.entries()){
+          msg(`사진 올리는 중… (${i + 1}/${prepared.length})`, true);
+          const m = await uploadBlob(b, x.blob, `photo${i + 1}.jpg`, 'image/jpeg', n => bar((sent += n) / total));
+          done.push(m); data.images.push({ fileId: m.fileId, chunks: m.chunks, size: m.size, type: m.type, name: m.name, w: x.w, h: x.h });
+        }
+        if(prepared.length) data.cover = prepared[0].thumb;
+        for(const [i, x] of others.entries()){
+          msg(`파일 올리는 중… (${i + 1}/${others.length}) ${x.file.name}`, true);
+          const m = await uploadBlob(b, x.file, x.file.name, x.file.type, n => bar((sent += n) / total));
+          done.push(m); data.files.push(m);
+        }
+      } else if(gal){
         msg('사진을 준비하고 있어요…', true);
         const prepared = [];
         for(const x of picked) prepared.push(await prepareImage(x.file));
