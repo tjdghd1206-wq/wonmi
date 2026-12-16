@@ -757,7 +757,7 @@ renderCal();
 <script type="module">
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
-         naverReady, naverStart, naverFinish, naverJoin, isNaverUser } from './fb.js';
+         naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf } from './fb.js';
 import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=2';
 
 const $id = id => document.getElementById(id);
@@ -817,7 +817,7 @@ function showMyInfo(){
   if(!me.user) return;
   const p = me.profile || {};
   $id('meInfo').innerHTML = `
-    ${isNaverUser() ? `<div><span>가입 방법</span><b>네이버</b></div>` : `<div><span>이메일</span><b>${esc(me.user.email)}${me.user.emailVerified ? " ✅" : " <small>(인증 전)</small>"}</b></div>`}
+    ${isNaverUser() ? `<div><span>가입 방법</span><b>네이버</b></div>${naverIdOf(p) ? `<div><span>네이버 아이디</span><b>${esc(naverIdOf(p))}</b></div>` : ''}` : `<div><span>이메일</span><b>${esc(me.user.email)}${me.user.emailVerified ? " ✅" : " <small>(인증 전)</small>"}</b></div>`}
     <div><span>회원 구분</span><b>${roleText(p)}</b></div>
     <div><span>상태</span><b class="st-${p.status}">${STATUS_LABEL[p.status] || '회원 정보 없음'}</b></div>`;
   $id('mName').value = p.name || me.user.displayName || '';
@@ -845,10 +845,10 @@ function renderAuth(){
   document.querySelectorAll('[data-role="admin"]').forEach(el => el.classList.toggle('hide', !admin));
   const label = !user ? '' : profile
     ? `${profile.name}(${[profile.type, profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean).join(' · ') || '회원'})`
-    : (user.email || "네이버 회원");
+    : (user.email || naverIdOf() || "네이버 회원");
   document.querySelectorAll('.uname').forEach(el => el.textContent = label);
-  // 헤더 내 계정 버튼: 이름 첫 글자, 메뉴 위쪽에 이름과 구분
-  const nm = profile?.name || (user ? (user.email || '네이버 회원') : '');
+  // 헤더 내 계정 버튼: 이름 첫 글자, 메뉴 위쪽에 이름과 구분 (네이버 가입 전이면 네이버 아이디)
+  const nm = profile?.name || (user ? (user.email || naverIdOf() || '네이버 회원') : '');
   document.querySelectorAll('.uinit').forEach(el => el.textContent = (nm.trim()[0] || '?').toUpperCase());
   document.querySelectorAll('.uname2').forEach(el => el.textContent = profile ? profile.name + '님' : nm);
   const role = [admin ? '관리자' : '', profile ? profile.type : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
@@ -894,6 +894,7 @@ if(naverReady()){
     if(!r) return;
     if(r.error){ openM('fSignup'); msg('nMsg', r.error); return }
     naverInfo = r;
+    renderAuth();   // 네이버 아이디가 저장된 뒤 메뉴 이름 다시 그리기
     if(r.isNew) openJoin();
   });
 }

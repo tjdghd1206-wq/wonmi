@@ -93,6 +93,9 @@ export async function naverFinish(){
     const d = await r.json();
     if(!r.ok || !d.token) return { error: '네이버 회원 확인에 실패했어요. 잠시 후 다시 시도해 주세요.' };
     const cred = await signInWithCustomToken(auth, d.token);
+    // 네이버 이메일(보통 아이디@naver.com)을 계정에 기억해 두고, 화면에 아이디로 보여 줘요
+    const keep = d.email || d.name || '';
+    if(keep && cred.user.displayName !== keep){ try{ await updateProfile(cred.user, { displayName: keep }) }catch(e){} }
     const s = await getDoc(doc(db, 'users', cred.user.uid));
     return { uid: cred.user.uid, name: d.name, email: d.email, isNew: !s.exists() };
   }catch(e){ return { error: '네이버 로그인 중 문제가 생겼어요. (' + (e.code || e.message) + ')' } }
@@ -105,6 +108,11 @@ export async function naverJoin({ name, email }){
   return status;
 }
 export const isNaverUser = () => !!auth.currentUser && auth.currentUser.uid.startsWith('naver_');
+/* 네이버 아이디: 네이버 이메일(아이디@naver.com)에서 앞부분. 다른 이메일이면 그대로 */
+export function naverIdOf(profile){
+  const e = (profile && profile.email) || (auth.currentUser && auth.currentUser.displayName) || '';
+  return /@naver\.com$/i.test(e) ? e.split('@')[0] : e;
+}
 
 export const signIn   = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
 export const logOut   = () => signOut(auth);
