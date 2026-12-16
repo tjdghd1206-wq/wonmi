@@ -650,15 +650,11 @@
     <!-- 로그인 -->
     <form id="fLogin" onsubmit="return doLogin(event)">
       <h3 class="mtitle" style="padding:0 0 4px">로그인</h3>
-      <div class="nv-only hide">
-        <button type="button" class="btn-naver" onclick="naverGo()"><span class="n">N</span> 네이버로 로그인 · 가입</button>
-        <div class="msg" id="nMsg"></div>
-        <div class="or" style="margin:6px 0 14px">또는 이메일로</div>
-      </div>
       <div class="fld"><label for="lEmail">이메일</label><input id="lEmail" type="email" autocomplete="email" required></div>
       <div class="fld"><label for="lPw">비밀번호</label><input id="lPw" type="password" autocomplete="current-password" required></div>
       <div class="msg" id="lMsg"></div>
       <button class="btn btn-main" type="submit">로그인</button>
+      <p class="nv-only hide" style="font-size:13px;color:var(--muted);text-align:center;margin:12px 0 0">네이버로 가입하셨나요? <a href="#" onclick="openSignup();return false" style="color:#03A94F;font-weight:700">회원가입 → 네이버로 간편 가입</a>을 누르면 로그인돼요.</p>
       <div class="mfoot"><a href="#" onclick="openSignup();return false">회원가입</a>|<a href="#" onclick="doReset();return false">비밀번호 찾기</a></div>
     </form>
 
@@ -668,7 +664,8 @@
       <p class="mdesc" style="padding:0 0 14px">가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.</p>
       <div class="nv-only hide">
         <button type="button" class="btn-naver" onclick="naverGo()"><span class="n">N</span> 네이버로 간편 가입</button>
-        <div class="or" style="margin:14px 0">또는 이메일로 가입</div>
+        <div class="msg" id="nMsg"></div>
+        <div class="or" style="margin:6px 0 14px">또는 이메일로 가입</div>
       </div>
       <div class="fld"><label for="sName">이름</label><input id="sName" autocomplete="name" required maxlength="20"></div>
       <div class="fld"><label for="sEmail">이메일 (로그인 아이디로 써요)</label><input id="sEmail" type="email" autocomplete="email" required></div>
@@ -884,8 +881,8 @@ async function doJoin(e){
     me = await refreshMember(); renderAuth();
     $id('doneTitle').textContent = status === 'pending' ? '가입 신청이 접수됐어요' : '가입이 완료됐어요';
     $id('doneDesc').innerHTML = status === 'pending'
-      ? `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.<br><br><small>다음부터는 <b>네이버로 로그인</b>을 누르면 돼요.</small>`
-      : '환영해요! 다음부터는 <b>네이버로 로그인</b>을 누르면 돼요.';
+      ? `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.<br><br><small>다음부터는 <b>회원가입 → 네이버로 간편 가입</b>을 다시 누르면 바로 로그인돼요.</small>`
+      : '환영해요! 다음부터는 <b>회원가입 → 네이버로 간편 가입</b>을 다시 누르면 바로 로그인돼요.';
     showStep('stepDone');
   }catch(err){ msg('jMsg', errMsg(err)) }
   finally{ $id('jBtn').disabled = false }
@@ -895,7 +892,7 @@ if(naverReady()){
   naverFinish().then(r => {
     naverBusy = false;
     if(!r) return;
-    if(r.error){ openM('fLogin'); msg('nMsg', r.error); return }
+    if(r.error){ openM('fSignup'); msg('nMsg', r.error); return }
     naverInfo = r;
     if(r.isNew) openJoin();
   });
