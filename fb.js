@@ -66,10 +66,10 @@ export const PHONE_RE = /^01[0-9]{8,9}$/;
 export const fmtPhone = p => { p = normPhone(p); return p.length === 11 ? `${p.slice(0,3)}-${p.slice(3,7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0,3)}-${p.slice(3,6)}-${p.slice(6)}` : p };
 
 /* 회원 정보 저장: 전화번호 하나에 계정 하나 (phones/전화번호 문서를 함께 만들어서, 이미 있으면 거절돼요) */
-async function saveProfile({ name, email, via, phone, gender, parent, loginId }){
+async function saveProfile({ name, email, via, phone, gender, wish, childName, loginId }){
   const u = auth.currentUser, p = normPhone(phone), b = writeBatch(db);
   b.set(doc(db, 'phones', p), { uid: u.uid });
-  const data = { name, email: (email || '').toLowerCase(), type: '', status: 'pending', via, phone: p, gender: gender || '', parent: !!parent, createdAt: serverTimestamp() };
+  const data = { name, email: (email || '').toLowerCase(), type: '', status: 'pending', via, phone: p, gender: gender || '', wish: wish || '', childName: (childName || '').slice(0, 40), createdAt: serverTimestamp() };
   if(loginId) data.loginId = loginId;
   b.set(doc(db, 'users', u.uid), data);
   try{ await b.commit() }
@@ -77,11 +77,11 @@ async function saveProfile({ name, email, via, phone, gender, parent, loginId })
 }
 
 /* 아이디 가입: 계정 만들기 → 회원 정보 저장. 저장이 안 되면 만든 계정을 바로 지워서 '반쪽 계정'이 남지 않게 해요 */
-export async function signUp({ name, loginId, email, password, phone, gender, parent }){
+export async function signUp({ name, loginId, email, password, phone, gender, wish, childName }){
   const cred = await createUserWithEmailAndPassword(auth, loginId + '@' + ID_DOMAIN, password);
   try{
     await updateProfile(cred.user, { displayName: name });
-    await saveProfile({ name, email, via: 'id', loginId, phone, gender, parent });
+    await saveProfile({ name, email, via: 'id', loginId, phone, gender, wish, childName });
   }catch(e){ try{ await deleteUser(cred.user) }catch(_){} throw e }
   return 'pending';
 }

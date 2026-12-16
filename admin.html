@@ -72,6 +72,12 @@
   .empty{text-align:center;color:var(--muted);padding:50px 10px}
   .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 8px;margin-left:4px;vertical-align:1px;background:var(--lavender);color:var(--purple2)}
   .tag.p{background:var(--rose);color:var(--pink)}
+  small.kid{display:inline-block;margin-top:3px;color:var(--purple2);font-size:12px;font-weight:700}
+  small.kid.wait{color:#B07A00}
+  .in.sug{border-color:#F0B8D4;border-style:dashed;background:#FFF7FB}
+  .kchips,#eKids{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .kchip{display:inline-flex;align-items:center;gap:4px;background:var(--lavender);color:var(--purple2);font-weight:700;font-size:13px;border-radius:999px;padding:4px 6px 4px 12px}
+  .kchip button{border:0;background:none;color:inherit;font-size:16px;line-height:1;padding:0 4px;cursor:pointer}
   .ln{font-weight:700;color:var(--ink)} .ed{background:#fff;color:var(--purple2);border:2px solid var(--line)}
   dialog#eDlg{border:0;border-radius:22px;padding:0;width:min(560px,94vw);box-shadow:0 30px 80px rgba(80,40,50,.3)}
   dialog#eDlg::backdrop{background:rgba(58,50,54,.45)}
@@ -205,7 +211,12 @@
       <label class="em">휴대폰 번호<input class="in" id="ePhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></label>
       <label class="em">연락 이메일 (선택)<input class="in" id="eEmail" type="email" maxlength="100"></label>
     </div>
-    <label class="em echk"><input type="checkbox" id="eParent"> 센터 아동의 학부모</label>
+    <div id="eKidsBox">
+      <h4>👨‍👩‍👧 자녀 연결 <small class="em" style="font-weight:400">아동 명단의 아이와 이어요</small></h4>
+      <p class="em" id="eChildHint" style="margin-bottom:8px"></p>
+      <div class="kchips" id="eKids"></div>
+      <select class="in" id="eKidAdd" style="width:100%"></select>
+    </div>
     <div id="eLoginBox">
       <h4>🔑 로그인</h4>
       <div class="egrid">
@@ -223,8 +234,8 @@
 
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp,
-         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=3';
-import { storageUsage, QUOTA, fmtSize } from './board.js?v=10';
+         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=4';
+import { storageUsage, QUOTA, fmtSize } from './board.js?v=11';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -304,6 +315,22 @@ function loginLabel(r){
   if(r.via === 'id' || r.loginId) return `<span class="ln">${esc(r.loginId)}</span>`;
   return `<span class="ln">${esc(r.email)}</span>`;
 }
+/* 회원 구분 고르기: 아직 안 정했으면 가입할 때 고른 구분(어떤 분이세요?)을 미리 골라 둬요 */
+const suggestOf = r => !r.type && TYPES.includes(r.wish) ? r.wish : '';
+function typeSelect(r){
+  const sug = suggestOf(r), cur = r.type || sug;
+  return `<select class="in${r.type ? '' : sug ? ' sug' : ' need'}" data-type="${r.uid}"${sug ? ' title="가입할 때 고른 구분이에요. 맞으면 승인만 누르세요"' : ''}>`
+    + (cur ? '' : '<option value="" selected>— 구분 선택 —</option>')
+    + TYPES.map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}>${x}${x === sug ? ' (본인 선택)' : ''}</option>`).join('') + '</select>';
+}
+/* 자녀: 아동 명단과 이어진 아이들, 아직 안 이었으면 가입 때 적은 이름 */
+const kidName = id => (kids.find(k => k.id === id) || {}).name;
+function childLine(r){
+  const linked = (r.kids || []).map(kidName).filter(Boolean);
+  if(linked.length) return `<br><small class="kid">👧 ${linked.map(esc).join(', ')}</small>`;
+  if(r.childName) return `<br><small class="kid wait" title="수정 → 자녀 연결에서 아동 명단과 이어 주세요">👧 ${esc(r.childName)} · 연결 전</small>`;
+  return '';
+}
 function render(){
   $('cPending').textContent = rows.filter(r => r.status === 'pending').length || '';
   document.querySelectorAll('#mFilter i[data-n]').forEach(i => { const f = i.dataset.n; i.textContent = f === 'all' ? rows.length : rows.filter(r => r.status === f).length });
@@ -314,9 +341,9 @@ function render(){
     && (!q || [r.name, r.email, r.loginId].some(v => (v || '').toLowerCase().includes(q)) || (qd.length >= 3 && (r.phone || '').includes(qd))));
   $('list').innerHTML = list.length ? list.map(r => `
     <tr>
-      <td><b>${esc(r.name)}</b>${r.gender ? `<span class="tag">${esc(r.gender)}</span>` : ''}${r.parent ? '<span class="tag p">학부모</span>' : ''}</td>
+      <td><b>${esc(r.name)}</b>${r.gender ? `<span class="tag">${esc(r.gender)}</span>` : ''}${childLine(r)}</td>
       <td class="em">${loginLabel(r)}${r.phone ? `<br>📱 ${esc(fmtPhone(r.phone))}` : ''}${r.email && r.via !== 'naver' && r.via !== 'email' ? `<br>✉️ ${esc(r.email)}` : ''}</td>
-      <td><select class="in${r.type ? '' : ' need'}" data-type="${r.uid}">${r.type ? '' : '<option value="" selected>— 구분 선택 —</option>'}${TYPES.map(x => `<option ${x===r.type?'selected':''}>${x}</option>`).join('')}</select></td>
+      <td>${typeSelect(r)}</td>
       <td><span class="st ${r.status}">${STATUS_LABEL[r.status] || r.status}</span></td>
       <td class="em">${fmtDate(r.createdAt)}</td>
       <td><div class="acts">
@@ -362,6 +389,7 @@ $('list').addEventListener('click', async e => {
   if(b.dataset.ed) return openEdit(b.dataset.ed);
   const uid = b.dataset.ok || b.dataset.no || b.dataset.del; const r = rows.find(x => x.uid === uid); if(!r) return;
   try{
+    if(b.dataset.ok && !r.type && suggestOf(r)){ r.type = suggestOf(r); await setMember(uid, { type: r.type }) }
     if(b.dataset.ok && !r.type){ const s = document.querySelector(`select[data-type="${uid}"]`); s.focus(); s.classList.add('shake'); setTimeout(() => s.classList.remove('shake'), 500); return toast('회원 구분을 먼저 골라 주세요') }
     if(b.dataset.ok){ await setMember(uid, { status:'approved', reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email }); r.status = 'approved'; toast(`${r.name}님을 승인했어요`) }
     if(b.dataset.no){
@@ -378,11 +406,26 @@ $('list').addEventListener('click', async e => {
 });
 
 /* 회원 정보 고치기 */
-let editing = null;
+let editing = null, editKids = [];
+/* 자녀 연결: 이어진 아이는 칩으로, 아동 명단에서 골라 더하기 (가입 때 적은 이름과 같은 아이를 맨 위에) */
+function drawEditKids(){
+  $('eKids').innerHTML = editKids.map(id => `<span class="kchip">👧 ${esc(kidName(id) || '(지워진 아동)')}<button type="button" data-kx="${id}" aria-label="연결 끊기">×</button></span>`).join('')
+    || '<span class="em">아직 이어진 아이가 없어요</span>';
+  const want = (editing?.childName || '').split(/[,\s·]+/).filter(s => s.length >= 2);
+  const list = kids.filter(k => k.status !== '퇴소' && !editKids.includes(k.id))
+    .map(k => ({ k, hit: want.some(w => k.name.includes(w) || w.includes(k.name)) }))
+    .sort((a, b) => b.hit - a.hit || a.k.name.localeCompare(b.k.name, 'ko'));
+  $('eKidAdd').innerHTML = `<option value="">${kids.length ? '+ 아동 명단에서 자녀 고르기' : '아동 명단이 비어 있어요 (아동 관리에서 먼저 등록)'}</option>`
+    + list.map(({ k, hit }) => `<option value="${k.id}">${hit ? '★ ' : ''}${esc(k.name)} (${esc(k.grade)})</option>`).join('');
+}
+$('eKidAdd').onchange = e => { if(e.target.value){ editKids.push(e.target.value); drawEditKids() } };
+$('eKids').onclick = e => { const x = e.target.closest('[data-kx]'); if(x){ editKids = editKids.filter(id => id !== x.dataset.kx); drawEditKids() } };
 function openEdit(uid){
   const r = editing = rows.find(x => x.uid === uid); if(!r) return;
   $('eName').value = r.name || ''; $('eGender').value = r.gender || ''; $('ePhone').value = fmtPhone(r.phone || '');
-  $('eParent').checked = !!r.parent; $('eErr').textContent = ''; $('ePw').value = '';
+  editKids = [...(r.kids || [])]; drawEditKids();
+  $('eChildHint').innerHTML = r.childName ? `가입할 때 적은 자녀 이름: <b>${esc(r.childName)}</b> — 아래에서 같은 아이를 골라 이어 주세요.` : '';
+  $('eErr').textContent = ''; $('ePw').value = '';
   const nv = r.via === 'naver';
   $('eEmail').value = nv || r.via === 'email' ? '' : (r.email || '');
   $('eEmail').closest('label').classList.toggle('hide', nv || r.via === 'email');
@@ -400,7 +443,7 @@ $('eForm').onsubmit = async e => {
   if(!name) return err('이름을 적어 주세요.');
   if(phone && !PHONE_RE.test(phone)) return err('휴대폰 번호를 다시 확인해 주세요.');
   if(pw && pw.length < 8) return err('임시 비밀번호는 8자 이상이어야 해요.');
-  const data = { name, gender: $('eGender').value, parent: $('eParent').checked, phone };
+  const data = { name, gender: $('eGender').value, phone, kids: editKids };
   if(!nv && r.via !== 'email') data.email = email;
   const oldLogin = r.via === 'id' ? (r.loginId || '') : (r.email || '');
   $('eSave').disabled = true;
@@ -421,7 +464,7 @@ $('list').addEventListener('change', async e => {
   const s = e.target.closest('select[data-type]'); if(!s) return;
   const r = rows.find(x => x.uid === s.dataset.type);
   if(!s.value) return;
-  try{ await setMember(r.uid, { type: s.value }); r.type = s.value; s.classList.remove('need'); toast(r.status === 'approved' ? `${r.name}님을 ${s.value}(으)로 바꿨어요` : `${r.name}님 구분: ${s.value} · 이제 승인을 눌러 주세요`) }
+  try{ await setMember(r.uid, { type: s.value }); r.type = s.value; s.classList.remove('need', 'sug'); toast(r.status === 'approved' ? `${r.name}님을 ${s.value}(으)로 바꿨어요` : `${r.name}님 구분: ${s.value} · 이제 승인을 눌러 주세요`) }
   catch(err){ toast(errMsg(err)); s.value = r.type }
 });
 /* ---------- 아동 명단 ---------- */
@@ -432,7 +475,7 @@ function watchKids(){
   kidsUnsub = onSnapshot(collection(db, 'children'), snap => {
     kids = snap.docs.map(d => ({ id: d.id, ...d.data() })); kidsErr = '';
     $('cKids').textContent = kids.filter(k => k.status !== '퇴소').length || '';
-    renderKids();
+    renderKids(); if(rows.length) render();   // 회원 목록의 자녀 이름도 다시
   }, err => {
     console.warn(err); kidsUnsub = null;   // 규칙을 게시한 뒤 새로고침하면 다시 불러와요
     kidsErr = err.code === 'permission-denied'
@@ -448,7 +491,7 @@ function renderKids(){
     .sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) || a.name.localeCompare(b.name, 'ko'));
   $('kList').innerHTML = list.length ? list.map(k => `
     <tr${k.status === '퇴소' ? ' style="opacity:.55"' : ''}>
-      <td><b>${esc(k.name)}</b></td><td>${esc(k.grade)}</td><td class="em">${esc(k.birth || '-')}</td><td>${esc(k.gender || '-')}</td>
+      <td><b>${esc(k.name)}</b>${(p => p.length ? `<br><small class="kid">👨‍👩‍👧 ${p.map(r => esc(r.name)).join(', ')}</small>` : '')(rows.filter(r => (r.kids || []).includes(k.id)))}</td><td>${esc(k.grade)}</td><td class="em">${esc(k.birth || '-')}</td><td>${esc(k.gender || '-')}</td>
       <td><span class="st ${k.status === '퇴소' ? 'rejected' : 'approved'}">${esc(k.status)}</span></td>
       <td class="em" style="max-width:260px">${esc(k.memo || '')}</td>
       <td><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button><button class="btn del" data-kdel="${k.id}">삭제</button></div></td>

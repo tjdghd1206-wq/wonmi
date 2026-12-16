@@ -810,7 +810,7 @@ function showGate(html){
 showGate('회원 정보를 확인하고 있어요…');
 </script>
 <script type="module">
-import { watchMember, db } from './fb.js?v=3';
+import { watchMember, db } from './fb.js?v=4';
 import { collection, doc, onSnapshot, writeBatch, deleteField } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 let opened = false;
 watchMember((user, profile, admin) => {

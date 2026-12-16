@@ -366,6 +366,12 @@
   .seg span{display:block;text-align:center;padding:13px 0;border:2px solid var(--line);border-radius:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s}
   .seg input:checked+span{border-color:var(--pink);background:var(--rose);color:var(--pink)}
   .seg input:focus-visible+span,.pick input:focus-visible+span{outline:2px solid var(--pink);outline-offset:2px}
+  .who{display:flex;flex-wrap:wrap;gap:6px}
+  .who label{position:relative;margin:0}
+  .who input{position:absolute;opacity:0;pointer-events:none}
+  .who span{display:block;padding:8px 12px;border:2px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s}
+  .who input:checked+span{border-color:var(--pink);background:var(--rose);color:var(--pink)}
+  .who input:focus-visible+span{outline:2px solid var(--pink);outline-offset:2px}
   .pick{display:block;position:relative;margin:0 0 12px}
   .pick span{display:block;padding:12px 14px;border:2px dashed var(--line);border-radius:12px;font-size:14.5px;color:var(--muted);cursor:pointer;transition:.15s}
   .pick input:checked+span{border:2px solid var(--pink);background:var(--rose);color:var(--ink)}
@@ -802,7 +808,8 @@
       </div>
       <div class="fld"><label for="sPhone">휴대폰 번호 <small class="hint">번호 하나에 계정 하나</small></label><input id="sPhone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="010-0000-0000" maxlength="13" data-phone></div>
       <div class="fld"><label for="sEmail">이메일 <small class="hint">선택 · 센터 연락용</small></label><input id="sEmail" type="email" autocomplete="email" placeholder="example@naver.com"></div>
-      <label class="pick"><input type="checkbox" id="sParent"><span>👨‍👩‍👧 센터 아동의 <b>학부모</b>예요</span></label>
+      <div class="fld"><label>어떤 분이세요? <small class="hint">센터에서 승인할 때 참고해요</small></label><div class="who" data-who="s"><label><input type="radio" name="sWish" value="학부모"><span>👨‍👩‍👧 학부모</span></label><label><input type="radio" name="sWish" value="선생님"><span>🧑‍🏫 선생님</span></label><label><input type="radio" name="sWish" value="자원봉사자"><span>🤝 봉사</span></label><label><input type="radio" name="sWish" value="후원자"><span>💝 후원</span></label><label><input type="radio" name="sWish" value="지역주민"><span>🏘️ 기타</span></label></div></div>
+      <div class="fld hide" id="sChildBox"><label for="sChild">자녀 이름 <small class="hint">여럿이면 쉼표로 · 센터 아동 명단과 이어 드려요</small></label><input id="sChild" maxlength="40" placeholder="예: 김하늘, 김바다"></div>
       <label class="chk"><input type="checkbox" id="sAgree"> 개인정보(이름, 휴대폰 번호, 성별, 이메일) 수집·이용에 동의합니다 (필수)</label>
       <div class="msg" id="sMsg"></div>
       <button class="btn btn-main" type="submit" id="sBtn">가입 신청</button>
@@ -818,7 +825,8 @@
         <div class="fld"><label>성별</label><div class="seg"><label><input type="radio" name="jGender" value="남"><span>남</span></label><label><input type="radio" name="jGender" value="여"><span>여</span></label></div></div>
       </div>
       <div class="fld"><label for="jPhone">휴대폰 번호 <small class="hint">번호 하나에 계정 하나</small></label><input id="jPhone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="010-0000-0000" maxlength="13" data-phone></div>
-      <label class="pick"><input type="checkbox" id="jParent"><span>👨‍👩‍👧 센터 아동의 <b>학부모</b>예요</span></label>
+      <div class="fld"><label>어떤 분이세요? <small class="hint">센터에서 승인할 때 참고해요</small></label><div class="who" data-who="j"><label><input type="radio" name="jWish" value="학부모"><span>👨‍👩‍👧 학부모</span></label><label><input type="radio" name="jWish" value="선생님"><span>🧑‍🏫 선생님</span></label><label><input type="radio" name="jWish" value="자원봉사자"><span>🤝 봉사</span></label><label><input type="radio" name="jWish" value="후원자"><span>💝 후원</span></label><label><input type="radio" name="jWish" value="지역주민"><span>🏘️ 기타</span></label></div></div>
+      <div class="fld hide" id="jChildBox"><label for="jChild">자녀 이름 <small class="hint">여럿이면 쉼표로 · 센터 아동 명단과 이어 드려요</small></label><input id="jChild" maxlength="40" placeholder="예: 김하늘, 김바다"></div>
       <label class="chk"><input type="checkbox" id="jAgree"> 개인정보(이름, 휴대폰 번호, 성별, 이메일) 수집·이용에 동의합니다 (필수)</label>
       <div class="msg" id="jMsg"></div>
       <button class="btn btn-main" type="submit" id="jBtn">가입 신청</button>
@@ -890,8 +898,8 @@ renderCal();
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin,
-         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=3';
-import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=10';
+         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=4';
+import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=11';
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
@@ -905,6 +913,7 @@ $id('auth').addEventListener('click', e => { if(e.target.id === 'auth'){ const b
 addEventListener('keydown', e => { if(e.key === 'Escape'){ closeAuth(); drawer(false) } });
 
 /* 가입 신청 */
+document.addEventListener('change', e => { const w = e.target.closest('[data-who]'); if(w){ const p = w.dataset.who; $id(p + 'ChildBox').classList.toggle('hide', radio(p + 'Wish') !== '학부모') } });
 const radio = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
 // 휴대폰 번호 칸: 숫자만 받아서 010-0000-0000 모양으로
 document.addEventListener('input', e => { if(e.target.matches('[data-phone]')){ const v = e.target.value; e.target.value = fmtPhone(v.replace(/\D/g, '').slice(0, 11)) } });
@@ -921,9 +930,9 @@ async function doSignup(e){
   if(!$id('sAgree').checked) return msg('sMsg','개인정보 수집·이용에 동의해 주세요.');
   $id('sBtn').disabled = true; signingUp = true; msg('sMsg','가입 신청 중이에요…', true);
   try{
-    await signUp({ name, loginId, email, password: pw, phone, gender: radio('sGender'), parent: $id('sParent').checked });
+    await signUp({ name, loginId, email, password: pw, phone, gender: radio('sGender'), wish: radio('sWish'), childName: radio('sWish') === '학부모' ? $id('sChild').value.trim() : '' });
     me = await refreshMember(); renderAuth();
-    $id('fSignup').reset();
+    $id('fSignup').reset(); $id('sChildBox').classList.add('hide');
     $id('doneTitle').textContent = '가입 신청이 접수됐어요';
     $id('doneDesc').innerHTML = `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.<br><br><small>다음부터는 아이디 <b>${esc(loginId)}</b> 와 비밀번호로 로그인해요.</small>`;
     showStep('stepDone');
@@ -1024,7 +1033,7 @@ async function doJoin(e){
   const name = $id('jName').value.trim(), phone = normPhone($id('jPhone').value);
   if(!name) return msg('jMsg','이름을 입력해 주세요.');
   if(!PHONE_RE.test(phone)) return msg('jMsg','휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)');
-  const info = { name, phone, gender: radio('jGender'), parent: $id('jParent').checked };
+  const info = { name, phone, gender: radio('jGender'), wish: radio('jWish'), childName: radio('jWish') === '학부모' ? $id('jChild').value.trim() : '' };
   if(!$id('jAgree').checked) return msg('jMsg','개인정보 수집·이용에 동의해 주세요.');
   $id('jBtn').disabled = true;
   try{
