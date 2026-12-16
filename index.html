@@ -729,7 +729,7 @@ renderCal();
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser } from './fb.js';
-import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js';
+import { listPosts, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=2';
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
