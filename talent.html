@@ -226,7 +226,7 @@
 <header>
   <div class="wrap hd">
     <div class="left"><a href="index.html"><img src="logo.png" alt="홈으로"></a><h1>달란트 <span>관리</span></h1></div>
-    <div class="right"><a class="ghost hide-m" href="index.html">홈페이지</a><button class="ghost" onclick="lockNow()">🔒 잠금</button></div>
+    <div class="right"><a class="ghost hide-m" href="index.html">홈페이지</a></div>
   </div>
 </header>
 <nav class="tabs"><div class="wrap">
@@ -335,12 +335,8 @@
       <div>
         <div class="panel" style="margin-bottom:20px">
           <h3>백업 · 복원</h3>
-          <p class="help">달란트 기록은 <b>센터 공용 저장소</b>에 저장돼요. 승인된 선생님이라면 어느 기기에서든 같은 기록을 보고 고칠 수 있어요. 만일을 위해 가끔 백업 파일을 받아 두세요. 잠금 비밀번호는 기기마다 따로 정해요.</p>
+          <p class="help">달란트 기록은 <b>센터 공용 저장소</b>에 저장돼요. 승인된 선생님과 관리자는 어느 기기에서든 같은 기록을 보고 고칠 수 있어요. 만일을 위해 가끔 백업 파일을 받아 두세요.</p>
           <div class="row2"><button class="btn btn-v" onclick="backup()">⬇ 백업 파일 받기</button><label class="btn btn-l">⬆ 백업 파일 불러오기<input type="file" accept=".json" class="hide" onchange="restore(this)"></label></div>
-        </div>
-        <div class="panel" style="margin-bottom:20px">
-          <h3>비밀번호 변경</h3>
-          <div class="row2"><input class="in" id="newPin" type="password" placeholder="새 비밀번호 (4자 이상)"><button class="btn btn-v" onclick="changePin()">변경</button></div>
         </div>
         <div class="panel">
           <h3>전체 초기화</h3>
@@ -459,33 +455,13 @@ const balance = id => D.tx.reduce((s,t) => t.kidId===id ? s+t.amt : s, 0);
 const kidById = id => D.kids.find(k => k.id===id);
 const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3'];
 
-/* ====== 잠금 ====== */
+/* ====== 입장 (선생님·관리자 권한이 확인되면 바로 열려요) ====== */
 let unlocked = false;
 function showLock(){
-  $('lockForm').classList.remove('hide');
-  $('app').classList.add('hide'); $('lockView').classList.remove('hide');
-  const first = !getPin();
-  $('lockMsg').textContent = first ? '처음 사용하시네요! 선생님용 비밀번호를 정해 주세요 (4자 이상)' : '선생님 전용 페이지예요';
-  $('pin2').classList.toggle('hide', !first); $('pin2').required = first;
-  $('lockBtn').textContent = first ? '비밀번호 정하고 시작' : '들어가기';
-  $('pin1').value = ''; $('pin2').value = ''; $('lockErr').textContent = '';
-  setTimeout(()=>$('pin1').focus(), 50);
-}
-$('lockForm').onsubmit = e => {
-  e.preventDefault();
-  const p = $('pin1').value;
-  if(!getPin()){
-    if(p.length < 4) return $('lockErr').textContent = '4자 이상으로 정해 주세요.';
-    if(p !== $('pin2').value) return $('lockErr').textContent = '두 비밀번호가 달라요.';
-    setPin(hash(p));
-  } else if(hash(p) !== getPin()){
-    return $('lockErr').textContent = '비밀번호가 맞지 않아요.';
-  }
   unlocked = true;
   $('lockView').classList.add('hide'); $('app').classList.remove('hide');
   render();
-};
-function lockNow(){ unlocked = false; closeM(); showLock() }
+}
 
 /* ====== 탭 ====== */
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
@@ -700,10 +676,6 @@ function restore(input){
   };
   r.readAsText(f);
 }
-function changePin(){
-  const p = $('newPin').value; if(p.length<4) return toast('4자 이상으로 정해 주세요', false);
-  setPin(hash(p)); $('newPin').value=''; toast('비밀번호를 바꿨어요', false);
-}
 function resetAll(){
   if(prompt('모든 선생님이 함께 쓰는 공용 기록이 지워져요. 정말 지우려면 "삭제"라고 입력하세요') !== '삭제') return;
   D = JSON.parse(JSON.stringify(DEFAULT)); delete D.pin; fillDefaults(); sel.clear(); save(); render(); toast('모든 기록을 지웠어요', false);
@@ -826,7 +798,7 @@ watchMember((user, profile, admin) => {
       : profile.status === 'rejected' ? '가입이 승인되지 않았어요. 센터에 문의해 주세요.'
       : '회원 구분이 <b>선생님</b>인 회원만 이용할 수 있어요.';
     if(unsub){ unsub(); unsub = null } ready = false; synced = null;
-    return showGate('<b>선생님 회원만 이용할 수 있어요.</b><br>' + why);
+    return showGate('<b>선생님·관리자만 이용할 수 있어요.</b><br>' + why);
   }
   document.querySelector('.teacher-name')?.remove();
   document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m teacher-name" style="color:var(--muted);font-size:14px">${esc(profile?.name || "")} ${profile?.type === "선생님" ? "선생님" : "(관리자)"}</span>`);
