@@ -1031,7 +1031,7 @@ async function doJoin(e){
   $id('jBtn').disabled = true;
   try{
     const nv = isNaverUser();
-    const status = nv ? await naverJoin({ ...info, email: (naverInfo && naverInfo.email) || '' }) : await finishEmailJoin(info);
+    const status = nv ? await naverJoin({ ...info, email: (naverInfo && naverInfo.email) || me.user?.email || '' }) : await finishEmailJoin(info);
     me = await refreshMember(); renderAuth();
     $id('doneTitle').textContent = status === 'pending' ? '가입 신청이 접수됐어요' : '가입이 완료됐어요';
     const next = nv ? '<br><br><small>다음부터는 <b>로그인 → 네이버로 로그인</b>을 누르면 바로 들어와요.</small>' : '';

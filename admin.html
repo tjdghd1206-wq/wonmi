@@ -260,8 +260,22 @@ $('gLogout').onclick = $('logout').onclick = () => logOut();
 $('gVerify').onclick = async () => { try{ await resendVerify(); toast('인증 메일을 보냈어요') }catch(err){ toast(errMsg(err)) } };
 
 async function load(){
-  try{ rows = await listMembers(); render() }
+  try{ rows = await listMembers(); render(); fillNaverEmails() }
   catch(err){ $('list').innerHTML = `<tr><td colspan="6" class="empty">${esc(errMsg(err))}</td></tr>` }
+}
+/* 네이버 회원인데 이메일이 비어 있으면: 네이버 로그인 계정에 적힌 이메일(연결 서버가 네이버에서 받아 적어 둔 것)로 채워요 */
+async function fillNaverEmails(){
+  const empty = rows.filter(r => r.via === 'naver' && !r.email);
+  if(!empty.length) return;
+  try{
+    const { users } = await adminCall('list');
+    let changed = false;
+    for(const r of empty){
+      const u = users.find(x => x.uid === r.uid);
+      if(u && u.email){ await setMember(r.uid, { email: u.email }); r.email = u.email; changed = true }
+    }
+    if(changed) render();
+  }catch(e){ console.warn(e) }
 }
 $('reload').onclick = () => { orphans = null; load() };
 $('q').oninput = render; $('fType').onchange = render;
