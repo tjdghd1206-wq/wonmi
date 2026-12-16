@@ -749,11 +749,16 @@
     <!-- 로그인 -->
     <form id="fLogin" onsubmit="return doLogin(event)">
       <h3 class="mtitle" style="padding:0 0 4px">로그인</h3>
-      <div class="fld"><label for="lEmail">이메일</label><input id="lEmail" type="email" autocomplete="email" required></div>
+      <div class="nv-only hide" style="margin-top:10px">
+        <button type="button" class="btn-naver" onclick="naverGo()"><span class="n">N</span> 네이버로 로그인</button>
+        <p style="font-size:12.5px;color:var(--muted);text-align:center;margin:6px 0 0">네이버로 가입하셨다면 이 버튼으로 로그인해요</p>
+        <div class="msg" id="nlMsg"></div>
+        <div class="or" style="margin:10px 0 12px">또는 이메일로 로그인</div>
+      </div>
+      <div class="fld"><label for="lEmail">이메일 <small style="font-weight:400;color:var(--muted)">(이메일로 가입한 분)</small></label><input id="lEmail" type="text" inputmode="email" autocomplete="username" required></div>
       <div class="fld"><label for="lPw">비밀번호</label><input id="lPw" type="password" autocomplete="current-password" required></div>
       <div class="msg" id="lMsg"></div>
       <button class="btn btn-main" type="submit">로그인</button>
-      <p class="nv-only hide" style="font-size:13px;color:var(--muted);text-align:center;margin:12px 0 0">네이버로 가입하셨나요? <a href="#" onclick="openSignup();return false" style="color:#03A94F;font-weight:700">회원가입 → 네이버로 간편 가입</a>을 누르면 로그인돼요.</p>
       <div class="mfoot"><a href="#" onclick="openSignup();return false">회원가입</a>|<a href="#" onclick="doReset();return false">비밀번호 찾기</a></div>
     </form>
 
@@ -890,8 +895,16 @@ async function doSignup(e){
 /* 로그인 · 비밀번호 찾기 */
 async function doLogin(e){
   e.preventDefault();
-  try{ await signIn($id('lEmail').value.trim().toLowerCase(), $id('lPw').value); $id('fLogin').reset(); closeAuth() }
-  catch(err){ msg('lMsg', errMsg(err)) }
+  const id = $id('lEmail').value.trim().toLowerCase();
+  // 네이버 아이디만 적은 경우: 네이버 가입 계정은 비밀번호가 없어서 이 칸으로는 들어올 수 없어요
+  if(!id.includes('@')) return msg('lMsg', naverReady()
+    ? '네이버 아이디로 가입하셨다면 위의 초록색 「네이버로 로그인」 버튼을 눌러 주세요. 이 칸은 이메일로 가입한 분이 이메일 주소를 적는 곳이에요.'
+    : '가입한 이메일 주소를 적어 주세요.');
+  try{ await signIn(id, $id('lPw').value); $id('fLogin').reset(); closeAuth() }
+  catch(err){
+    const nv = /@naver\.com$/.test(id) && naverReady() && /invalid-credential|user-not-found|wrong-password|invalid-login/.test(err.code || '');
+    msg('lMsg', errMsg(err) + (nv ? ' 네이버로 가입하셨다면 위의 「네이버로 로그인」 버튼을 눌러 주세요.' : ''));
+  }
 }
 async function doReset(){
   const email = $id('lEmail').value.trim();
@@ -975,8 +988,8 @@ async function doJoin(e){
     me = await refreshMember(); renderAuth();
     $id('doneTitle').textContent = status === 'pending' ? '가입 신청이 접수됐어요' : '가입이 완료됐어요';
     $id('doneDesc').innerHTML = status === 'pending'
-      ? `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.<br><br><small>다음부터는 <b>회원가입 → 네이버로 간편 가입</b>을 다시 누르면 바로 로그인돼요.</small>`
-      : '환영해요! 다음부터는 <b>회원가입 → 네이버로 간편 가입</b>을 다시 누르면 바로 로그인돼요.';
+      ? `센터에서 확인하고 <b>회원 구분(학부모·선생님 등)</b>을 정해 승인해 드려요.<br>승인되면 모든 기능을 이용할 수 있어요.<br><br><small>다음부터는 <b>로그인 → 네이버로 로그인</b>을 누르면 바로 들어와요.</small>`
+      : '환영해요! 다음부터는 <b>로그인 → 네이버로 로그인</b>을 누르면 바로 들어와요.';
     showStep('stepDone');
   }catch(err){ msg('jMsg', errMsg(err)) }
   finally{ $id('jBtn').disabled = false }
