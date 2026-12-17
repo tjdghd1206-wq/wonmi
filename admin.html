@@ -252,7 +252,7 @@ function gate(text, loggedIn){
 
 let RO = false;   // 선생님: 아동 명단을 보기만 해요 (등록·수정·삭제와 회원 관리는 관리자만)
 watchMember(async (user, profile, admin) => {
-  if(!user) return gate('관리자 계정으로 로그인해 주세요', false);
+  if(!user) return gate('선생님·관리자 계정으로 로그인해 주세요<br><small>선생님은 아동 명단을 볼 수 있어요</small>', false);
   if(!admin && roleOf(profile, admin).staff){
     RO = true; document.body.classList.add('ro');
     $('who').textContent = `${profile?.name || '선생님'} · 선생님`;
