@@ -207,6 +207,7 @@ export async function deleteMemberFully(uid, phone){
   const b = writeBatch(db);
   b.delete(doc(db, 'users', uid));
   if(phone) b.delete(doc(db, 'phones', normPhone(phone)));
+  b.delete(doc(db, 'presence', uid));   // 메신저 마지막 접속 기록도 함께
   await b.commit();
 }
 /* 관리자가 회원 정보 고치기 (전화번호가 바뀌면 전화번호 표시도 옮겨요) */

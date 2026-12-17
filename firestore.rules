@@ -132,6 +132,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['at', 'on'])
         && request.resource.data.at == request.time
         && request.resource.data.on is bool;
+      allow delete: if isAdmin();   // 회원을 완전히 삭제할 때
     }
     // 대화방: 그 방 사람만 보고, 선생님·관리자가 만들어요
     match /rooms/{rid} {
