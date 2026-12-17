@@ -1,6 +1,6 @@
 // 원미지역아동센터 – 네이버 로그인 → Firebase 로그인 연결 서버 (Cloudflare Worker, 무료)
 //
-// 하는 일: 홈페이지가 보낸 네이버 접근 토큰을 네이버에 직접 물어 확인하고,
+// 하는 일: 홈페이지가 보낸 네이버 교환권(code)을 Client Secret으로 토큰으로 바꿔 네이버에 직접 물어 확인하고,
 //          확인된 네이버 회원에게만 Firebase 로그인 표(커스텀 토큰)를 만들어 줘요.
 //
 // Cloudflare에 넣어야 하는 비밀 값 (Settings → Variables and Secrets, 유형: Secret)
@@ -10,7 +10,7 @@
 
 const ALLOWED_ORIGINS = ['https://tjdghd1206-wq.github.io', 'http://localhost:5500'];
 const NAVER_CLIENT_ID = '8vnbPe4VqrHnyN6fo2Yn';   // 공개돼도 되는 값 (홈페이지 fb.js와 같아요)
-const ALLOW_OLD_TOKEN = true;                     // 예전 방식(토큰 직접 보내기): 새 방식 확인 뒤 false로
+const ALLOW_OLD_TOKEN = false;                    // 예전 방식(토큰 직접 보내기): 막음 (다른 사이트용 토큰을 쓸 수 있어서)
 
 export default {
   async fetch(req, env) {
