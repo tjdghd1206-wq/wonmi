@@ -5,9 +5,12 @@
 //
 // Cloudflare에 넣어야 하는 비밀 값 (Settings → Variables and Secrets, 유형: Secret)
 //   FIREBASE_SA : Firebase 서비스 계정 비공개 키 JSON 파일 내용 전체
-//   ※ 이 값은 절대 홈페이지나 채팅에 붙여 넣지 마세요.
+//   NAVER_SECRET : 네이버 개발자센터 → 내 애플리케이션의 Client Secret
+//   ※ 이 값들은 절대 홈페이지나 채팅에 붙여 넣지 마세요.
 
 const ALLOWED_ORIGINS = ['https://tjdghd1206-wq.github.io', 'http://localhost:5500'];
+const NAVER_CLIENT_ID = '8vnbPe4VqrHnyN6fo2Yn';   // 공개돼도 되는 값 (홈페이지 fb.js와 같아요)
+const ALLOW_OLD_TOKEN = true;                     // 예전 방식(토큰 직접 보내기): 새 방식 확인 뒤 false로
 
 export default {
   async fetch(req, env) {
@@ -37,7 +40,25 @@ export default {
       catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
 
-    const accessToken = String(body.accessToken || '');
+    // 0) 네이버 접근 토큰 얻기
+    //    새 방식(권장): 홈페이지가 받은 한 번용 교환권(code)을 우리 Client Secret으로 네이버에서 토큰으로 바꿔요.
+    //    → 다른 사이트용으로 발급된 토큰은 여기서 쓸 수 없어요.
+    //    예전 방식(accessToken 직접 보내기)은 홈페이지가 새 방식으로 바뀌는 동안만 받아요.
+    let accessToken = '';
+    if (body.code) {
+      if (!env.NAVER_SECRET) return json({ error: 'naver_not_configured' }, 500);
+      const code = String(body.code), state = String(body.state || '');
+      if (code.length > 500 || state.length > 200) return json({ error: 'bad_request' }, 400);
+      const tr = await fetch('https://nid.naver.com/oauth2.0/token?grant_type=authorization_code'
+        + '&client_id=' + encodeURIComponent(NAVER_CLIENT_ID)
+        + '&client_secret=' + encodeURIComponent(env.NAVER_SECRET)
+        + '&code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state));
+      const td = await tr.json().catch(() => null);
+      if (!tr.ok || !td || !td.access_token) return json({ error: 'naver_invalid' }, 401);
+      accessToken = td.access_token;
+    } else if (ALLOW_OLD_TOKEN) {
+      accessToken = String(body.accessToken || '');
+    }
     if (!accessToken || accessToken.length > 1000) return json({ error: 'bad_request' }, 400);
 
     // 1) 네이버에 토큰이 진짜인지, 누구의 것인지 확인
