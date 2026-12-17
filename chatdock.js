@@ -43,30 +43,52 @@ export function openChat(roomId){
 
 /* ---------- 접속 상태: 홈페이지(메신저 포함)가 열려 있으면 '온라인' ----------
    1분마다 presence/{내 아이디}에 시각을 남겨요. 탭이 여러 개여도 1분에 한 번만 써요.
-   창을 닫으면 바로 '오프라인'으로 바꾸고, 다른 탭이 열려 있으면 그 탭이 곧 다시 '온라인'으로 바꿔요. */
+   창을 닫으면 바로 '오프라인'으로 바꾸고, 다른 탭이 열려 있으면 그 탭이 곧 다시 '온라인'으로 바꿔요.
+   10분 동안 마우스·키보드·화면 터치가 없으면 '자리비움', 다시 움직이면 곧바로 '온라인'이에요.
+   (홈페이지 탭이 여러 개면 어느 탭에서든 움직이면 돼요) */
 export const ONLINE_MS = 150 * 1000;
+export const AWAY_MS = 10 * 60 * 1000;
 export const isOnline = p => !!p && p.on !== false && Date.now() - ms(p.at) < ONLINE_MS;
-let presUid = null, presTimer = null;
+export const isAway = p => isOnline(p) && p.away === true;
+let presUid = null, presTimer = null, presActive = null;
 export function startPresence(uid){
   if(presUid === uid) return;
   stopPresence(); presUid = uid; if(!uid) return;
-  const KEY = 'wonmi-pres:' + uid;
+  const KEY = 'wonmi-pres:' + uid, ACT = 'wonmi-act:' + uid, AWAY = 'wonmi-away:' + uid;
+  const idle = () => Date.now() - (+localStorage.getItem(ACT) || 0) > AWAY_MS;
   const beat = force => {
-    const last = +localStorage.getItem(KEY) || 0;
-    if(!force && Date.now() - last < 55 * 1000) return;
-    localStorage.setItem(KEY, Date.now());
-    setDoc(doc(db, 'presence', uid), { at: serverTimestamp(), on: true }).catch(() => {});
+    const last = +localStorage.getItem(KEY) || 0, away = idle();
+    const changed = String(away) !== localStorage.getItem(AWAY);   // 자리비움이 바뀌면 바로 써요
+    if(!force && !changed && Date.now() - last < 55 * 1000) return;
+    localStorage.setItem(KEY, Date.now()); localStorage.setItem(AWAY, String(away));
+    setDoc(doc(db, 'presence', uid), { at: serverTimestamp(), on: true, away }).catch(() => {});
   };
+  // 움직임 기록 (15초에 한 번만), 자리비움이었으면 바로 '온라인'으로
+  let lastMark = 0;
+  presActive = () => {
+    if(Date.now() - lastMark < 15 * 1000) return;
+    lastMark = Date.now();
+    const wasAway = localStorage.getItem(AWAY) === 'true';
+    localStorage.setItem(ACT, Date.now());
+    if(wasAway) beat(true);
+  };
+  localStorage.setItem(ACT, Date.now());   // 페이지를 연 것도 움직임이에요
+  ACT_EVENTS.forEach(ev => addEventListener(ev, presActive, { passive: true, capture: true }));
   beat(true);
   presTimer = setInterval(() => beat(false), 20 * 1000);
   addEventListener('pagehide', presBye);
 }
+const ACT_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'];
 function presBye(){
   if(!presUid) return;
   localStorage.removeItem('wonmi-pres:' + presUid);   // 남은 탭이 곧바로 다시 써요
   setDoc(doc(db, 'presence', presUid), { at: serverTimestamp(), on: false }).catch(() => {});
 }
-function stopPresence(){ clearInterval(presTimer); removeEventListener('pagehide', presBye); presUid = null }
+function stopPresence(){
+  clearInterval(presTimer); removeEventListener('pagehide', presBye);
+  if(presActive) ACT_EVENTS.forEach(ev => removeEventListener(ev, presActive, { capture: true }));
+  presUid = null; presActive = null;
+}
 watchMember((user, profile, admin) => {
   const staff = !!user && roleOf(profile, admin).staff;
   // 선생님·관리자·센터장 표시: 사진 저장 막기(noimgsave.js)에서 이분들은 빼요

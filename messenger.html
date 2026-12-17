@@ -42,7 +42,9 @@
   .rooms li.plh:hover{background:none}
   .pav{position:relative;flex:none}
   .pav .dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2.5px solid #fff;background:#C9C0C3}
-  .pav .dot.on{background:#2FC47A}
+  .pav .dot.on{background:#2FC47A} .pav .dot.away{background:#F5B83D}
+  .rt .st.away{color:#C98A00;font-weight:800}
+  .tab .badge{display:inline-block;vertical-align:1px;margin-left:2px;line-height:18px;min-width:18px;font-size:11px} .tab .badge:empty{display:none}
   .rooms li.off .rt b{color:var(--muted)}
   .rt .st.on{color:#2FA36B;font-weight:800}
   .chatgo{flex:none;border:0;background:var(--rose);color:var(--pink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:12.5px}
@@ -175,9 +177,9 @@
 
 <div class="app hide" id="app">
   <aside class="side">
-    <div class="side-h"><div class="tabs"><button class="tab on" id="tRooms">대화</button><button class="tab" id="tPeople">사람 <i id="onN"></i></button></div><button class="bell" id="snd" title="알림음">🔊</button><button class="bell" id="bell" title="새 메시지 알림 켜기">🔔</button><button class="newbtn" id="newBtn">+ 새 대화</button></div>
-    <ul class="rooms" id="rooms"><li class="empty">불러오는 중…</li></ul>
-    <ul class="rooms hide" id="plist"><li class="empty">불러오는 중…</li></ul>
+    <div class="side-h"><div class="tabs"><button class="tab on" id="tPeople">사람 <i id="onN"></i></button><button class="tab" id="tRooms">대화 <span class="badge" id="rmN"></span></button></div><button class="bell" id="snd" title="알림음">🔊</button><button class="bell" id="bell" title="새 메시지 알림 켜기">🔔</button><button class="newbtn" id="newBtn">+ 새 대화</button></div>
+    <ul class="rooms hide" id="rooms"><li class="empty">불러오는 중…</li></ul>
+    <ul class="rooms" id="plist"><li class="empty">불러오는 중…</li></ul>
   </aside>
   <section class="chat" id="chat">
     <div class="welcome" id="welcome"><div><div style="font-size:46px">💬</div><b>선생님 메신저</b>왼쪽에서 대화를 고르거나 <b style="display:inline;font-size:inherit;color:var(--pink)">+ 새 대화</b>를 눌러 시작해요.<br><small>보낸 사진과 파일은 90일 동안 보관돼요.</small></div></div>
@@ -221,7 +223,7 @@
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=7';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=15';
-import { chime, chimeOnce, isOnline } from './chatdock.js?v=8';
+import { chime, chimeOnce, isOnline, isAway } from './chatdock.js?v=9';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -267,7 +269,7 @@ watchMember((user, profile, admin) => {
   if(!watchPeople.on){ watchPeople.on = true; watchPeople() }
   cleanupExpired();
   const want = new URLSearchParams(location.search).get('room');
-  if(want) openRoom(want);
+  if(want){ showTab('rooms'); openRoom(want) }   // 알림에서 특정 대화로 들어왔을 때만 대화 탭부터
 });
 
 /* ---------- 대화방 목록 ---------- */
@@ -314,6 +316,7 @@ function drawRooms(){
   }).join('') : '<li class="empty">아직 대화가 없어요<br><b>사람</b> 탭에서 이름을 누르거나 <b>+ 새 대화</b>로 시작해 보세요</li>';
   const total = Object.values(unread).reduce((a, b) => a + (b || 0), 0);
   document.title = (total ? `(${total}) ` : '') + '메신저 · 원미지역아동센터';
+  $('rmN').textContent = total ? (total > 99 ? '99+' : total) : '';   // '대화' 탭에 안 읽은 메시지 수
 }
 $('rooms').onclick = e => { const li = e.target.closest('li[data-id]'); if(li) openRoom(li.dataset.id) };
 
@@ -565,8 +568,8 @@ async function startDm(p){
   showTab('rooms'); await openRoom(id);
 }
 
-/* ---------- 사람 목록: 온라인 / 오프라인 ---------- */
-let pres = {}, tab = 'rooms';
+/* ---------- 사람 목록: 온라인 / 자리비움 / 오프라인 (메신저를 열면 사람 목록부터) ---------- */
+let pres = {}, tab = 'people';
 function showTab(t){
   tab = t;
   $('tRooms').classList.toggle('on', t === 'rooms'); $('tPeople').classList.toggle('on', t === 'people');
@@ -593,16 +596,19 @@ function lastSeen(p){
 function drawPlist(){
   if(!staff || !me) return;
   const others = staff.filter(p => p.uid !== me);
-  const on = others.filter(p => isOnline(pres[p.uid])), off = others.filter(p => !isOnline(pres[p.uid]));
+  const st = p => isAway(pres[p.uid]) ? 'away' : isOnline(pres[p.uid]) ? 'on' : 'off';
+  const on = others.filter(p => st(p) === 'on'), away = others.filter(p => st(p) === 'away'), off = others.filter(p => st(p) === 'off');
   $('onN').textContent = on.length ? on.length : '';
   if(tab !== 'people') return;
-  const row = (p, o) => `<li data-uid="${p.uid}" class="${o ? '' : 'off'}"><span class="pav">${avatar(p.uid, p.name)}<i class="dot${o ? ' on' : ''}"></i></span>
-    <span class="rt"><b>${esc(p.name)}<small>${esc(p.type || '')}</small></b><span class="st${o ? ' on' : ''}">${o ? '온라인' : lastSeen(pres[p.uid])}</span></span>
+  const LABEL = { on: '온라인', away: '자리비움' };
+  const row = (p, k) => `<li data-uid="${p.uid}" class="${k === 'off' ? 'off' : ''}"><span class="pav">${avatar(p.uid, p.name)}<i class="dot ${k}"></i></span>
+    <span class="rt"><b>${esc(p.name)}<small>${esc(p.type || '')}</small></b><span class="st ${k}">${LABEL[k] || lastSeen(pres[p.uid])}</span></span>
     <button class="chatgo" type="button">대화</button></li>`;
   $('plist').innerHTML = !others.length
     ? '<li class="empty">아직 대화할 선생님이 없어요.<br>회원 관리에서 선생님을 승인하면 여기에 나와요.</li>'
-    : `<li class="plh">온라인 ${on.length}</li>${on.map(p => row(p, true)).join('') || '<li class="plh" style="font-weight:600">지금 들어와 있는 사람이 없어요</li>'}`
-      + (off.length ? `<li class="plh">오프라인 ${off.length}</li>${off.map(p => row(p, false)).join('')}` : '');
+    : `<li class="plh">온라인 ${on.length}</li>${on.map(p => row(p, 'on')).join('') || '<li class="plh" style="font-weight:600">지금 들어와 있는 사람이 없어요</li>'}`
+      + (away.length ? `<li class="plh">자리비움 ${away.length}</li>${away.map(p => row(p, 'away')).join('')}` : '')
+      + (off.length ? `<li class="plh">오프라인 ${off.length}</li>${off.map(p => row(p, 'off')).join('')}` : '');
 }
 $('plist').onclick = async e => {
   const li = e.target.closest('li[data-uid]'); if(!li) return;
