@@ -108,6 +108,8 @@
     td{border:0;padding:4px 4px}
     .acts{justify-content:flex-start}
   }
+  /* 선생님(관리자 아님): 아동 명단만 보기 */
+  body.ro .adm{display:none!important}
 </style>
 </head>
 <body>
@@ -136,7 +138,7 @@
     <div style="display:flex;gap:10px;align-items:center"><span class="who" id="who"></span><button class="ghost" id="logout">로그아웃</button></div>
   </div></header>
   <nav class="tabs"><div class="wrap">
-    <button data-v="members" class="on">👥 회원 관리<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
+    <button data-v="members" class="on adm">👥 회원 관리<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
     <button data-v="kids">👧 아동 관리<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></button>
   </div></nav>
   <!-- 아동 명단 -->
@@ -145,8 +147,8 @@
       <input class="in grow" id="kq" placeholder="🔍 아동 이름 검색">
       <select class="in" id="kGrade"><option value="">모든 학년</option></select>
       <label class="em" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kShowOut"> 퇴소 아동도 보기</label>
-      <button class="btn no" id="kImportBtn" style="padding:10px 16px;color:var(--purple);border-color:var(--line)">📋 붙여넣기로 일괄 등록</button>
-      <button class="btn ok" id="kAdd" style="padding:10px 16px">+ 아동 등록</button>
+      <button class="btn no adm" id="kImportBtn" style="padding:10px 16px;color:var(--purple);border-color:var(--line)">📋 붙여넣기로 일괄 등록</button>
+      <button class="btn ok adm" id="kAdd" style="padding:10px 16px">+ 아동 등록</button>
     </div>
     <div class="panel hide" id="kImport" style="padding:18px 20px;margin-bottom:16px">
       <h3 style="color:var(--purple);font-size:22px;margin-bottom:6px">📋 붙여넣기로 일괄 등록</h3>
@@ -176,7 +178,7 @@
       <div class="acts" style="margin-top:12px"><button type="button" class="btn del" id="kfCancel">취소</button><button class="btn ok" id="kfSave" style="padding:10px 20px">저장</button></div>
     </form>
     <div class="panel"><table>
-      <thead><tr><th>이름</th><th>학년</th><th>생년월일</th><th>성별</th><th>상태</th><th>메모</th><th></th></tr></thead>
+      <thead><tr><th>이름</th><th>학년</th><th>생년월일</th><th>성별</th><th>상태</th><th>메모</th><th class="adm"></th></tr></thead>
       <tbody id="kList"><tr><td colspan="7" class="empty">불러오는 중…</td></tr></tbody>
     </table></div>
   </main>
@@ -235,7 +237,7 @@
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp,
          adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=5';
-import { storageUsage, QUOTA, fmtSize } from './board.js?v=12';
+import { storageUsage, QUOTA, fmtSize, roleOf } from './board.js?v=12';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -248,8 +250,16 @@ function gate(text, loggedIn){
   $('gMsg').innerHTML = text; $('gForm').classList.toggle('hide', loggedIn); $('gOut').classList.toggle('hide', !loggedIn);
 }
 
+let RO = false;   // 선생님: 아동 명단을 보기만 해요 (등록·수정·삭제와 회원 관리는 관리자만)
 watchMember(async (user, profile, admin) => {
   if(!user) return gate('관리자 계정으로 로그인해 주세요', false);
+  if(!admin && roleOf(profile, admin).staff){
+    RO = true; document.body.classList.add('ro');
+    $('who').textContent = `${profile?.name || '선생님'} · 선생님`;
+    $('gate').classList.add('hide'); $('app').classList.remove('hide');
+    showView('kids'); watchKids();
+    return;
+  }
   if(!admin){
     const ok = user.emailVerified || (user.email || '').endsWith('@' + ID_DOMAIN) || !user.email;
     $('gVerify').classList.toggle('hide', ok);
@@ -294,7 +304,7 @@ $('reload').onclick = () => { orphans = null; load() };
 $('q').oninput = render; $('fType').onchange = render;
 /* 큰 탭: 회원 관리 / 아동 관리 (주소 끝 #kids 로 바로 열 수 있어요) */
 function showView(v){
-  const kidsTab = v === 'kids';
+  const kidsTab = RO || v === 'kids';
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === (kidsTab ? 'kids' : 'members')));
   $('kidsView').classList.toggle('hide', !kidsTab); $('membersView').classList.toggle('hide', kidsTab);
   document.querySelector('.hd h1').innerHTML = kidsTab ? '아동 <span>관리</span>' : '회원 <span>관리</span>';
@@ -494,7 +504,7 @@ function renderKids(){
       <td><b>${esc(k.name)}</b>${(p => p.length ? `<br><small class="kid">👨‍👩‍👧 ${p.map(r => esc(r.name)).join(', ')}</small>` : '')(rows.filter(r => (r.kids || []).includes(k.id)))}</td><td>${esc(k.grade)}</td><td class="em">${esc(k.birth || '-')}</td><td>${esc(k.gender || '-')}</td>
       <td><span class="st ${k.status === '퇴소' ? 'rejected' : 'approved'}">${esc(k.status)}</span></td>
       <td class="em" style="max-width:260px">${esc(k.memo || '')}</td>
-      <td><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button><button class="btn del" data-kdel="${k.id}">삭제</button></div></td>
+      <td class="adm"><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button><button class="btn del" data-kdel="${k.id}">삭제</button></div></td>
     </tr>`).join('')
     : `<tr><td colspan="7" class="empty">${kids.length ? '해당하는 아동이 없어요' : '아직 등록된 아동이 없어요. <b>+ 아동 등록</b>으로 시작해 주세요.'}</td></tr>`;
 }
