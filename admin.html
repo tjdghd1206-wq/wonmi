@@ -113,6 +113,17 @@
   }
   /* 선생님(관리자 아님): 아동 명단만 보기 */
   body.ro .adm{display:none!important}
+  /* 대문 사진 */
+  .hwarn{background:#FFF6E0;border:2px solid #FFE0A3;color:#8A5A00;border-radius:14px;padding:12px 16px;font-size:14.5px;margin-bottom:16px}
+  .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .hslot{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px}
+  .hslot .pv{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--rose)}
+  .hslot .pv img{width:100%;height:100%;object-fit:cover;display:block}
+  .hslot .pv .def{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.9);color:var(--muted);font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px}
+  .hslot .in{width:100%;margin-top:10px}
+  .hslot .hb{display:flex;gap:6px;margin-top:8px}
+  .hslot .hb label,.hslot .hb button{flex:1;text-align:center;cursor:pointer}
+  @media (max-width:767px){ .hgrid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -143,7 +154,15 @@
   <nav class="tabs"><div class="wrap">
     <button data-v="members" class="on adm">👥 회원 관리<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
     <button data-v="kids">👧 아동 관리<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></button>
+    <button data-v="hero" class="adm">🖼️ 대문 사진</button>
   </div></nav>
+  <!-- 대문 사진 3장 -->
+  <main class="wrap hide" id="heroView">
+    <div class="hwarn">⚠️ 대문 사진은 <b>로그인하지 않은 사람도 누구나</b> 봐요. <b>아이 얼굴이 알아보이지 않는 사진</b>(센터 건물·교실·뒷모습·손 등)만 올려 주세요.</div>
+    <div class="hgrid" id="hSlots"></div>
+    <p class="em" style="margin-top:12px">사진은 가로:세로 4:3으로 가운데를 잘라 작게 줄여서 저장해요. 사진을 비워 두면 기본 그림이 보여요.</p>
+    <div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn ok" id="hSave" style="padding:11px 24px">대문에 저장</button><span class="em" id="hMsg" style="align-self:center"></span></div>
+  </main>
   <!-- 아동 명단 -->
   <main class="wrap hide" id="kidsView">
     <div class="bar">
@@ -241,7 +260,7 @@
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp,
          adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=6';
 import { storageUsage, QUOTA, fmtSize, roleOf, backfillBlobOwners } from './board.js?v=14';
-import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows = [], filter = 'pending';
@@ -273,6 +292,7 @@ watchMember(async (user, profile, admin) => {
   $('who').textContent = `${profile?.name || loginIdOf(user.email)} · 관리자`;
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
   load(); loadUsage(); watchKids();
+  if(location.hash === '#hero') loadHero();
   backfillBlobOwners().then(n => { if(n > 0) console.info(`예전 사진·파일 조각 ${n}개에 올린 사람을 적었어요`) }).catch(e => console.warn(e));
 });
 
@@ -306,16 +326,69 @@ async function fillNaverEmails(){
 }
 $('reload').onclick = () => { orphans = null; load() };
 $('q').oninput = render; $('fType').onchange = render;
-/* 큰 탭: 회원 관리 / 아동 관리 (주소 끝 #kids 로 바로 열 수 있어요) */
+/* 큰 탭: 회원 관리 / 아동 관리 / 대문 사진 (주소 끝 #kids, #hero 로 바로 열 수 있어요) */
+const VIEWS = { members: ['membersView', '회원'], kids: ['kidsView', '아동'], hero: ['heroView', '대문 사진'] };
 function showView(v){
-  const kidsTab = RO || v === 'kids';
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === (kidsTab ? 'kids' : 'members')));
-  $('kidsView').classList.toggle('hide', !kidsTab); $('membersView').classList.toggle('hide', kidsTab);
-  document.querySelector('.hd h1').innerHTML = kidsTab ? '아동 <span>관리</span>' : '회원 <span>관리</span>';
-  document.title = (kidsTab ? '아동 관리' : '회원 관리') + ' · 원미지역아동센터';
-  if(kidsTab) renderKids(); else render();
+  if(RO || !VIEWS[v]) v = RO ? 'kids' : (v === 'kids' ? 'kids' : 'members');
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  for(const [k, [id]] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== v);
+  document.querySelector('.hd h1').innerHTML = `${VIEWS[v][1]} <span>관리</span>`;
+  document.title = `${VIEWS[v][1]} 관리 · 원미지역아동센터`;
+  if(v === 'kids') renderKids(); else if(v === 'hero') loadHero(); else render();
 }
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.v === 'kids' ? '#kids' : '#members'); showView(b.dataset.v) });
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.v); showView(b.dataset.v) });
+
+/* ---------- 대문 사진 3장 (site/hero 문서: 누구나 읽고 관리자만 써요) ---------- */
+const HERO_DEF = [
+  { label: '🌳 체험 활동', def: 'hero-1.svg' }, { label: '🎨 함께 만들기', def: 'hero-2.svg' }, { label: '📚 공부 시간', def: 'hero-3.svg' }
+];
+let hero = null;   // [{label, src}] src: 줄인 사진(data:image/jpeg) 또는 '' (기본 그림)
+async function loadHero(){
+  if(!auth.currentUser || RO) return;
+  if(!hero){
+    $('hSlots').innerHTML = '<p class="em">불러오는 중…</p>';
+    try{ const s = await getDoc(doc(db, 'site', 'hero')); const it = s.exists() ? s.data().items || [] : [];
+      hero = HERO_DEF.map((d, i) => ({ label: it[i]?.label ?? d.label, src: it[i]?.src || '' })) }
+    catch(err){ $('hSlots').innerHTML = `<p class="em">${esc(errMsg(err))}</p>`; return }
+  }
+  $('hSlots').innerHTML = hero.map((h, i) => `<div class="hslot">
+    <div class="pv"><img src="${h.src || HERO_DEF[i].def}" alt="">${h.src ? '' : '<span class="def">기본 그림</span>'}</div>
+    <input class="in" data-hl="${i}" maxlength="14" value="${esc(h.label)}" placeholder="사진 이름 (예: 🌳 체험 활동)">
+    <div class="hb"><label class="btn ok">📷 사진 고르기<input type="file" accept="image/*" data-hf="${i}" hidden></label>${h.src ? `<button class="btn del" data-hd="${i}">기본 그림으로</button>` : ''}</div>
+  </div>`).join('');
+}
+/* 4:3으로 가운데를 잘라 가로 800px JPEG로 줄여요 (세 장이 문서 하나 1MB 안에 들어가게) */
+function cropHero(file, q = 0.8){
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const W = 800, H = 600, w = img.naturalWidth, h = img.naturalHeight;
+      const s = Math.max(W / w, H / h), sw = W / s, sh = H / s;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, W, H);
+      ok(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('사진을 열 수 없어요')) };
+    img.src = url;
+  });
+}
+$('hSlots').addEventListener('input', e => { const i = e.target.dataset.hl; if(i != null) hero[i].label = e.target.value });
+$('hSlots').addEventListener('click', e => { const i = e.target.dataset.hd; if(i != null){ hero[i].src = ''; loadHero() } });
+$('hSlots').addEventListener('change', async e => {
+  const i = e.target.dataset.hf; const f = e.target.files?.[0]; if(i == null || !f) return;
+  try{ let src = await cropHero(f); if(src.length > 300000) src = await cropHero(f, 0.62); hero[i].src = src; loadHero(); $('hMsg').textContent = '아직 저장 전이에요 · 「대문에 저장」을 눌러 주세요' }
+  catch(err){ toast(err.message) }
+});
+$('hSave').onclick = async () => {
+  const items = hero.map(h => ({ label: h.label.trim().slice(0, 14), src: h.src }));
+  if(items.reduce((n, h) => n + h.src.length, 0) > 950000) return toast('사진이 너무 커요. 다른 사진으로 골라 주세요');
+  $('hSave').disabled = true; $('hMsg').textContent = '저장하는 중…';
+  try{ await setDoc(doc(db, 'site', 'hero'), { items, updatedAt: serverTimestamp() }); $('hMsg').textContent = ''; toast('대문 사진을 저장했어요') }
+  catch(err){ $('hMsg').textContent = errMsg(err) }
+  finally{ $('hSave').disabled = false }
+};
 addEventListener('hashchange', () => showView(location.hash.slice(1)));
 /* 회원 관리 안의 작은 탭: 승인 대기 / 승인됨 / 거절됨 / 전체 */
 document.querySelectorAll('#mFilter button').forEach(b => b.onclick = () => {

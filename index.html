@@ -116,7 +116,8 @@
   .hphotos li{background:#fff;padding:8px 8px 0;border-radius:18px;box-shadow:0 12px 28px rgba(190,90,90,.13);transition:transform .25s}
   .hphotos li:nth-child(1){transform:rotate(-3deg)} .hphotos li:nth-child(2){transform:translateY(-6px)} .hphotos li:nth-child(3){transform:rotate(3deg)}
   .hphotos li:hover{transform:translateY(-6px) scale(1.03)}
-  .hphotos img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--rose)}
+  .hphotos img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--rose);transition:opacity .3s}
+  .hphotos.ld img{opacity:0}
   .hphotos span{display:block;padding:8px 4px 10px;font-size:14px;font-weight:800;color:var(--muted)}
   /* 숫자 띠: 로고 색을 아주 연하게 */
   .stats{display:grid;grid-template-columns:repeat(3,1fr);max-width:920px;margin:16px auto 0;background:linear-gradient(100deg,#FFEDE9,#FDE7F1 55%,#F6E9F8);border:1px solid #F6DCE3;border-radius:20px;text-align:center}
@@ -514,7 +515,7 @@
         <div class="ddm">
           <a href="talent.html">🪙 달란트 관리</a>
           <a href="admin.html#kids">👧 아동 관리</a>
-          <div class="hide" data-role="admin"><div class="ddsep"></div><a href="admin.html#members">👥 회원 관리</a></div>
+          <div class="hide" data-role="admin"><div class="ddsep"></div><a href="admin.html#members">👥 회원 관리</a><a href="admin.html#hero">🖼️ 대문 사진</a></div>
         </div>
       </div>
       <div class="hdd hide" data-auth="in">
@@ -548,6 +549,7 @@
   <a href="talent.html" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">🪙 달란트 관리</a>
   <a href="admin.html#kids" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">👧 아동 관리</a>
   <a href="admin.html#members" data-role="admin" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">👥 회원 관리</a>
+  <a href="admin.html#hero" data-role="admin" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">🖼️ 대문 사진</a>
 </aside>
 
 <div class="hero">
@@ -568,7 +570,7 @@
       <li><a href="#location"><span>📍</span>오시는 길</a></li>
     </ul>
     <!-- 대문 사진 (지금은 예시 그림: 실제 사진으로 바꿀 때는 아이 얼굴이 안 보이는 사진만) -->
-    <ul class="hphotos" aria-label="센터 모습">
+    <ul class="hphotos ld" id="hPhotos" aria-label="센터 모습">
       <li><img src="hero-1.svg" alt="체험 활동 (예시 그림)"><span>🌳 체험 활동</span></li>
       <li><img src="hero-2.svg" alt="함께 만들기 (예시 그림)"><span>🎨 함께 만들기</span></li>
       <li><img src="hero-3.svg" alt="공부 시간 (예시 그림)"><span>📚 공부 시간</span></li>
@@ -918,6 +920,19 @@ import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, rese
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin,
          ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=6';
 import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=14';
+import { db } from './fb.js?v=6';
+import { doc as fsDoc, getDoc as fsGet } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+/* 대문 사진 3장: 관리자 페이지에서 바꾼 사진이 있으면 그걸로, 없으면 기본 그림 */
+fsGet(fsDoc(db, 'site', 'hero')).then(s => {
+  const it = s.exists() ? s.data().items || [] : [];
+  document.querySelectorAll('#hPhotos li').forEach((li, i) => {
+    const h = it[i]; if(!h) return;
+    const img = li.querySelector('img'), lab = li.querySelector('span');
+    if(typeof h.src === 'string' && h.src.startsWith('data:image/jpeg;base64,')) img.src = h.src;
+    if(typeof h.label === 'string' && h.label.trim()){ lab.textContent = h.label; img.alt = h.label }
+  });
+}).catch(e => console.warn(e)).finally(() => document.getElementById('hPhotos').classList.remove('ld'));
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
@@ -1216,5 +1231,6 @@ if(new URLSearchParams(location.search).has('login')){ history.replaceState(null
 })();
 </script>
 <script type="module" src="chatdock.js?v=6"></script>
+<script src="noimgsave.js?v=1"></script>
 </body>
 </html>

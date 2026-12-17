@@ -101,6 +101,15 @@ service cloud.firestore {
       allow delete: if canDeletePost();
     }
 
+    // 대문 사진 3장: 누구나 보고, 관리자만 바꿔요 (사진은 줄여서 이 문서 안에 함께 저장해요)
+    match /site/hero {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+        && request.resource.data.items is list && request.resource.data.items.size() <= 3
+        && request.resource.data.updatedAt == request.time;
+    }
+
     // 첨부 파일·사진 조각: 그 게시판을 볼 수 있는 사람만 읽기 (메신저 파일은 그 대화방 사람만)
     match /blobs/{id} {
       allow read: if resource.data.board in ['notice', 'donation', 'newsletter', 'schedule']
