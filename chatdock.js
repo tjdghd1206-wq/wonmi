@@ -3,7 +3,7 @@
 // 버튼이나 팝업을 누르면 메신저가 작은 창으로 따로 떠요 (홈페이지를 보면서 대화할 수 있게).
 import { db, watchMember } from './fb.js?v=4';
 import { roleOf } from './board.js?v=11';
-import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { collection, query, where, onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 /* ---------- 알림음: 파일 없이 브라우저에서 바로 만드는 '딩동' ---------- */
 let actx = null;
@@ -40,6 +40,34 @@ export function openChat(roomId){
   const win = window.open(url, 'wonmiChat', `width=${w},height=${h},left=${screen.availWidth - w - 20},top=40`);
   if(win){ win.focus() } else location.href = url;   // 팝업이 막혔으면 그냥 이동
 }
+
+/* ---------- 접속 상태: 홈페이지(메신저 포함)가 열려 있으면 '온라인' ----------
+   1분마다 presence/{내 아이디}에 시각을 남겨요. 탭이 여러 개여도 1분에 한 번만 써요.
+   창을 닫으면 바로 '오프라인'으로 바꾸고, 다른 탭이 열려 있으면 그 탭이 곧 다시 '온라인'으로 바꿔요. */
+export const ONLINE_MS = 150 * 1000;
+export const isOnline = p => !!p && p.on !== false && Date.now() - ms(p.at) < ONLINE_MS;
+let presUid = null, presTimer = null;
+export function startPresence(uid){
+  if(presUid === uid) return;
+  stopPresence(); presUid = uid; if(!uid) return;
+  const KEY = 'wonmi-pres:' + uid;
+  const beat = force => {
+    const last = +localStorage.getItem(KEY) || 0;
+    if(!force && Date.now() - last < 55 * 1000) return;
+    localStorage.setItem(KEY, Date.now());
+    setDoc(doc(db, 'presence', uid), { at: serverTimestamp(), on: true }).catch(() => {});
+  };
+  beat(true);
+  presTimer = setInterval(() => beat(false), 20 * 1000);
+  addEventListener('pagehide', presBye);
+}
+function presBye(){
+  if(!presUid) return;
+  localStorage.removeItem('wonmi-pres:' + presUid);   // 남은 탭이 곧바로 다시 써요
+  setDoc(doc(db, 'presence', presUid), { at: serverTimestamp(), on: false }).catch(() => {});
+}
+function stopPresence(){ clearInterval(presTimer); removeEventListener('pagehide', presBye); presUid = null }
+watchMember((user, profile, admin) => startPresence(user && roleOf(profile, admin).staff ? user.uid : null));
 
 if(!/messenger\.html$/.test(location.pathname)) start();
 
