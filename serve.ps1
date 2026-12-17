@@ -2,7 +2,7 @@
 # 실행: powershell -ExecutionPolicy Bypass -File serve.ps1   →  http://localhost:5500/index.html
 $port = 5500
 $root = $PSScriptRoot
-$types = @{ '.html'='text/html; charset=utf-8'; '.png'='image/png'; '.jpg'='image/jpeg'; '.css'='text/css'; '.js'='application/javascript' }
+$types = @{ '.html'='text/html; charset=utf-8'; '.png'='image/png'; '.svg'='image/svg+xml'; '.jpg'='image/jpeg'; '.css'='text/css'; '.js'='application/javascript' }
 $l = New-Object System.Net.HttpListener
 $l.Prefixes.Add("http://localhost:$port/")
 $l.Start()
