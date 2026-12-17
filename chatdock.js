@@ -67,7 +67,12 @@ function presBye(){
   setDoc(doc(db, 'presence', presUid), { at: serverTimestamp(), on: false }).catch(() => {});
 }
 function stopPresence(){ clearInterval(presTimer); removeEventListener('pagehide', presBye); presUid = null }
-watchMember((user, profile, admin) => startPresence(user && roleOf(profile, admin).staff ? user.uid : null));
+watchMember((user, profile, admin) => {
+  const staff = !!user && roleOf(profile, admin).staff;
+  // 선생님·관리자·센터장 표시: 사진 저장 막기(noimgsave.js)에서 이분들은 빼요
+  document.documentElement.toggleAttribute('data-staff', staff);
+  startPresence(staff ? user.uid : null);
+});
 
 if(!/messenger\.html$/.test(location.pathname)) start();
 
