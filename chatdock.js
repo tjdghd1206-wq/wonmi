@@ -41,47 +41,52 @@ export function openChat(roomId){
   if(win){ win.focus() } else location.href = url;   // 팝업이 막혔으면 그냥 이동
 }
 
-/* ---------- 접속 상태: 홈페이지(메신저 포함)가 열려 있으면 '온라인' ----------
-   1분마다 presence/{내 아이디}에 시각을 남겨요. 탭이 여러 개여도 1분에 한 번만 써요.
-   창을 닫으면 바로 '오프라인'으로 바꾸고, 다른 탭이 열려 있으면 그 탭이 곧 다시 '온라인'으로 바꿔요.
-   10분 동안 마우스·키보드·화면 터치가 없으면 '자리비움', 다시 움직이면 곧바로 '온라인'이에요.
-   (홈페이지 탭이 여러 개면 어느 탭에서든 움직이면 돼요)
-   메신저의 버튼으로 직접 '자리비움'을 켜면, 움직여도 끌 때까지 자리비움이에요 (로그아웃하면 풀려요). */
+/* ---------- 접속 상태: 온라인 / 자리비움 / 오프라인 ----------
+   presence/{내 아이디} 하나에 사람 기준으로 남겨요 (PC·휴대폰 등 기기가 여러 개여도 하나):
+   - at   : 홈페이지(메신저 포함)가 열려 있는 기기가 1분마다 남기는 시각 → 2분 30초 안이면 '온라인'
+   - act  : 어느 기기에서든 마지막으로 마우스·키보드·터치가 있었던 시각 → 10분 넘게 없으면 '자리비움'
+            (가만히 둔 PC가 휴대폰에서 쓰는 사람을 '자리비움'으로 덮어쓰지 않아요: 움직인 기기만 act를 써요)
+   - manual, manualAt : 메신저 버튼으로 직접 켠 자리비움. 모든 기기에서 같이 보이고,
+            다시 누르거나 로그아웃하면 풀리고, 날짜가 바뀌어도 풀려요.
+   창을 닫으면 '오프라인'으로 바꾸고, 다른 탭·기기가 열려 있으면 그쪽이 곧 다시 '온라인'으로 바꿔요. */
 export const ONLINE_MS = 150 * 1000;
 export const AWAY_MS = 10 * 60 * 1000;
+const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 export const isOnline = p => !!p && p.on !== false && Date.now() - ms(p.at) < ONLINE_MS;
-export const isAway = p => isOnline(p) && p.away === true;
-let presUid = null, presTimer = null, presActive = null, presBeat = null;
-const MANUAL = uid => 'wonmi-manual-away:' + uid;
-export const manualAway = () => !!presUid && localStorage.getItem(MANUAL(presUid)) === '1';
+export const manualAway = p => !!p && p.manual === true && sameDay(ms(p.manualAt), Date.now());
+export const isAway = p => isOnline(p) && (manualAway(p)
+  || (p.act ? Date.now() - ms(p.act) > AWAY_MS : p.away === true));   // away: 예전 방식 기록
+let presUid = null, presTimer = null, presActive = null;
+const presRef = () => doc(db, 'presence', presUid);
+/* 메신저 버튼: 직접 자리비움 켜기·끄기 (끄면 지금 움직인 것으로 쳐서 바로 '온라인') */
 export function setManualAway(on){
-  if(!presUid) return;
-  if(on) localStorage.setItem(MANUAL(presUid), '1'); else localStorage.removeItem(MANUAL(presUid));
-  if(!on) localStorage.setItem('wonmi-act:' + presUid, Date.now());   // 끄면 바로 '온라인'
-  presBeat && presBeat(true);
+  if(!presUid) return Promise.resolve();
+  const d = { at: serverTimestamp(), on: true, manual: !!on, manualAt: serverTimestamp() };
+  if(!on){ d.act = serverTimestamp(); localStorage.setItem('wonmi-actw:' + presUid, Date.now()) }
+  return setDoc(presRef(), d, { merge: true });
 }
 export function startPresence(uid){
   if(presUid === uid) return;
   stopPresence(); presUid = uid; if(!uid) return;
-  const KEY = 'wonmi-pres:' + uid, ACT = 'wonmi-act:' + uid, AWAY = 'wonmi-away:' + uid;
-  const idle = () => Date.now() - (+localStorage.getItem(ACT) || 0) > AWAY_MS;
+  const KEY = 'wonmi-pres:' + uid, ACT = 'wonmi-act:' + uid, ACTW = 'wonmi-actw:' + uid;
+  const num = k => +localStorage.getItem(k) || 0;
+  // 1분에 한 번 '여기 있어요' (탭이 여러 개여도 한 번). 그사이 움직였으면 act도 함께
   const beat = force => {
-    const last = +localStorage.getItem(KEY) || 0, away = localStorage.getItem(MANUAL(uid)) === '1' || idle();
-    const changed = String(away) !== localStorage.getItem(AWAY);   // 자리비움이 바뀌면 바로 써요
-    if(!force && !changed && Date.now() - last < 55 * 1000) return;
-    localStorage.setItem(KEY, Date.now()); localStorage.setItem(AWAY, String(away));
-    setDoc(doc(db, 'presence', uid), { at: serverTimestamp(), on: true, away }).catch(() => {});
+    const now = Date.now(), needAct = num(ACT) > num(ACTW) && now - num(ACTW) > 60 * 1000;
+    if(!force && !needAct && now - num(KEY) < 55 * 1000) return;
+    const d = { at: serverTimestamp(), on: true };
+    if(force || needAct){ d.act = serverTimestamp(); localStorage.setItem(ACTW, now) }
+    localStorage.setItem(KEY, now);
+    setDoc(doc(db, 'presence', uid), d, { merge: true }).catch(() => {});
   };
-  // 움직임 기록 (15초에 한 번만), 자리비움이었으면 바로 '온라인'으로
+  // 움직임 기록 (15초에 한 번만). 1분 넘게 act를 안 썼으면 바로 써요 (자리비움에서 곧바로 '온라인'으로)
   let lastMark = 0;
   presActive = () => {
     if(Date.now() - lastMark < 15 * 1000) return;
     lastMark = Date.now();
-    const wasAway = localStorage.getItem(AWAY) === 'true';
-    localStorage.setItem(ACT, Date.now());
-    if(wasAway && localStorage.getItem(MANUAL(uid)) !== '1') beat(true);
+    localStorage.setItem(ACT, lastMark);
+    beat(false);
   };
-  presBeat = beat;
   localStorage.setItem(ACT, Date.now());   // 페이지를 연 것도 움직임이에요
   ACT_EVENTS.forEach(ev => addEventListener(ev, presActive, { passive: true, capture: true }));
   beat(true);
@@ -92,13 +97,13 @@ const ACT_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstar
 function presBye(){
   if(!presUid) return;
   localStorage.removeItem('wonmi-pres:' + presUid);   // 남은 탭이 곧바로 다시 써요
-  setDoc(doc(db, 'presence', presUid), { at: serverTimestamp(), on: false }).catch(() => {});
+  // merge: 창을 닫아도 직접 켠 자리비움·마지막 움직임은 그대로 (로그아웃할 때만 지워요: fb.js logOut)
+  setDoc(presRef(), { at: serverTimestamp(), on: false }, { merge: true }).catch(() => {});
 }
 function stopPresence(){
   clearInterval(presTimer); removeEventListener('pagehide', presBye);
   if(presActive) ACT_EVENTS.forEach(ev => removeEventListener(ev, presActive, { capture: true }));
-  if(presUid) localStorage.removeItem(MANUAL(presUid));   // 로그아웃·계정 바뀜: 직접 켠 자리비움 풀기
-  presUid = null; presActive = null; presBeat = null;
+  presUid = null; presActive = null;
 }
 watchMember((user, profile, admin) => {
   const staff = !!user && roleOf(profile, admin).staff;

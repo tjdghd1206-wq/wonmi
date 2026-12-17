@@ -228,7 +228,7 @@
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=7';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=15';
-import { chime, chimeOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=10';
+import { chime, chimeOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=11';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -343,15 +343,17 @@ bellState();
 /* 알림음 켜기·끄기 (이 기기에 기억해요) */
 function sndState(){ const on = localStorage.getItem('wonmi-chat-sound') !== 'off'; $('snd').textContent = on ? '🔊' : '🔇'; $('snd').title = on ? '알림음 켜짐 (눌러서 끄기)' : '알림음 꺼짐 (눌러서 켜기)' }
 sndState();
-/* 내 상태: 직접 자리비움 켜고 끄기 (끌 때까지 유지, 로그아웃하면 풀려요) */
+/* 내 상태: 직접 자리비움 켜고 끄기 (모든 기기에 같이 보여요. 다시 누르거나, 로그아웃하거나, 날짜가 바뀌면 풀려요) */
 function awayState(){
-  const a = !!me && localStorage.getItem('wonmi-manual-away:' + me) === '1';   // 접속 기록이 아직 시작 전이어도 바로 보이게
+  const a = !!me && manualAway(pres[me]);
   $('awayBtn').textContent = a ? '자리비움' : '온라인';
   $('awayBtn').classList.toggle('away', a);
   $('awayBtn').title = a ? '눌러서 다시 온라인으로' : '눌러서 자리비움으로 (끌 때까지 유지돼요)';
 }
-$('awayBtn').onclick = () => { const a = !manualAway(); setManualAway(a); awayState(); toast(a ? '자리비움으로 바꿨어요' : '온라인으로 바꿨어요') };
-addEventListener('storage', e => { if(e.key && e.key.startsWith('wonmi-manual-away:')) awayState() });   // 다른 창에서 바꿨을 때
+$('awayBtn').onclick = async () => {
+  const a = !manualAway(pres[me]);
+  try{ await setManualAway(a); toast(a ? '자리비움으로 바꿨어요' : '온라인으로 바꿨어요') }catch(err){ toast(errMsg(err)) }
+};
 $('snd').onclick = () => { const on = localStorage.getItem('wonmi-chat-sound') !== 'off'; localStorage.setItem('wonmi-chat-sound', on ? 'off' : 'on'); sndState(); if(!on) chime(); toast(on ? '알림음을 껐어요' : '알림음을 켰어요') };
 $('bell').onclick = async () => {
   if(!('Notification' in window)) return toast('이 브라우저는 알림을 지원하지 않아요');
@@ -597,7 +599,7 @@ function watchPeople(){
   loadStaff().then(drawPlist).catch(err => { $('plist').innerHTML = `<li class="empty">${esc(errMsg(err))}</li>` });
   onSnapshot(collection(db, 'presence'), snap => {
     pres = {}; snap.docs.forEach(d => pres[d.id] = d.data({ serverTimestamps: 'estimate' }));
-    drawPlist();
+    drawPlist(); awayState();   // 내 상태 버튼도 (다른 기기에서 바꿔도 여기 바로 보여요)
   }, e => console.warn(e));
   setInterval(drawPlist, 30 * 1000);   // 시간이 지나 오프라인이 된 사람을 다시 그려요
 }
