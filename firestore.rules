@@ -140,13 +140,14 @@ service cloud.firestore {
         && d.name is string && d.name.size() <= 40
         && d.dm is bool && d.names is map;
     }
-    // 접속 상태(온라인/오프라인): 선생님·관리자끼리만 보고, 자기 것만 써요
+    // 접속 상태(온라인/자리비움/오프라인): 선생님·관리자끼리만 보고, 자기 것만 써요
     match /presence/{uid} {
       allow read: if isStaff();
       allow write: if isStaff() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['at', 'on'])
+        && request.resource.data.keys().hasOnly(['at', 'on', 'away'])
         && request.resource.data.at == request.time
-        && request.resource.data.on is bool;
+        && request.resource.data.on is bool
+        && (!('away' in request.resource.data) || request.resource.data.away is bool);
       allow delete: if isAdmin();   // 회원을 완전히 삭제할 때
     }
     // 대화방: 그 방 사람만 보고, 선생님·관리자가 만들어요
