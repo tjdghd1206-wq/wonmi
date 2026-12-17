@@ -813,7 +813,7 @@ function showGate(html){
 showGate('회원 정보를 확인하고 있어요…');
 </script>
 <script type="module">
-import { watchMember, db } from './fb.js?v=6';
+import { watchMember, db } from './fb.js?v=7';
 import { collection, doc, onSnapshot, writeBatch, deleteField } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 let opened = false;
 watchMember((user, profile, admin) => {
@@ -907,6 +907,6 @@ async function firstRun(){
   if(useOld){ try{ localStorage.setItem(KEY + '_moved', localStorage.getItem(KEY)); localStorage.removeItem(KEY) }catch(e){} }
 }
 </script>
-<script type="module" src="chatdock.js?v=7"></script>
+<script type="module" src="chatdock.js?v=8"></script>
 </body>
 </html>

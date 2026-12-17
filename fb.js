@@ -101,7 +101,8 @@ export function naverStart(){
   const state = crypto.getRandomValues(new Uint32Array(4)).join('-');
   sessionStorage.setItem('wm_naver_state', state);
   const cb = location.origin + location.pathname.replace(/\/[^/]*$/, '/index.html');
-  location.href = 'https://nid.naver.com/oauth2.0/authorize?response_type=token'
+  // 교환권(code) 방식: 네이버가 한 번용 교환권만 주고, 연결 서버가 우리 Client Secret으로 바꿔요 (토큰이 주소창에 남지 않아요)
+  location.href = 'https://nid.naver.com/oauth2.0/authorize?response_type=code'
     + '&client_id=' + encodeURIComponent(NAVER_CLIENT_ID)
     + '&redirect_uri=' + encodeURIComponent(cb)
     + '&state=' + encodeURIComponent(state);
@@ -109,14 +110,14 @@ export function naverStart(){
 
 /* 네이버에서 돌아왔으면 Firebase로 로그인. 결과: null(해당 없음) | {error} | {uid, name, email, isNew} */
 export async function naverFinish(){
-  const h = new URLSearchParams(location.hash.slice(1));
-  if(!h.has('access_token') && !h.has('error')) return null;
-  history.replaceState(null, '', location.pathname + location.search);   // 주소창의 토큰 지우기
+  const h = new URLSearchParams(location.search);
+  if(!h.has('code') && !h.has('error')) return null;
+  history.replaceState(null, '', location.pathname + location.hash);   // 주소창의 교환권 지우기
   const saved = sessionStorage.getItem('wm_naver_state'); sessionStorage.removeItem('wm_naver_state');
   if(h.has('error')) return { error: h.get('error') === 'access_denied' ? '네이버 로그인을 취소했어요.' : '네이버 로그인에 실패했어요.' };
   if(!saved || saved !== h.get('state')) return { error: '로그인 요청이 맞지 않아요. 다시 시도해 주세요.' };
   try{
-    const r = await fetch(NAVER_WORKER_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ accessToken: h.get('access_token') }) });
+    const r = await fetch(NAVER_WORKER_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ code: h.get('code'), state: h.get('state') }) });
     const d = await r.json();
     if(!r.ok || !d.token) return { error: '네이버 회원 확인에 실패했어요. 잠시 후 다시 시도해 주세요.' };
     const cred = await signInWithCustomToken(auth, d.token);

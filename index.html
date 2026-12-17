@@ -918,9 +918,9 @@ renderCal();
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin,
-         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=6';
-import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=14';
-import { db } from './fb.js?v=6';
+         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=7';
+import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=15';
+import { db } from './fb.js?v=7';
 import { doc as fsDoc, getDoc as fsGet } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 /* 대문 사진 3장: 관리자 페이지에서 바꾼 사진이 있으면 그걸로, 없으면 기본 그림 */
@@ -1083,7 +1083,7 @@ async function doJoin(e){
   finally{ $id('jBtn').disabled = false }
 }
 if(naverReady()){
-  naverBusy = /access_token=|error=/.test(location.hash);
+  naverBusy = /[?&](code|error)=/.test(location.search);
   naverFinish().then(r => {
     naverBusy = false;
     if(!r) return;
@@ -1230,7 +1230,7 @@ if(new URLSearchParams(location.search).has('login')){ history.replaceState(null
   }));
 })();
 </script>
-<script type="module" src="chatdock.js?v=7"></script>
+<script type="module" src="chatdock.js?v=8"></script>
 <script src="noimgsave.js?v=2"></script>
 </body>
 </html>
