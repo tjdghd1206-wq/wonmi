@@ -122,8 +122,9 @@ const css = `
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>';
 
 let dim, inp, res, sel = 0, links = [], timer = null;
+// 모양은 페이지를 열 때 바로 넣어요 (🔍 버튼이 처음부터 보이게)
+{ const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st) }
 function build(){
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   dim = document.createElement('div'); dim.className = 'srch-dim';
   dim.innerHTML = `<div class="srch-box" role="dialog" aria-label="홈페이지 검색">
     <div class="srch-top">${ICON}<input type="search" placeholder="무엇을 찾으세요? (예: 이용 시간, 후원, 소식지)" aria-label="검색어" autocomplete="off" enterkeyhint="search"><button type="button">닫기</button></div>
