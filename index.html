@@ -43,9 +43,6 @@
   .hjoin{background:var(--pink);color:#fff;border:0;border-radius:22px;padding:9px 18px;font-weight:700;font-size:15px}
   .hjoin:hover{filter:brightness(1.06)}
   .hdd{position:relative}
-  .tpill{display:flex;align-items:center;gap:6px;background:#FFEDEA;color:var(--purple);border:0;border-radius:22px;padding:9px 15px;font-weight:700;font-size:14.5px;white-space:nowrap}
-  .tpill:hover,.hdd.on .tpill{background:#FFD9D2}
-  .tpill .car{font-size:11px;transition:.15s}
   .hdd.on .car{transform:rotate(180deg)}
   .mebtn{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(135deg,#FF8A80,#EC5F9C);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
   .mebtn:hover,.hdd.on .mebtn{box-shadow:0 0 0 4px #FFD9D2}
@@ -59,6 +56,7 @@
   .ddsep{height:1px;background:var(--line);margin:6px 4px}
   .ddh{padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
   .ddh b{display:block;font-size:15px;color:var(--ink)}
+  .ddl{padding:6px 12px 2px;font-size:12px;font-weight:800;color:#B07A86}
   .ddh small{display:block;margin:2px 0 0;padding:0;background:none;color:#8A7AA0;font-size:12.5px}
 
   /* ===== 헤더 / GNB ===== */
@@ -510,18 +508,18 @@
       <a class="hico nv" href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener" title="네이버 카페" aria-label="네이버 카페"><b>N</b></a>
       <span class="hvl"></span>
       <span data-auth="out" class="hauth"><button class="hlogin" onclick="openAuth()">로그인</button><button class="hjoin" onclick="openSignup()">회원가입</button></span>
-      <div class="hdd hide" data-role="teacher">
-        <button class="tpill" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false">🎓 선생님 공간 <span class="car">▾</span></button>
-        <div class="ddm">
-          <a href="talent.html">🪙 달란트 관리</a>
-          <a href="admin.html#kids">👧 아동 관리</a>
-          <div class="hide" data-role="admin"><div class="ddsep"></div><a href="admin.html#members">👥 회원 관리</a><a href="admin.html#hero">🖼️ 대문 사진</a></div>
-        </div>
-      </div>
       <div class="hdd hide" data-auth="in">
         <button class="mebtn" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false" aria-label="내 계정"><span class="uinit">?</span></button>
         <div class="ddm right">
           <div class="ddh"><b class="uname2"></b><small class="urole"></small></div>
+          <!-- 선생님 공간: 선생님·관리자·센터장에게만 -->
+          <div class="hide" data-role="teacher">
+            <div class="ddl">🎓 선생님 공간</div>
+            <a href="talent.html">🪙 달란트 관리</a>
+            <a href="admin.html#kids">👧 아동 관리</a>
+            <div class="hide" data-role="admin"><a href="admin.html#members">👥 회원 관리</a><a href="admin.html#hero">🖼️ 대문 사진</a></div>
+            <div class="ddsep"></div>
+          </div>
           <button onclick="ddClose();showMyInfo()">👤 내 정보</button>
           <button class="out" onclick="ddClose();logout()">↪ 로그아웃</button>
         </div>
