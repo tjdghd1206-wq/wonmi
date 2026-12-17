@@ -26,6 +26,11 @@
   .hd img{height:42px;display:block}
   .hd h1{font-size:21px;font-weight:800;white-space:nowrap} .hd h1 span{color:var(--pink)}
   .who{color:var(--muted);font-size:13.5px;white-space:nowrap}
+  /* 내 상태: 눌러서 온라인 ↔ 자리비움 */
+  .mest{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;color:#2FA36B;margin-right:8px;white-space:nowrap}
+  .mest::before{content:"";width:10px;height:10px;border-radius:50%;background:#2FC47A}
+  .mest.away{color:#C98A00;border-color:#FBE2A8;background:#FFF8E6} .mest.away::before{background:#F5B83D}
+  .mest:hover{border-color:var(--pink)}
   .ghost{background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 13px;font-weight:700;font-size:13.5px;white-space:nowrap}
   .ghost:hover{border-color:var(--pink);color:var(--pink)}
 
@@ -170,7 +175,7 @@
 <body>
 <header><div class="hd">
   <div class="left"><h1>메신저</h1></div>
-  <div class="left"><span class="who" id="who"></span></div>
+  <div class="left"><button class="mest" id="awayBtn" type="button"></button><span class="who" id="who"></span></div>
 </div></header>
 
 <div class="gate" id="gate"><div><div style="font-size:40px">💬</div><b id="gTitle">불러오는 중…</b><p id="gText"></p><a href="index.html?login" id="gBtn" class="hide">로그인하러 가기</a></div></div>
@@ -223,7 +228,7 @@
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=7';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=15';
-import { chime, chimeOnce, isOnline, isAway } from './chatdock.js?v=9';
+import { chime, chimeOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=10';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -264,6 +269,7 @@ watchMember((user, profile, admin) => {
   if(!roleOf(profile, admin).staff) return gate('선생님 전용이에요', '메신저는 승인된 선생님·관리자만 쓸 수 있어요. 승인이 안 됐다면 센터에 문의해 주세요.');
   me = user.uid; myName = profile?.name || user.displayName || '선생님';
   $('who').textContent = `${myName}님`;
+  awayState();
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
   watchRooms();
   if(!watchPeople.on){ watchPeople.on = true; watchPeople() }
@@ -337,6 +343,15 @@ bellState();
 /* 알림음 켜기·끄기 (이 기기에 기억해요) */
 function sndState(){ const on = localStorage.getItem('wonmi-chat-sound') !== 'off'; $('snd').textContent = on ? '🔊' : '🔇'; $('snd').title = on ? '알림음 켜짐 (눌러서 끄기)' : '알림음 꺼짐 (눌러서 켜기)' }
 sndState();
+/* 내 상태: 직접 자리비움 켜고 끄기 (끌 때까지 유지, 로그아웃하면 풀려요) */
+function awayState(){
+  const a = !!me && localStorage.getItem('wonmi-manual-away:' + me) === '1';   // 접속 기록이 아직 시작 전이어도 바로 보이게
+  $('awayBtn').textContent = a ? '자리비움' : '온라인';
+  $('awayBtn').classList.toggle('away', a);
+  $('awayBtn').title = a ? '눌러서 다시 온라인으로' : '눌러서 자리비움으로 (끌 때까지 유지돼요)';
+}
+$('awayBtn').onclick = () => { const a = !manualAway(); setManualAway(a); awayState(); toast(a ? '자리비움으로 바꿨어요' : '온라인으로 바꿨어요') };
+addEventListener('storage', e => { if(e.key && e.key.startsWith('wonmi-manual-away:')) awayState() });   // 다른 창에서 바꿨을 때
 $('snd').onclick = () => { const on = localStorage.getItem('wonmi-chat-sound') !== 'off'; localStorage.setItem('wonmi-chat-sound', on ? 'off' : 'on'); sndState(); if(!on) chime(); toast(on ? '알림음을 껐어요' : '알림음을 켰어요') };
 $('bell').onclick = async () => {
   if(!('Notification' in window)) return toast('이 브라우저는 알림을 지원하지 않아요');
