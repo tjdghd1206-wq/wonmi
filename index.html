@@ -555,7 +555,9 @@
       <li><a href="#support"><span>💝</span>후원하기</a></li>
       <li><a href="#location"><span>📍</span>오시는 길</a></li>
     </ul>
-    <div class="stats" aria-label="센터 한눈에 보기"><div><b>40명</b>함께하는 아이들</div><div><b>매일</b>방과 후 돌봄</div><div><b>투명</b>후원금 사용 공개</div></div>
+    <div class="stats" aria-label="센터 한눈에 보기"><div><b>40명</b>함께하는 아이들</div><div><b>매일</b>방과 후 돌봄</div><div><b id="yrs">○○년째</b>지역과 함께한 시간</div></div>
+    <script>/* 설립 연도를 알게 되면 아래 숫자만 바꾸면 '○○년째'가 해마다 자동으로 계산돼요 (예: 2010) */
+      (() => { const FOUNDED = 0; if(FOUNDED) document.getElementById('yrs').textContent = (new Date().getFullYear() - FOUNDED + 1) + '년째' })();</script>
   </div>
 </div>
 
