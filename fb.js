@@ -141,7 +141,15 @@ export function naverIdOf(profile){
 }
 
 export const signIn   = (idOrEmail, pw) => signInWithEmailAndPassword(auth, loginEmail(idOrEmail), pw);
-export const logOut   = () => signOut(auth);
+/* 로그아웃: 메신저 사람 목록에서 바로 '오프라인'이 되게 먼저 남기고 나가요 (선생님·관리자만 기록돼요) */
+export async function logOut(){
+  const u = auth.currentUser;
+  if(u){
+    try{ localStorage.removeItem('wonmi-pres:' + u.uid) }catch(e){}
+    try{ await Promise.race([setDoc(doc(db, 'presence', u.uid), { at: serverTimestamp(), on: false }), new Promise(r => setTimeout(r, 2500))]) }catch(e){}
+  }
+  return signOut(auth);
+}
 export const resetPw  = email => sendPasswordResetEmail(auth, email);
 export const resendVerify = () => auth.currentUser && sendEmailVerification(auth.currentUser);
 export const updateMyName = name => updateDoc(doc(db, 'users', auth.currentUser.uid), { name });

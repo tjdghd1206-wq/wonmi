@@ -2,7 +2,7 @@
 // 사진·파일은 Firebase 데이터베이스(Firestore)에 원래 파일 형태(바이트)로 잘게 나눠 저장해요. (카드 등록 없는 무료 요금제용)
 // 누가 무엇을 볼 수 있는지는 보안 규칙(firestore.rules)이 지켜요.
 
-import { auth, db } from './fb.js?v=4';
+import { auth, db } from './fb.js?v=5';
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
   query, orderBy, limit, startAfter, serverTimestamp, Bytes

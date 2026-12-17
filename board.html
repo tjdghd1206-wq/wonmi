@@ -193,9 +193,9 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, watchMember } from './fb.js?v=4';
+import { auth, watchMember } from './fb.js?v=5';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=11';
+         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=12';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -604,6 +604,6 @@ async function editView(b, id){
 function msg(t, ok){ const m = $('wMsg'); if(m){ m.textContent = t; m.className = 'msg' + (ok ? ' ok' : '') } }
 function bar(r){ const i = document.querySelector('#bar i'); if(i) i.style.width = Math.min(100, Math.round(r * 100)) + '%' }
 </script>
-<script type="module" src="chatdock.js?v=3"></script>
+<script type="module" src="chatdock.js?v=4"></script>
 </body>
 </html>
