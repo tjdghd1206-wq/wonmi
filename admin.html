@@ -240,7 +240,7 @@
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp,
          adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=6';
-import { storageUsage, QUOTA, fmtSize, roleOf } from './board.js?v=13';
+import { storageUsage, QUOTA, fmtSize, roleOf, backfillBlobOwners } from './board.js?v=14';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -273,6 +273,7 @@ watchMember(async (user, profile, admin) => {
   $('who').textContent = `${profile?.name || loginIdOf(user.email)} · 관리자`;
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
   load(); loadUsage(); watchKids();
+  backfillBlobOwners().then(n => { if(n > 0) console.info(`예전 사진·파일 조각 ${n}개에 올린 사람을 적었어요`) }).catch(e => console.warn(e));
 });
 
 $('gForm').onsubmit = async e => {
@@ -645,6 +646,6 @@ async function loadUsage(){
 showView(location.hash.slice(1));   // 처음 열 때 #kids 면 아동 관리로
 
 </script>
-<script type="module" src="chatdock.js?v=5"></script>
+<script type="module" src="chatdock.js?v=6"></script>
 </body>
 </html>

@@ -68,7 +68,7 @@ export async function uploadBlob(board, blob, name, type, onBytes){
   for(let i = 0; i < n; i++){
     const part = blob.slice(i * CHUNK, (i + 1) * CHUNK);
     const b = Bytes.fromUint8Array(new Uint8Array(await part.arrayBuffer()));   // 원래 파일 형태 그대로
-    await setDoc(doc(db, 'blobs', `${fileId}_${i}`), { board, i, n, b });
+    await setDoc(doc(db, 'blobs', `${fileId}_${i}`), { board, i, n, b, uid: auth.currentUser.uid });   // uid: 올린 사람 (지울 수 있는 사람)
     onBytes && onBytes(part.size);
   }
   return { fileId, name, type: type || 'application/octet-stream', size: blob.size, chunks: n };
@@ -88,6 +88,28 @@ export async function downloadBlob(meta, onPart){
     onPart && onPart(i + 1, meta.chunks);
   }
   return new Blob(parts, { type: meta.type || 'application/octet-stream' });
+}
+/* 예전에 올린 파일 조각에 '올린 사람'을 적어 줘요 (관리자 페이지를 열 때 한 번).
+   게시글의 글쓴이와 메신저 파일 기록에서 누가 올렸는지 찾아요. */
+export async function backfillBlobOwners(){
+  const KEY = 'wonmi-blob-owner-v1';
+  if(localStorage.getItem(KEY)) return -1;
+  let n = 0, denied = 0;
+  const tag = async (fileId, chunks, uid) => {
+    if(!fileId || !uid) return;
+    for(let i = 0; i < (chunks || 1); i++){
+      try{ await updateDoc(doc(db, 'blobs', `${fileId}_${i}`), { uid }); n++ }
+      catch(e){ if(e.code === 'permission-denied') denied++ /* not-found: 이미 지워진 조각 */ }
+    }
+  };
+  for(const b of Object.values(BOARDS)){
+    const s = await getDocs(collection(db, b.col));
+    for(const d of s.docs){ const p = d.data(); for(const m of [...(p.files || []), ...(p.images || [])]) await tag(m.fileId, m.chunks, p.authorUid) }
+  }
+  const cf = await getDocs(collection(db, 'chatfiles'));
+  for(const d of cf.docs) await tag(d.id, d.data().chunks, d.data().uid);
+  if(!denied) localStorage.setItem(KEY, Date.now());   // 규칙이 아직 안 바뀌어 막혔으면 다음에 다시 해요
+  return n;
 }
 export async function deleteBlob(meta){
   for(let i = 0; i < meta.chunks; i++) await deleteDoc(doc(db, 'blobs', `${meta.fileId}_${i}`));

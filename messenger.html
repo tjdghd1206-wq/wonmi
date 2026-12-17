@@ -220,8 +220,8 @@
 
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=6';
-import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=13';
-import { chime, chimeOnce, isOnline } from './chatdock.js?v=5';
+import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=14';
+import { chime, chimeOnce, isOnline } from './chatdock.js?v=6';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -500,7 +500,7 @@ async function uploadChat(roomId, blob, onBytes){
   await setDoc(doc(db, 'chatfiles', fileId), { room: roomId, uid: me, exp, chunks: n, size: blob.size, at: serverTimestamp() });
   for(let i = 0; i < n; i++){
     const part = blob.slice(i * CHUNK, (i + 1) * CHUNK);
-    await setDoc(doc(db, 'blobs', `${fileId}_${i}`), { board: 'chat', room: roomId, exp, i, n, b: Bytes.fromUint8Array(new Uint8Array(await part.arrayBuffer())) });
+    await setDoc(doc(db, 'blobs', `${fileId}_${i}`), { board: 'chat', room: roomId, exp, i, n, uid: me, b: Bytes.fromUint8Array(new Uint8Array(await part.arrayBuffer())) });
     onBytes(part.size);
   }
   return { fileId, chunks: n, exp };

@@ -108,12 +108,18 @@ service cloud.firestore {
         || (resource.data.board == 'files' && isStaff())
         || (resource.data.board == 'chat' && isStaff() && inRoom(resource.data.room));
       allow create: if isStaff()
+        && request.resource.data.uid == request.auth.uid
         && request.resource.data.b is bytes
         && request.resource.data.b.size() <= 1000000
         && (request.resource.data.board in ['notice', 'gallery', 'files', 'donation', 'newsletter', 'schedule']
             || (request.resource.data.board == 'chat' && request.resource.data.room is string
                 && inRoom(request.resource.data.room) && request.resource.data.exp is timestamp));
-      allow delete: if isStaff();
+      // 지우기: 올린 사람이나 관리자만 (메신저 파일은 90일이 지나면 선생님 누구나 정리할 수 있어요)
+      allow delete: if isAdmin()
+        || (isStaff() && resource.data.get('uid', '') == request.auth.uid)
+        || (isStaff() && resource.data.board == 'chat' && resource.data.get('exp', request.time) < request.time);
+      // 예전 조각에 '올린 사람' 적기: 관리자만, uid 칸만
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']);
     }
 
     // ---------- 선생님 메신저 ----------
