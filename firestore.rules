@@ -141,12 +141,16 @@ service cloud.firestore {
         && d.dm is bool && d.names is map;
     }
     // 접속 상태(온라인/자리비움/오프라인): 선생님·관리자끼리만 보고, 자기 것만 써요
+    // at: 마지막 접속 확인, act: 마지막 움직임, manual·manualAt: 직접 켠 자리비움 (away: 예전 방식)
     match /presence/{uid} {
       allow read: if isStaff();
       allow write: if isStaff() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['at', 'on', 'away'])
+        && request.resource.data.keys().hasOnly(['at', 'on', 'act', 'manual', 'manualAt', 'away'])
         && request.resource.data.at == request.time
         && request.resource.data.on is bool
+        && (!('act' in request.resource.data) || request.resource.data.act is timestamp)
+        && (!('manual' in request.resource.data) || request.resource.data.manual is bool)
+        && (!('manualAt' in request.resource.data) || request.resource.data.manualAt is timestamp)
         && (!('away' in request.resource.data) || request.resource.data.away is bool);
       allow delete: if isAdmin();   // 회원을 완전히 삭제할 때
     }
