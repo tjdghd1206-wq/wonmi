@@ -886,30 +886,7 @@ addEventListener('scroll',()=>document.getElementById('toTop').classList.toggle(
 /* 맨 위로: 부드럽게 올라가고, 브라우저가 부드러운 이동을 안 하면 바로 맨 위로 */
 function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' }); setTimeout(() => { if(scrollY >= y - 5) window.scrollTo(0, 0) }, 350) }
 
-/* ---------- 월간 일정 달력 ---------- */
-// 일정표는 '월간 일정' 게시판에 올려요. 달력에 점을 찍고 싶은 날은 'YYYY-MM-DD': '내용' 형식으로 추가하세요.
-const EVENTS = {};
-const today = new Date();
-let cy = today.getFullYear(), cm = today.getMonth();
-function pad(n){return String(n).padStart(2,'0')}
-function renderCal(){
-  document.getElementById('calTitle').textContent = `${cy}년 ${cm+1}월`;
-  const first = new Date(cy,cm,1).getDay(), last = new Date(cy,cm+1,0).getDate();
-  let h = ['일','월','화','수','목','금','토'].map(w=>`<div class="w">${w}</div>`).join('');
-  for(let i=0;i<first;i++) h+='<div></div>';
-  const ev=[];
-  for(let d=1; d<=last; d++){
-    const key=`${cy}-${pad(cm+1)}-${pad(d)}`, dow=(first+d-1)%7;
-    let c='d'+(dow===0?' sun':dow===6?' sat':'');
-    if(EVENTS[key]){c+=' ev'; ev.push(`<li><b>${cm+1}/${d}</b>${EVENTS[key]}</li>`)}
-    if(cy===today.getFullYear()&&cm===today.getMonth()&&d===today.getDate()) c+=' today';
-    h+=`<div class="${c}" title="${EVENTS[key]||''}">${d}</div>`;
-  }
-  document.getElementById('cal').innerHTML=h;
-  document.getElementById('calEv').innerHTML = ev.join('') || '';
-}
-function moveCal(n){cm+=n; if(cm<0){cm=11;cy--} if(cm>11){cm=0;cy++} renderCal()}
-renderCal();
+/* 월간 일정 달력은 calendar.js (일정 등록·보기) */
 
 </script>
 <script type="module">
@@ -1234,5 +1211,6 @@ if(new URLSearchParams(location.search).has('login')){ history.replaceState(null
 <script type="module" src="chatdock.js?v=11"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=2"></script>
+<script type="module" src="calendar.js?v=1"></script>
 </body>
 </html>

@@ -55,6 +55,29 @@ service cloud.firestore {
       return isStaff() && (resource.data.authorUid == request.auth.uid || isAdmin());
     }
 
+    // ---------- 달력 일정 ----------
+    // 공개 범위: public(누구나) · member(승인된 회원) · staff(선생님·관리자). 등록·수정·삭제는 선생님·관리자
+    function validEvent() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'start', 'end', 'time', 'memo', 'color', 'vis', 'by', 'byName', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 60
+        && d.start is string && d.start.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.end is string && d.end.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && d.end >= d.start
+        && (!('time' in d) || (d.time is string && d.time.size() <= 5))
+        && (!('memo' in d) || (d.memo is string && d.memo.size() <= 500))
+        && (!('color' in d) || d.color in ['pink', 'orange', 'green', 'blue', 'purple'])
+        && d.vis in ['public', 'member', 'staff']
+        && d.by is string && (!('byName' in d) || (d.byName is string && d.byName.size() <= 40));
+    }
+    match /events/{id} {
+      allow read: if resource.data.vis == 'public'
+        || (resource.data.vis == 'member' && isApproved())
+        || (resource.data.vis == 'staff' && isStaff());
+      allow create: if isStaff() && validEvent() && request.resource.data.by == request.auth.uid;
+      allow update: if isStaff() && validEvent() && request.resource.data.by == resource.data.by;
+      allow delete: if isStaff();
+    }
+
     // 공지사항: 누구나 읽기
     match /notices/{id} {
       allow read: if true;
