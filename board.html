@@ -177,9 +177,7 @@
 <header><div class="wrap hd">
   <div class="left"><a href="index.html"><img src="logo.png" alt="홈으로"></a><h1>원미 <span>커뮤니티</span></h1></div>
   <div class="right">
-    <span class="who" id="who"></span>
-    <a class="ghost" href="index.html">홈페이지</a>
-    <a class="ghost hide" id="loginBtn" href="index.html?login=1">로그인</a>
+    <div data-profile></div>
   </div>
 </div></header>
 <nav class="tabs"><div class="wrap">
@@ -213,8 +211,6 @@ const canEdit = (b, p) => canWrite(b) && (p.authorUid === me.user.uid || me.role
 
 watchMember((user, profile, admin) => {
   me = { user, profile, role: roleOf(profile, admin) };
-  $('who').textContent = user ? `${profile?.name || (user.email || '').split('@')[0] || '회원'}님` : '';
-  $('loginBtn').classList.toggle('hide', !!user);
   $('tabFiles').classList.toggle('hide', !me.role.staff);
   ready = true; route();
 });
@@ -608,6 +604,7 @@ function msg(t, ok){ const m = $('wMsg'); if(m){ m.textContent = t; m.className 
 function bar(r){ const i = document.querySelector('#bar i'); if(i) i.style.width = Math.min(100, Math.round(r * 100)) + '%' }
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
+<script type="module" src="profile.js?v=1"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=2"></script>
 </body>

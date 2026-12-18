@@ -149,7 +149,7 @@
 <div id="app" class="hide">
   <header><div class="wrap hd">
     <div class="left"><a href="index.html"><img src="logo.png" alt="홈으로"></a><h1>회원 <span>관리</span></h1></div>
-    <div style="display:flex;gap:10px;align-items:center"><span class="who" id="who"></span><button class="ghost" id="logout">로그아웃</button></div>
+    <div data-profile></div>
   </div></header>
   <nav class="tabs"><div class="wrap">
     <button data-v="members" class="on adm">👥 회원 관리<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
@@ -277,7 +277,6 @@ watchMember(async (user, profile, admin) => {
   if(!user) return gate('선생님·관리자 계정으로 로그인해 주세요<br><small>선생님은 아동 명단을 볼 수 있어요</small>', false);
   if(!admin && roleOf(profile, admin).staff){
     RO = true; document.body.classList.add('ro');
-    $('who').textContent = `${profile?.name || '선생님'} · 선생님`;
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
     showView('kids'); watchKids();
     return;
@@ -289,7 +288,6 @@ watchMember(async (user, profile, admin) => {
       ? `<b>${esc(profile?.name || loginIdOf(user.email) || '이 계정')}</b><br>이 계정은 관리자가 아니에요.`
       : `<b>${esc(user.email)}</b><br>관리자는 <b>이메일 인증</b>을 마쳐야 해요.<br>메일함의 인증 링크를 누른 뒤 이 페이지를 새로고침해 주세요.`, true);
   }
-  $('who').textContent = `${profile?.name || loginIdOf(user.email)} · 관리자`;
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
   load(); loadUsage(); watchKids();
   if(location.hash === '#hero') loadHero();
@@ -301,7 +299,7 @@ $('gForm').onsubmit = async e => {
   try{ await signIn($('gEmail').value.trim().toLowerCase(), $('gPw').value); $('gErr').textContent = '' }
   catch(err){ $('gErr').textContent = errMsg(err) }
 };
-$('gLogout').onclick = $('logout').onclick = () => logOut();
+$('gLogout').onclick = () => logOut();
 $('gVerify').onclick = async () => { try{ await resendVerify(); toast('인증 메일을 보냈어요') }catch(err){ toast(errMsg(err)) } };
 
 async function load(){
@@ -720,5 +718,6 @@ showView(location.hash.slice(1));   // 처음 열 때 #kids 면 아동 관리로
 
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
+<script type="module" src="profile.js?v=1"></script>
 </body>
 </html>

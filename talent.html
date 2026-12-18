@@ -231,7 +231,7 @@
 <header>
   <div class="wrap hd">
     <div class="left"><a href="index.html"><img src="logo.png" alt="홈으로"></a><h1>달란트 <span>관리</span></h1></div>
-    <div class="right"><a class="ghost hide-m" href="index.html">홈페이지</a></div>
+    <div class="right"><div data-profile></div></div>
   </div>
 </header>
 <nav class="tabs"><div class="wrap">
@@ -829,8 +829,6 @@ watchMember((user, profile, admin) => {
     if(rosterUnsub){ rosterUnsub(); rosterUnsub = null }
     return showGate('<b>선생님·관리자만 이용할 수 있어요.</b><br>' + why);
   }
-  document.querySelector('.teacher-name')?.remove();
-  document.querySelector('.hd h1').insertAdjacentHTML('afterend', `<span class="hide-m teacher-name" style="color:var(--muted);font-size:14px">${esc(profile?.name || "")} ${profile?.type === "선생님" ? "선생님" : "(관리자)"}</span>`);
   if(!opened){ opened = true; startCloud(); startRoster() }
 });
 
@@ -908,5 +906,6 @@ async function firstRun(){
 }
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
+<script type="module" src="profile.js?v=1"></script>
 </body>
 </html>
