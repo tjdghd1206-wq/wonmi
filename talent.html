@@ -25,7 +25,7 @@
   button,input,select{font:inherit;color:inherit}
   button{cursor:pointer}
   .cute,h1,h2,h3{font-family:'NanumSquareRound','Noto Sans KR',sans-serif;font-weight:800}
-  .wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+  .wrap{max-width:1680px;margin:0 auto;padding:0 28px}
   .hide{display:none!important}
 
   /* header */
@@ -71,20 +71,41 @@
   .bulk b{color:var(--pink);font-size:14px}
 
   /* kid cards */
-  .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-  .kid{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 16px 14px;position:relative;transition:.15s}
-  .kid:hover{border-color:var(--coral);box-shadow:0 10px 24px rgba(242,96,106,.1)}
-  .kid.sel{border-color:var(--pink);background:#FFF6F8}
-  .kid .chk{position:absolute;top:14px;right:14px;width:20px;height:20px;accent-color:var(--pink)}
-  .kid .nm{font-weight:700;font-size:17px;cursor:pointer;display:inline-block;padding-right:26px}
-  .kid .nm:hover{color:var(--pink)}
-  .kid .gr{font-size:12.5px;color:var(--muted)}
-  .kid .bal{display:flex;align-items:baseline;gap:4px;margin:8px 0 10px}
-  .kid .bal b{font-weight:800;font-size:40px;line-height:1;color:var(--purple)}
-  .kid .bal span{color:var(--muted);font-size:13px}
+  .kids{user-select:none;position:relative}
+  .selhint{font-size:12.5px;color:var(--muted);margin:-8px 2px 12px}
+  .lv{margin:4px 0 22px}
+  .lv-h{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-weight:800;font-size:16px;color:var(--purple)}
+  .lv-h i{width:12px;height:12px;border-radius:4px;display:inline-block}
+  .lv-h small{font-weight:700;color:var(--muted);font-size:13px}
+  .lv-h .ln{flex:1;height:2px;background:var(--line);border-radius:2px}
+  .lv-h .all{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:2px 10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .lv-h .all:hover{border-color:var(--pink);color:var(--pink)}
+  .lv-초 .lv-h i{background:#E9557A} .lv-중 .lv-h i{background:#2F8FCB} .lv-고 .lv-h i{background:#8A55C9}
+  .lv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  /* 학교급 색: 초등 분홍 · 중등 파랑 · 고등 보라 */
+  .kid{--lvc:#E9557A;--lvb:#FFE6EC;position:relative;border-radius:12px;border:1.5px solid var(--line);background:#fff;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .12s,background .12s}
+  .kid.l-중{--lvc:#2F8FCB;--lvb:#E2F2FC}
+  .kid.l-고{--lvc:#8A55C9;--lvb:#F0E7FB}
+  .kid::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lvc)}
+  .kid:hover{border-color:var(--lvc)}
+  .kid .row{display:flex;align-items:center;gap:8px;padding:13px 13px 11px 17px}
+  .kid .who{min-width:0;flex:1;line-height:1.25;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .kid .nm{display:block;font-size:19px;font-weight:800;color:#2E2630;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kid .nm:hover{color:var(--lvc);text-decoration:underline}
+  .kid .gr{font-size:13px;font-weight:800;color:var(--lvc)}
+  .kid .pts{font-weight:800;font-size:24px;color:var(--purple);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kid .ck{position:absolute;top:-1px;right:-1px;width:22px;height:22px;border-radius:0 11px 0 9px;background:var(--lvc);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+  .kid .acts{display:flex;border-top:1px solid var(--line);margin-top:auto}
+  .kid .acts button{flex:1;border:0;padding:7px 0;font-size:13.5px;font-weight:700;background:#fff}
+  .kid .acts button+button{border-left:1px solid var(--line)}
+  .kid .acts .minus{color:#7A6A80} .kid .acts .minus:hover{background:var(--lavender);color:var(--purple)}
+  .kid .acts .plus{color:var(--pink)} .kid .acts .plus:hover{background:var(--rose);color:var(--pink)}
+  .kid .acts .more{flex:0 0 38px;color:var(--muted);font-size:15px;line-height:1}
+  .kid.sel,.kid.hit{border-color:var(--lvc);background:var(--lvb)}
+  .kid.sel .acts{border-top-color:transparent} .kid.sel .acts button{background:rgba(255,255,255,.65)}
+  .kid.unhit{opacity:.55}
   .coin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;font-weight:900;margin-right:4px;vertical-align:2px}
-  .kid .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-  .kid .acts button{border:0;border-radius:10px;padding:8px 0;font-weight:700;font-size:14px}
+  .selbox{position:fixed;border:2px solid var(--pink);background:rgba(236,95,156,.10);border-radius:6px;pointer-events:none;z-index:50}
   .plus{background:var(--rose);color:var(--pink)}
   .plus:hover{background:var(--pink);color:#fff}
   .minus{background:var(--lavender);color:var(--purple)}
@@ -199,9 +220,11 @@
     .hide-m{display:none}
     .stat{padding:12px 16px}
     .stat b{font-size:24px}
-    .kids{grid-template-columns:repeat(2,1fr);gap:10px}
-    .kid{padding:12px}
-    .kid .bal b{font-size:32px}
+    .lv .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+    .kid .row{padding:11px 10px 9px 14px}
+    .kid .nm{font-size:17px}
+    .kid .pts{font-size:21px}
+    .selhint{display:none}
     .bar .in,.bar .btn{flex:1 1 auto}
     .mbox{padding:22px 18px}
     .tabs button{padding:12px 14px}
@@ -484,6 +507,7 @@ const sign = n => (n>0?'+':'') + fmt(n);
 
 /* ====== 아동 현황 ====== */
 const sel = new Set();
+const LEVELS = [['초','초등'],['중','중등'],['고','고등']];
 function renderKids(){
   const q = $('q').value.trim();
   let list = D.kids.filter(k => !q || k.name.includes(q));
@@ -491,22 +515,71 @@ function renderKids(){
   list.sort((a,b) => s==='bal' ? balance(b.id)-balance(a.id)
                   : s==='grade' ? GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade) || a.name.localeCompare(b.name,'ko')
                   : a.name.localeCompare(b.name,'ko'));
-  $('kids').innerHTML = list.length ? list.map(k => `
-    <div class="kid ${sel.has(k.id)?'sel':''}">
-      <input type="checkbox" class="chk" ${sel.has(k.id)?'checked':''} onchange="toggleSel('${k.id}')" aria-label="${esc(k.name)} 선택">
-      <span class="nm" onclick="openKid('${k.id}')">${esc(k.name)}</span>
-      <div class="gr">${esc(k.grade)}</div>
-      <div class="bal"><span class="coin">달</span><b>${fmt(balance(k.id))}</b><span>달란트</span></div>
+  const card = k => `
+    <div class="kid l-${esc((k.grade || '초')[0])}${sel.has(k.id)?' sel':''}" data-id="${k.id}" role="checkbox" aria-checked="${sel.has(k.id)}" aria-label="${esc(k.name)}">
+      <div class="row">
+        <div class="who"><span class="nm" onclick="openKid('${k.id}')" title="상세 보기">${esc(k.name)}</span><span class="gr">${esc(k.grade)}</span></div>${sel.has(k.id) ? '<span class="ck" aria-hidden="true">✓</span>' : ''}
+        <span class="pts" title="달란트">${fmt(balance(k.id))}</span>
+      </div>
       <div class="acts">
         <button class="minus" onclick="quick('${k.id}',-100)">−100</button>
         <button class="plus" onclick="quick('${k.id}',100)">+100</button>
-        <button class="more" onclick="openKid('${k.id}')">더보기</button>
+        <button class="more" onclick="openKid('${k.id}')" aria-label="더보기">⋯</button>
       </div>
-    </div>`).join('')
-    : `<div class="empty" style="grid-column:1/-1">${D.kids.length ? '검색 결과가 없어요' : '아직 아동이 없어요.<br>아동은 <b>아동 관리</b>에 등록하면 여기에 자동으로 생겨요.'}</div>`;
+    </div>`;
+  $('kids').innerHTML = list.length
+    ? '<p class="selhint">💡 카드를 누르거나 마우스로 끌어서 여러 명 고르기 · Ctrl+A 모두 · Esc 해제 · Alt+끌기 빼기</p>'
+      + LEVELS.map(([c, label]) => {
+          const g = list.filter(k => (k.grade || '초')[0] === c); if(!g.length) return '';
+          return `<section class="lv lv-${c}"><div class="lv-h"><i></i>${label} <small>${g.length}명</small><span class="ln"></span><button class="all" type="button" data-lv="${c}">전체</button></div><div class="grid">${g.map(card).join('')}</div></section>`;
+        }).join('')
+    : `<div class="empty">${D.kids.length ? '검색 결과가 없어요' : '아직 아동이 없어요.<br>아동은 <b>아동 관리</b>에 등록하면 여기에 자동으로 생겨요.'}</div>`;
   $('bulk').classList.toggle('hide', !sel.size);
   $('bulkN').textContent = `${sel.size}명 선택`;
 }
+
+/* 여러 명 고르기: 카드 누르기 · 마우스로 끌기(Alt+끌기는 빼기) · 묶음 '전체' · Ctrl+A · Esc */
+(() => {
+  const box = $('kids');
+  const isUI = t => t.closest('button, input, select, a, .nm');
+  box.addEventListener('click', e => {
+    const all = e.target.closest('.all'); if(!all) return;
+    const ids = [...box.querySelectorAll(`.lv-${all.dataset.lv} .kid`)].map(c => c.dataset.id);
+    const on = ids.every(id => sel.has(id)); ids.forEach(id => on ? sel.delete(id) : sel.add(id)); renderKids();
+  });
+  let drag = null;
+  box.addEventListener('mousedown', e => {
+    if(e.button !== 0 || isUI(e.target)) return;
+    drag = { x:e.clientX, y:e.clientY, moved:false, remove:e.altKey, el:null, card:e.target.closest('.kid') };
+    e.preventDefault();
+  });
+  addEventListener('mousemove', e => {
+    if(!drag) return;
+    if(!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;   // 조금만 움직이면 클릭으로 봐요
+    if(!drag.moved){ drag.moved = true; drag.el = document.createElement('div'); drag.el.className = 'selbox'; document.body.appendChild(drag.el) }
+    const L = Math.min(e.clientX, drag.x), T = Math.min(e.clientY, drag.y), R = Math.max(e.clientX, drag.x), B = Math.max(e.clientY, drag.y);
+    Object.assign(drag.el.style, { left:L+'px', top:T+'px', width:(R-L)+'px', height:(B-T)+'px' });
+    box.querySelectorAll('.kid').forEach(c => {
+      const r = c.getBoundingClientRect();
+      c.classList.toggle(drag.remove ? 'unhit' : 'hit', r.left < R && r.right > L && r.top < B && r.bottom > T);
+    });
+    if(e.clientY > innerHeight - 40) scrollBy(0, 18); else if(e.clientY < 40) scrollBy(0, -18);   // 화면 끝에서는 자동으로 스크롤
+  });
+  addEventListener('mouseup', () => {
+    if(!drag) return;
+    const d = drag; drag = null;
+    if(!d.moved){ if(d.card) toggleSel(d.card.dataset.id); return }
+    d.el.remove();
+    box.querySelectorAll('.kid.hit, .kid.unhit').forEach(c => d.remove ? sel.delete(c.dataset.id) : sel.add(c.dataset.id));
+    renderKids();
+  });
+  addEventListener('keydown', e => {
+    if(document.querySelector('.modal.on') || e.target.closest('input, textarea, select')) return;
+    if(!box.offsetParent) return;   // 아동 현황 탭이 보일 때만
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a'){ e.preventDefault(); box.querySelectorAll('.kid').forEach(c => sel.add(c.dataset.id)); renderKids() }
+    else if(e.key === 'Escape' && sel.size){ sel.clear(); renderKids() }
+  });
+})();
 function quick(id, n){ const k=kidById(id); commit([addTx(id, n, n>0?'칭찬':'차감')], `${k.name} ${sign(n)} 달란트`) }
 function toggleSel(id){ sel.has(id) ? sel.delete(id) : sel.add(id); renderKids() }
 function selectAll(){ const all = D.kids.every(k=>sel.has(k.id)); D.kids.forEach(k => all ? sel.delete(k.id) : sel.add(k.id)); renderKids() }
@@ -751,7 +824,7 @@ function settleDone(){
 function openM(id){ document.querySelectorAll('.modal').forEach(m=>m.classList.toggle('on', m.id===id)) }
 function closeM(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); curKid = null }
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if(e.target===m) closeM() }));
-addEventListener('keydown', e => { if(e.key==='Escape') closeM() });
+addEventListener('keydown', e => { if(e.key==='Escape' && document.querySelector('.modal.on')){ e.stopImmediatePropagation(); closeM() } }, true);
 
 /* ====== 전체 그리기 ====== */
 function render(){
