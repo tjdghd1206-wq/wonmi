@@ -365,19 +365,6 @@
   <div class="row2"><button class="btn btn-p" style="flex:1" onclick="detailApply(1)">+ 지급</button><button class="btn btn-v" style="flex:1" onclick="detailApply(-1)">− 차감</button></div>
   <span class="lbl">최근 내역</span>
   <div class="hist" id="dHist"></div>
-  <div class="row2" style="margin-top:16px"><button class="btn btn-l" onclick="openKidForm(curKid)">명단 연결 바꾸기</button></div>
-</div></div>
-
-<!-- 아동 추가/수정 모달 -->
-<div class="modal" id="mKidForm"><div class="mbox" style="max-width:420px">
-  <button class="x" onclick="closeM()">×</button>
-  <h3 id="kfTitle">아동 추가</h3>
-  <form id="kidForm">
-    <label class="lbl" for="kfChild">아동 선택 <small style="color:var(--muted)">(아동 명단에서)</small></label>
-    <select class="in" id="kfChild" style="width:100%" required></select>
-    <p id="kfHelp" style="color:var(--muted);font-size:13px;margin-top:6px">이름·학년은 관리자 페이지의 <b>아동 명단</b>에서 바꿀 수 있어요.</p>
-    <button class="btn btn-p" style="width:100%;margin-top:18px">저장</button>
-  </form>
 </div></div>
 
 <!-- 상품 추가 모달 -->
@@ -512,7 +499,7 @@ function renderKids(){
   $('kids').innerHTML = list.length ? list.map(k => `
     <div class="kid ${sel.has(k.id)?'sel':''}">
       <input type="checkbox" class="chk" ${sel.has(k.id)?'checked':''} onchange="toggleSel('${k.id}')" aria-label="${esc(k.name)} 선택">
-      <span class="nm" onclick="openKid('${k.id}')">${esc(k.name)}${!k.childId && ROSTER.length ? ' <small style="color:#D98A00;font-size:11px;font-weight:700" title="더보기 → 명단 연결 바꾸기에서 아동 명단과 연결해 주세요">명단 연결 필요</small>' : ''}</span>
+      <span class="nm" onclick="openKid('${k.id}')">${esc(k.name)}</span>
       <div class="gr">${esc(k.grade)}</div>
       <div class="bal"><span class="coin">달</span><b>${fmt(balance(k.id))}</b><span>달란트</span></div>
       <div class="acts">
@@ -600,27 +587,6 @@ function syncRoster(){
   if(changed) save();
   if(unlocked){ render(); if(curKid) renderDetail() }
 }
-
-/* ====== 아동 추가/수정 ====== */
-let editKid = null;
-function openKidForm(id){
-  editKid = id || null; const k = id && kidById(id);
-  $('kfTitle').textContent = k ? '명단 연결 바꾸기' : '아동 추가';
-  const used = new Set(D.kids.filter(x => x.id !== editKid).map(x => x.childId).filter(Boolean));
-  const opts = ROSTER.filter(c => c.status !== '퇴소' && !used.has(c.id));
-  $('kfChild').innerHTML = opts.length
-    ? `<option value="">— 아동을 골라 주세요 —</option>` + opts.map(c => `<option value="${c.id}" ${k && k.childId === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.grade)})</option>`).join('')
-    : `<option value="">고를 수 있는 아동이 없어요</option>`;
-  $('kfHelp').innerHTML = ROSTER.length
-    ? (opts.length ? '이름·학년은 관리자 페이지의 <b>아동 명단</b>에서 바꿀 수 있어요.' : '명단의 아동이 모두 달란트에 추가돼 있어요. 새 아동은 관리자가 <b>아동 명단</b>에 먼저 등록해 주세요.')
-    : '아직 아동 명단이 비어 있어요. 관리자가 <b>관리자 페이지 → 👧 아동 명단</b>에서 먼저 등록해 주세요.';
-  openM('mKidForm'); setTimeout(()=>$('kfChild').focus(), 50);
-}
-$('kidForm').onsubmit = e => {
-  e.preventDefault();
-  const c = rosterById($('kfChild').value); if(!c) return toast('아동을 골라 주세요', false);
-  if(editKid){ Object.assign(kidById(editKid), {childId:c.id, name:c.name, grade:c.grade}); save(); closeM(); render(); openKid(editKid); return }
-};
 
 /* ====== 시장 ====== */
 let editItem = null, buyItem = null;
