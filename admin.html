@@ -608,7 +608,7 @@ $('kList').addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return;
   const k = kids.find(x => x.id === (b.dataset.kedit || b.dataset.kdel)); if(!k) return;
   if(b.dataset.kedit) return openKidForm(k);
-  if(!confirm(`${k.name} 아동을 명단에서 삭제할까요?\n달란트 기록은 그대로 남아요. 센터를 그만둔 경우에는 삭제 대신 '퇴소'로 바꾸는 걸 권해요.`)) return;
+  if(!confirm(`${k.name} 아동을 삭제할까요?\n달란트와 지급·사용 내역도 함께 지워지고 되돌릴 수 없어요.\n센터를 그만둔 경우에는 삭제 대신 '퇴소'로 바꾸면 달란트 기록이 남아요.`)) return;
   try{ await deleteDoc(doc(db, 'children', k.id)); toast('삭제했어요') }catch(err){ toast(errMsg(err)) }
 });
 

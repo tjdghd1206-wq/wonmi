@@ -365,7 +365,7 @@
   <div class="row2"><button class="btn btn-p" style="flex:1" onclick="detailApply(1)">+ 지급</button><button class="btn btn-v" style="flex:1" onclick="detailApply(-1)">− 차감</button></div>
   <span class="lbl">최근 내역</span>
   <div class="hist" id="dHist"></div>
-  <div class="row2" style="margin-top:16px"><button class="btn btn-l" onclick="openKidForm(curKid)">명단 연결 바꾸기</button><span style="flex:1"></span><button class="btn btn-d" onclick="deleteKid()">아동 삭제</button></div>
+  <div class="row2" style="margin-top:16px"><button class="btn btn-l" onclick="openKidForm(curKid)">명단 연결 바꾸기</button></div>
 </div></div>
 
 <!-- 아동 추가/수정 모달 -->
@@ -560,20 +560,12 @@ function detailApply(dir){
   commit([addTx(curKid, dir*n, reason)], `${k.name} ${reason} ${sign(dir*n)}`);
   $('dAmt').value=''; $('dReason').value='';
 }
-function deleteKid(){
-  const k = kidById(curKid);
-  const c = k.childId && rosterById(k.childId);
-  if(c && c.status !== '퇴소') return toast(`${k.name} 아동은 아동 관리에 재원으로 있어서 지워도 다시 생겨요. 아동 관리에서 퇴소로 바꾼 뒤 지워 주세요.`, false);
-  if(!confirm(`${k.name} 아동과 달란트 내역을 모두 지울까요?\n되돌릴 수 없어요.`)) return;
-  D.kids = D.kids.filter(x=>x.id!==k.id); D.tx = D.tx.filter(t=>t.kidId!==k.id); sel.delete(k.id);
-  save(); closeM(); render(); toast(`${k.name} 아동을 삭제했어요`, false);
-}
 
 /* ====== 아동 명단 (관리자 페이지에서 등록한 아동) ====== */
-let ROSTER = [], rosterLoaded = false;   // [{id, name, grade, status, ...}]
+let ROSTER = [], rosterLoaded = false, rosterFresh = false;   // [{id, name, grade, status, ...}]
 const rosterById = id => ROSTER.find(c => c.id === id);
-window.setRoster = list => {
-  rosterLoaded = true;
+window.setRoster = (list, fresh) => {
+  rosterLoaded = true; rosterFresh = !!fresh;
   ROSTER = list.sort((a,b) => GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade) || a.name.localeCompare(b.name,'ko'));
   syncRoster();
 };
@@ -588,6 +580,17 @@ function syncRoster(){
       if(same) same.childId = c.id;
       else D.kids.push({ id: 'c_' + c.id, childId: c.id, name: c.name, grade: c.grade });   // 아이디를 명단과 같게 해서 두 기기가 동시에 열어도 겹치지 않아요
       changed = true;
+    }
+    // 아동 관리에서 삭제된 아동은 달란트와 내역도 지워요 (서버에서 받은 명단일 때만: 잠깐 끊긴 동안의 빈 명단으로 지우지 않게)
+    if(rosterFresh){
+      const gone = D.kids.filter(k => k.childId && !rosterById(k.childId));
+      if(gone.length){
+        const ids = new Set(gone.map(k => k.id));
+        D.kids = D.kids.filter(k => !ids.has(k.id)); D.tx = D.tx.filter(t => !ids.has(t.kidId));
+        ids.forEach(id => sel.delete(id));
+        if(ids.has(curKid)){ curKid = null; closeM() }
+        changed = true;
+      }
     }
   }
   for(const k of D.kids){
@@ -842,7 +845,8 @@ let rosterUnsub = null;
 function startRoster(){
   if(rosterUnsub) return;
   rosterUnsub = onSnapshot(collection(db, 'children'),
-    snap => window.setRoster(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+    { includeMetadataChanges:true },
+    snap => window.setRoster(snap.docs.map(d => ({ id: d.id, ...d.data() })), !snap.metadata.fromCache),
     err => console.warn('아동 명단을 불러오지 못했어요', err));
 }
 
