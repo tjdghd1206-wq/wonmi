@@ -256,7 +256,6 @@
       <input class="in grow" id="q" placeholder="🔍 이름 검색">
       <select class="in" id="sort"><option value="name">이름순</option><option value="bal">달란트 많은 순</option><option value="grade">학년순</option></select>
       <button class="btn btn-l" onclick="selectAll()">전체 선택</button>
-      <button class="btn btn-v" onclick="openKidForm()">+ 아동 추가</button>
     </div>
     <div class="bar bulk hide" id="bulk">
       <b id="bulkN">0명 선택</b>
@@ -377,7 +376,6 @@
     <label class="lbl" for="kfChild">아동 선택 <small style="color:var(--muted)">(아동 명단에서)</small></label>
     <select class="in" id="kfChild" style="width:100%" required></select>
     <p id="kfHelp" style="color:var(--muted);font-size:13px;margin-top:6px">이름·학년은 관리자 페이지의 <b>아동 명단</b>에서 바꿀 수 있어요.</p>
-    <label class="lbl" for="kfStart">시작 달란트 <small style="color:var(--muted)">(추가할 때만)</small></label><input class="in" id="kfStart" type="number" value="0" style="width:100%">
     <button class="btn btn-p" style="width:100%;margin-top:18px">저장</button>
   </form>
 </div></div>
@@ -523,7 +521,7 @@ function renderKids(){
         <button class="more" onclick="openKid('${k.id}')">더보기</button>
       </div>
     </div>`).join('')
-    : `<div class="empty" style="grid-column:1/-1">${D.kids.length ? '검색 결과가 없어요' : '아직 등록된 아동이 없어요.<br>오른쪽 위 <b>+ 아동 추가</b>로 시작해 보세요!'}</div>`;
+    : `<div class="empty" style="grid-column:1/-1">${D.kids.length ? '검색 결과가 없어요' : '아직 아동이 없어요.<br>아동은 <b>아동 관리</b>에 등록하면 여기에 자동으로 생겨요.'}</div>`;
   $('bulk').classList.toggle('hide', !sel.size);
   $('bulkN').textContent = `${sel.size}명 선택`;
 }
@@ -564,21 +562,34 @@ function detailApply(dir){
 }
 function deleteKid(){
   const k = kidById(curKid);
+  const c = k.childId && rosterById(k.childId);
+  if(c && c.status !== '퇴소') return toast(`${k.name} 아동은 아동 관리에 재원으로 있어서 지워도 다시 생겨요. 아동 관리에서 퇴소로 바꾼 뒤 지워 주세요.`, false);
   if(!confirm(`${k.name} 아동과 달란트 내역을 모두 지울까요?\n되돌릴 수 없어요.`)) return;
   D.kids = D.kids.filter(x=>x.id!==k.id); D.tx = D.tx.filter(t=>t.kidId!==k.id); sel.delete(k.id);
   save(); closeM(); render(); toast(`${k.name} 아동을 삭제했어요`, false);
 }
 
 /* ====== 아동 명단 (관리자 페이지에서 등록한 아동) ====== */
-let ROSTER = [];   // [{id, name, grade, status, ...}]
+let ROSTER = [], rosterLoaded = false;   // [{id, name, grade, status, ...}]
 const rosterById = id => ROSTER.find(c => c.id === id);
 window.setRoster = list => {
+  rosterLoaded = true;
   ROSTER = list.sort((a,b) => GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade) || a.name.localeCompare(b.name,'ko'));
   syncRoster();
 };
-/* 명단에서 이름·학년이 바뀌면 달란트 쪽도 맞춰요 */
+/* 명단에서 이름·학년이 바뀌면 달란트 쪽도 맞추고, 아동 관리에 새로 등록된 아동(재원)은 달란트 0으로 자동 추가해요 */
 function syncRoster(){
   let changed = false;
+  if(window.cloudReady && rosterLoaded){
+    const linked = new Set(D.kids.map(k => k.childId).filter(Boolean));
+    for(const c of ROSTER){
+      if(c.status === '퇴소' || linked.has(c.id)) continue;
+      const same = D.kids.find(k => !k.childId && k.name === c.name);   // 예전에 직접 추가한 같은 이름 아동은 명단과 연결만 해요
+      if(same) same.childId = c.id;
+      else D.kids.push({ id: 'c_' + c.id, childId: c.id, name: c.name, grade: c.grade });   // 아이디를 명단과 같게 해서 두 기기가 동시에 열어도 겹치지 않아요
+      changed = true;
+    }
+  }
   for(const k of D.kids){
     const c = k.childId && rosterById(k.childId);
     if(c && (c.name !== k.name || c.grade !== k.grade)){ k.name = c.name; k.grade = c.grade; changed = true }
@@ -600,18 +611,12 @@ function openKidForm(id){
   $('kfHelp').innerHTML = ROSTER.length
     ? (opts.length ? '이름·학년은 관리자 페이지의 <b>아동 명단</b>에서 바꿀 수 있어요.' : '명단의 아동이 모두 달란트에 추가돼 있어요. 새 아동은 관리자가 <b>아동 명단</b>에 먼저 등록해 주세요.')
     : '아직 아동 명단이 비어 있어요. 관리자가 <b>관리자 페이지 → 👧 아동 명단</b>에서 먼저 등록해 주세요.';
-  $('kfStart').value = 0; $('kfStart').disabled = !!k;
   openM('mKidForm'); setTimeout(()=>$('kfChild').focus(), 50);
 }
 $('kidForm').onsubmit = e => {
   e.preventDefault();
   const c = rosterById($('kfChild').value); if(!c) return toast('아동을 골라 주세요', false);
   if(editKid){ Object.assign(kidById(editKid), {childId:c.id, name:c.name, grade:c.grade}); save(); closeM(); render(); openKid(editKid); return }
-  const k = {id:uid(), childId:c.id, name:c.name, grade:c.grade}; D.kids.push(k);
-  const st = Number($('kfStart').value); if(st) addTx(k.id, st, '시작 달란트');
-  save(); render();
-  openKidForm(null);   // 다음 아동을 바로 고를 수 있게 목록 새로 채우기
-  toast(`${c.name} 아동을 추가했어요 (계속 고를 수 있어요)`, false);
 };
 
 /* ====== 시장 ====== */
@@ -825,7 +830,7 @@ watchMember((user, profile, admin) => {
       : profile.status === 'pending' ? '<b>센터 승인을 기다리고 있어요.</b><br>승인되면 이용할 수 있어요.'
       : profile.status === 'rejected' ? '가입이 승인되지 않았어요. 센터에 문의해 주세요.'
       : '회원 구분이 <b>선생님</b>인 회원만 이용할 수 있어요.';
-    if(unsub){ unsub(); unsub = null } ready = false; synced = null;
+    if(unsub){ unsub(); unsub = null } ready = false; synced = null; window.cloudReady = false;
     if(rosterUnsub){ rosterUnsub(); rosterUnsub = null }
     return showGate('<b>선생님·관리자만 이용할 수 있어요.</b><br>' + why);
   }
@@ -885,7 +890,7 @@ function startCloud(){
     for(const [id, d] of Object.entries(docs)) if(id.startsWith('tx-'))
       for(const [tid, v] of Object.entries(d.t || {})) tx.push({ id:tid, kidId:v[0], amt:v[1], reason:v[2], at:v[3] });
     D.tx = tx.sort((a, b) => a.at - b.at);
-    fillDefaults(); synced = state();
+    fillDefaults(); synced = state(); window.cloudReady = true;   // 달란트 기록을 다 불러왔어요 (명단 자동 추가는 이 뒤에만)
     if(!snap.metadata.hasPendingWrites) syncMark('ok');
     if(!ready){ ready = true; showLock() }
     else if(unlocked){ render(); if(curKid) renderDetail() }
