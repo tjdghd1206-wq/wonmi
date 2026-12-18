@@ -406,12 +406,7 @@ const DEFAULT = {
     {id:'i3', emoji:'📒', name:'다꾸 스티커·노트', price:3000},
     {id:'i4', emoji:'🧸', name:'인형 키링', price:5000}
   ],
-  reasons: [
-    {label:'한 달 개근', amt:1000}, {label:'일주일 숙제 완료', amt:200},
-    {label:'책 1권 읽기', amt:100}, {label:'청소·정리 도움', amt:100},
-    {label:'친구 도움', amt:100}, {label:'발표·적극 참여', amt:100},
-    {label:'특별상', amt:1000}, {label:'약속 안 지킴', amt:-100}
-  ]
+  reasons: ['출석','휴대폰 제출','독서','인성교육','학습','프로그램','바른식사','기본생활','봉사'].map(label => ({ label, amt:100 }))   // 배점은 설정에서 바꿔요
 };
 function load(){
   try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s) }catch(e){ if(mem) return mem }
