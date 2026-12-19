@@ -532,10 +532,12 @@
   .diary .grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));border-top:1px solid var(--g-grid);border-left:1px solid var(--g-grid)}
   .diary .grid span{aspect-ratio:1/1;display:grid;place-items:center;border-right:1px solid var(--g-grid);border-bottom:1px solid var(--g-grid);font-family:'Gaegu',sans-serif;font-weight:700;font-size:17px;line-height:1}
   .diary small{display:block;text-align:right;margin-top:6px;font-size:11.5px;color:#9A8A86}
-  .gquick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);margin-top:36px;list-style:none;padding:0}
-  .gquick li+li{border-left:1px solid var(--line)}
-  .gquick a{display:block;padding:20px 0;text-align:center;font-size:15px;font-weight:700}
-  .gquick a:hover{background:var(--g-band);color:var(--pink)}
+  /* 바로 가기: 갤러리 아래, 바닥글 바로 위의 가는 띠 */
+  .gq-band{border-top:1px solid #EFE3E0;background:#FAF6F5}
+  .gquick{display:flex;justify-content:center;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+  .gquick li+li{border-left:1px solid #E6D9D5}
+  .gquick a{display:block;padding:18px 28px;font-size:14.5px;font-weight:700;color:#5A5055}
+  .gquick a:hover{color:#D9414E}
   /* G1: 새소식 · 후원 · 달력 */
   /* 달력: 메인처럼 납작하게. 마우스를 올려도 오늘(빨강) 글씨가 사라지지 않게 */
   .home .cal-h b{font-size:19px;color:#3A3236}
@@ -596,6 +598,14 @@
   .sec-head .eyebrow{display:none}
   .sec-head h2{font-size:24px;color:var(--ink);margin:0;font-weight:800}
   .sec-head p{margin:0;font-size:14px}
+  /* 활동 갤러리: 버튼 대신 제목 줄 오른쪽에 새소식처럼 '더보기 +' (선생님은 '사진 올리기'도) */
+  .sec-head .gal-more{margin:0 0 0 auto;display:flex;gap:16px;align-items:baseline}
+  .sec-head .gal-more a{font-size:13px;color:#888} .sec-head .gal-more a:hover{color:#D9414E}
+  .sec-head .gal-more .gal-up{background:none;border:0;color:#3A3236;font-weight:700}
+  .gallery .ph,.gallery a.ph{border-radius:6px}
+  .lock div{border-radius:8px;border:1px solid #EFE3E0;box-shadow:0 12px 30px rgba(58,50,54,.10)}
+  .lock h3{font-size:19px;font-weight:800;color:#3A3236;margin:0}
+  .lock .btn{background:#3A3236;border-radius:6px;box-shadow:none} .lock .btn:hover{background:#D9414E}
   .box,.sup,.card,.prog,.step,.tl,.gal-wrap,.map{box-shadow:none!important}
   .box{border:1px solid var(--line);border-radius:6px}
   :root{--radius:6px}
@@ -624,8 +634,9 @@
   @media (max-width:900px){
     .g-hero .wrap{grid-template-columns:1fr;padding-top:28px;padding-bottom:34px}
     .diary{transform:none;max-width:520px;width:100%;margin:0 auto}
-    .gquick{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .gquick li:nth-child(4){border-left:0} .gquick li:nth-child(n+4){border-top:1px solid var(--line)}
+    .gquick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 0}
+    .gquick li:nth-child(4){border-left:0}
+    .gquick a{padding:11px 0;text-align:center;font-size:14px}
     .g-main{grid-template-columns:minmax(0,1fr)}
     .ubar .uloc{display:none}
   }
@@ -747,26 +758,29 @@
         </div>
       </div>
     </div>
-    <ul class="gquick" aria-label="바로 가기">
-      <li><a href="center.html#guide">이용 상담</a></li><li><a href="board.html#notice">공지사항</a></li><li><a href="board.html#newsletter">소식지</a></li>
-      <li><a href="board.html#schedule">월간 일정</a></li><li><a href="board.html#gallery">활동 갤러리</a></li><li><a href="center.html#location">오시는 길</a></li>
-    </ul>
   </div>
 </div>
 
 <section id="gallery" class="alt">
   <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>활동 갤러리</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p></div>
+    <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>활동 갤러리</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p><div class="gal-more"><a class="gal-up hide" data-role="teacher" href="board.html#gallery/write">사진 올리기</a><a href="board.html#gallery">더보기 +</a></div></div>
     <div class="gal-wrap locked" id="galWrap">
       <div class="gallery" id="homeGallery">
         <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
         <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
       </div>
-      <div class="lock"><div><h3 class="cute" style="font-size:24px;color:var(--purple)">🔒 회원 전용</h3><p>로그인하면 활동 사진을 볼 수 있어요</p><button class="btn btn-main" onclick="openAuth('login')">로그인</button></div></div>
+      <div class="lock"><div><h3>회원 전용</h3><p>로그인하면 활동 사진을 볼 수 있어요</p><button class="btn btn-main" onclick="openAuth('login')">로그인</button></div></div>
     </div>
-    <div class="gal-more"><a class="btn btn-main" href="board.html#gallery">📷 갤러리 전체 보기</a><a class="btn gal-up hide" data-role="teacher" href="board.html#gallery/write">+ 사진 올리기</a></div>
   </div>
 </section>
+
+<!-- 바로 가기: 맨 아래 가는 띠 -->
+<nav class="gq-band"><div class="wrap">
+  <ul class="gquick" aria-label="바로 가기">
+    <li><a href="center.html#guide">이용 상담</a></li><li><a href="board.html#notice">공지사항</a></li><li><a href="board.html#newsletter">소식지</a></li>
+    <li><a href="board.html#schedule">월간 일정</a></li><li><a href="board.html#gallery">활동 갤러리</a></li><li><a href="center.html#location">오시는 길</a></li>
+  </ul>
+</div></nav>
 
 <footer>
   <div class="wrap">
