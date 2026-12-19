@@ -245,7 +245,64 @@
   .card:hover{transform:none;border-color:#D9414E}
   .card:hover b{color:#D9414E}
   .more{border-radius:6px}
+  /* 버튼: 메인처럼 납작하게 */
+  .btn{border-radius:6px;font-size:14.5px;padding:10px 20px}
+  .btn-main{background:#D9414E} .btn-main:hover{background:#C1323F} .btn-main:disabled{background:#EDB4B9}
+  .btn-dk{background:#3A3236;color:#fff} .btn-dk:hover{background:#D9414E}
+  .btn-l{border:1px solid #DDD0CC;color:#3A3236} .btn-l:hover{border-color:#3A3236}
+  .btn-red{border:1px solid #F2C5C8;color:#D9414E} .btn-red:hover{border-color:#D9414E}
+  .gatebox{border-radius:6px!important;padding:64px 20px}
+  .gatebox h3{color:#3A3236;font-size:22px}
+  /* 글 보기: 기관 게시판처럼 — 진한 윗줄, 제목, 글쓴이·날짜 줄, 본문 */
+  .post{border-top:2px solid #3A3236;padding:0}
+  .pcat{display:inline-block;margin:22px 0 6px;font-size:14px;font-weight:800;color:#D9414E}
+  .pcat:hover{text-decoration:underline}
+  .post h2{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.4;color:#3A3236}
+  .post h2 .tag.pin{font-size:15px;vertical-align:4px!important}
+  .post .meta{display:flex;gap:22px;flex-wrap:wrap;margin:12px 0 0;padding:12px 0;border-top:1px solid #EFE3E0;border-bottom:1px solid #EFE3E0;font-size:14px;color:#3A3236}
+  .post .meta em{font-style:normal;color:#8A7F84;margin-right:8px}
+  .post .body{padding:30px 0 40px;min-height:180px}
+  .post .rich img{border-radius:4px}
+  .atts{border-top:1px solid #EFE3E0;padding:16px 0 0;margin-top:0}
+  .atts h4{color:#3A3236;font-size:14px}
+  .att{border:1px solid #EFE3E0;border-radius:4px;padding:11px 14px}
+  .att:hover{border-color:#3A3236} .att .dl{font-size:13px;font-weight:700;color:#D9414E;white-space:nowrap}
+  .acts{display:flex;gap:8px;margin-top:0;padding-top:18px;border-top:2px solid #3A3236}
+  .acts .sp{flex:1}
+  .rich blockquote{border-left-color:#D9414E;background:#FAF6F5;border-radius:0}
+  .rich a,.post .body a{color:#D9414E}
+  /* 글쓰기 */
+  .form{padding:0}
+  .form .bhead{margin-bottom:20px}
+  .in{border:1px solid #DDD0CC;border-radius:4px}
+  .in:focus{border-color:#3A3236}
+  .ttl{font-size:18px;padding:13px 16px}
+  .chk small,.fld label small{font-weight:400;color:#8A7F84}
+  .fld label{color:#3A3236}
+  .ed{border:1px solid #DDD0CC;border-radius:4px}
+  .ed:focus-within{border-color:#3A3236}
+  .tb{background:#FAF6F5;border-bottom:1px solid #DDD0CC;border-radius:4px 4px 0 0}
+  .tb button,.tb select{border-radius:4px}
+  .tb select{border:1px solid #DDD0CC}
+  .tb button:hover{background:#EFE3E0}
+  .tb .tb-photo{background:#3A3236;color:#fff;font-size:14px}
+  .tb .tb-photo:hover{background:#D9414E;filter:none}
+  .tb .cA{border-bottom-color:#D9414E}
+  .edit:empty::before,.edit:has(> p:only-child > br:only-child)::before{color:#A3989C}
+  .edit.on{background:#FFF6F5}
+  .drop{border:1px dashed #CDBFBB;border-radius:4px;background:#FAF6F5}
+  .drop.on{border-color:#D9414E;background:#FFF6F5}
+  .drop b{color:#D9414E}
+  .flist div{border-radius:4px;background:#FAF6F5}
+  .tlist div{border-radius:4px}
+  .bar{border-radius:0;height:6px} .bar i{background:#D9414E}
+  .msg{color:#D9414E}
+  .facts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;padding-top:18px;border-top:2px solid #3A3236}
+  .facts .btn{min-width:110px}
   @media (max-width:767px){
+    .post h2{font-size:21px}
+    .post .meta{gap:14px}
+    .facts .btn{flex:1}
     .bhead h2{font-size:21px}
     .lhead{display:none}
     .list a.row{padding:13px 4px}
@@ -350,7 +407,7 @@ function gateView(b, writing){
     : writing && B.adminOnly ? '관리자만 글을 쓸 수 있어요.'
     : b === 'gallery' ? (me.profile && me.profile.status === 'pending' ? '센터 승인 후 볼 수 있어요. 조금만 기다려 주세요.' : '승인된 회원만 볼 수 있어요.')
     : '선생님·관리자만 이용할 수 있어요.';
-  V.innerHTML = `<div class="panel gatebox"><h3>🔒 ${B.name}</h3><p>${why}</p>${!me.user ? '<a class="btn btn-main" href="index.html?login=1">로그인하기</a>' : ''}</div>`;
+  V.innerHTML = `<div class="panel gatebox"><h3>${B.name}</h3><p>${why}</p>${!me.user ? '<a class="btn btn-main" href="index.html?login=1">로그인하기</a>' : ''}</div>`;
 }
 
 /* ---------- 목록 ---------- */
@@ -399,14 +456,14 @@ async function postView(b, id){
   if(!p){ V.innerHTML = `<a class="back" href="#${b}">← 목록으로</a><div class="panel empty">글을 찾을 수 없어요.</div>`; return }
   const imgs = p.images || [], files = p.files || [];
   V.innerHTML = `
-    <a class="back" href="#${b}">← ${BOARDS[b].name} 목록</a>
-    <article class="panel post">
+    <article class="post">
+      <a class="pcat" href="#${b}">${BOARDS[b].name}</a>
       <h2>${p.pinned ? '<span class="tag pin" style="vertical-align:6px">중요</span>' : ''}${esc(p.title)}</h2>
-      <div class="meta">${esc(p.authorName)} · ${fmtDate(p.createdAt, true)}${p.updatedAt ? ' · 수정됨' : ''}</div>
+      <div class="meta"><span><em>글쓴이</em>${esc(p.authorName)}</span><span><em>날짜</em>${fmtDate(p.createdAt, true)}${p.updatedAt ? ' (수정됨)' : ''}</span></div>
       <div class="body rich" id="pBody">${sanitizeHTML(p.html || legacyHTML(p))}</div>
-      ${files.length ? `<div class="atts"><h4>첨부 파일 ${files.length}개</h4>${files.map((f, i) => `<button class="att" data-f="${i}"><span>${fileIcon(f.name)}</span><span class="nm">${esc(f.name)}</span><span class="sz">${fmtSize(f.size)} · 받기 ⬇</span></button>`).join('')}</div>` : ''}
-      ${canEdit(b, p) ? `<div class="acts"><a class="btn btn-l" href="#${b}/edit/${p.id}">수정</a><button class="btn btn-red" id="delBtn">삭제</button></div>` : ''}
-    </article>`;
+      ${files.length ? `<div class="atts"><h4>첨부 파일 ${files.length}개</h4>${files.map((f, i) => `<button class="att" data-f="${i}"><span>${fileIcon(f.name)}</span><span class="nm">${esc(f.name)}</span><span class="sz">${fmtSize(f.size)}</span><span class="dl">내려받기</span></button>`).join('')}</div>` : ''}
+    </article>
+    <div class="acts"><a class="btn btn-dk" href="#${b}">목록</a><span class="sp"></span>${canEdit(b, p) ? `<a class="btn btn-l" href="#${b}/edit/${p.id}">수정</a><button class="btn btn-red" id="delBtn">삭제</button>` : ''}</div>`;
   // 글 속 사진은 하나씩 불러와요
   fillImages($('pBody'), imgs);
   V.onclick = async e => {
@@ -440,14 +497,13 @@ const MARKS  = ['#FFF3A3', '#FFD6E2', '#E3D6F7', '#D3F2E2', '#D6E8FF'];
 function formHTML(b, p){
   const gal = b === 'gallery';
   return `
-    <a class="back" href="#${b}${p ? '/' + p.id : ''}">← 취소</a>
-    <form class="panel form" id="wf">
-      <h2 style="color:var(--purple);font-size:26px;margin-bottom:18px">${p ? '✏️ 글 수정' : gal ? '📷 활동 사진 올리기' : '✏️ ' + BOARDS[b].name + ' 글쓰기'}</h2>
+    <form class="form" id="wf">
+      <div class="bhead"><div><h2>${p ? BOARDS[b].name + ' 글 수정' : gal ? '활동 사진 올리기' : BOARDS[b].name + ' 글쓰기'}</h2></div></div>
       <div class="fld"><input class="in ttl" id="wTitle" maxlength="100" required placeholder="제목을 입력해 주세요" value="${p ? esc(p.title) : ''}"></div>
-      ${b === 'notice' ? `<label class="chk"><input type="checkbox" id="wPin" ${p && p.pinned ? 'checked' : ''}> 📌 중요 공지 (목록 맨 위에 보여요)</label>` : ''}
+      ${b === 'notice' ? `<label class="chk"><input type="checkbox" id="wPin" ${p && p.pinned ? 'checked' : ''}> 중요 공지로 올리기 <small>(목록 맨 위에 보여요)</small></label>` : ''}
       <div class="ed">
         <div class="tb" id="tb">
-          <button type="button" class="tb-photo" data-c="photo" title="사진 넣기">📷 사진</button>
+          <button type="button" class="tb-photo" data-c="photo" title="사진 넣기">사진 넣기</button>
           <span class="sep"></span>
           <select data-c="block" title="문단 모양" aria-label="문단 모양">
             <option value="P">본문</option><option value="H2">큰 제목</option><option value="H3">소제목</option><option value="BLOCKQUOTE">인용구</option>
@@ -477,19 +533,19 @@ function formHTML(b, p){
           <button type="button" data-c="undo" title="되돌리기">↶</button>
           <button type="button" data-c="redo" title="다시 하기">↷</button>
         </div>
-        <div class="edit rich" id="wEd" contenteditable="true" data-ph="${gal ? '활동 이야기를 적고, 📷 사진 버튼으로 글 사이사이에 사진을 넣어 보세요.' : '내용을 입력해 주세요. 📷 사진 버튼으로 글 사이에 사진을 넣을 수 있어요.'}"></div>
+        <div class="edit rich" id="wEd" contenteditable="true" data-ph="${gal ? '활동 이야기를 적고, 「사진 넣기」로 글 사이사이에 사진을 넣어 보세요.' : '내용을 입력해 주세요. 「사진 넣기」로 글 사이에 사진을 넣을 수 있어요.'}"></div>
         <input type="file" id="wImg" class="hide" multiple accept="image/*">
       </div>
       <p class="help">사진은 끌어다 놓거나 붙여 넣어도 돼요. 한 글에 최대 ${MAX_IMAGES}장, 올릴 때 알맞은 크기로 줄여져요.${gal ? ' 갤러리 사진은 승인된 회원만 볼 수 있어요.' : ''}</p>
-      ${gal ? '' : p ? ((p.files || []).length ? `<p class="help" style="margin-top:10px">📎 첨부 파일 ${p.files.length}개는 그대로 유지돼요.</p>` : '') : `
-      <div class="fld" style="margin-top:18px"><label>📎 첨부 파일 (선택 · 최대 ${MAX_FILES}개, 파일당 10MB)</label>
+      ${gal ? '' : p ? ((p.files || []).length ? `<p class="help" style="margin-top:10px">첨부 파일 ${p.files.length}개는 그대로 유지돼요.</p>` : '') : `
+      <div class="fld" style="margin-top:18px"><label>첨부 파일 <small>(선택 · 최대 ${MAX_FILES}개, 파일당 10MB)</small></label>
         <div class="drop" id="drop"><b>여기를 눌러 파일을 고르거나</b> 끌어다 놓으세요</div>
         <input type="file" id="wFile" class="hide" multiple>
         <div class="flist" id="picked"></div>
       </div>`}
       <div class="bar hide" id="bar"><i></i></div>
       <div class="msg" id="wMsg"></div>
-      <button class="btn btn-main" id="wBtn" style="width:100%">${p ? '수정 저장' : '등록'}</button>
+      <div class="facts"><a class="btn btn-l" href="#${b}${p ? '/' + p.id : ''}">취소</a><button class="btn btn-main" id="wBtn">${p ? '수정 저장' : '등록'}</button></div>
     </form>`;
 }
 
