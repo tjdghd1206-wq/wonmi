@@ -221,6 +221,35 @@
   .hdr-r{display:flex;align-items:center;gap:6px}
   .ubar-r{display:flex;gap:18px;white-space:nowrap;align-items:center}
   main{padding-top:36px}
+  /* 게시판 목록: 메인 '새소식'처럼 — 왼쪽 제목 + 진한 밑줄, 납작한 줄 목록 */
+  .bhead{align-items:flex-end;margin-bottom:0;padding-bottom:12px;border-bottom:2px solid #3A3236}
+  .bhead h2{font-size:24px;font-weight:800;color:#3A3236;letter-spacing:-.5px}
+  .bhead p{font-size:13.5px;color:#8A7F84;margin-top:4px}
+  .btn.bwrite{background:#3A3236;color:#fff;border-radius:6px;padding:9px 18px;font-size:14px}
+  .btn.bwrite:hover{background:#D9414E}
+  .lhead{display:grid;grid-template-columns:1fr 110px 100px;gap:12px;padding:10px 22px;background:#FAF6F5;border-bottom:1px solid #EFE3E0;font-size:13px;font-weight:700;color:#8A7F84}
+  .lhead span+span{text-align:right}
+  .panel.list{border:0!important;border-radius:0!important;border-top:0!important}
+  .list a.row{padding:15px 22px;border-bottom:1px solid #EFE3E0}
+  .list a.row:last-child{border-bottom:1px solid #EFE3E0}
+  .list a.row:hover{background:#FFF7F5}
+  .list a.row:hover .t{color:#D9414E}
+  .list .t{font-size:15.5px;font-weight:500;color:#3A3236}
+  .list .row.pin{background:#FFFAF2}
+  .tag{border-radius:3px;font-size:11px;padding:1px 6px}
+  .tag.pin{background:none;color:#D9414E;padding:0;font-size:14px;margin-right:10px;vertical-align:0}
+  .tag.new{background:#D9414E;color:#fff;margin:0 0 0 6px;padding:0 4px;font-size:10px;vertical-align:2px}
+  .clip{color:#A3989C;font-size:12.5px;margin-left:8px}
+  .grid{margin-top:22px}
+  .card{border-radius:6px;border-width:1px}
+  .card:hover{transform:none;border-color:#D9414E}
+  .card:hover b{color:#D9414E}
+  .more{border-radius:6px}
+  @media (max-width:767px){
+    .bhead h2{font-size:21px}
+    .lhead{display:none}
+    .list a.row{padding:13px 4px}
+  }
   @media (max-width:1200px){ .gnb>li>a{padding:0 14px;font-size:16px} .gnb>li>a::after{left:14px;right:14px} }
   @media (max-width:1023px){ .gnb,.hdr-r{display:none} .burger{display:block} .nav{height:70px} .brand img{height:50px} .wrap{padding:0 24px} }
   @media (max-width:767px){ .ubar .uloc{display:none} .wrap{padding:0 18px} }
@@ -328,8 +357,9 @@ function gateView(b, writing){
 async function listView(b){
   const B = BOARDS[b];
   V.innerHTML = `
-    <div class="bhead"><div><h2>${B.icon} ${B.name}</h2><p>${B.who}</p></div>
-      ${canWrite(b) ? `<a class="btn btn-main" href="#${b}/write">✏️ ${b === 'gallery' ? '사진 올리기' : '글쓰기'}</a>` : ''}</div>
+    <div class="bhead"><div><h2>${B.name}</h2><p>${B.who}</p></div>
+      ${canWrite(b) ? `<a class="btn bwrite" href="#${b}/write">${b === 'gallery' ? '사진 올리기' : '글쓰기'}</a>` : ''}</div>
+    ${b === 'gallery' ? '' : '<div class="lhead" aria-hidden="true"><span>제목</span><span>글쓴이</span><span>날짜</span></div>'}
     <div id="items" class="${b === 'gallery' ? 'grid' : 'panel list'}"><div class="empty" style="grid-column:1/-1">불러오는 중…</div></div>
     <button class="btn btn-l more hide" id="moreBtn">더 보기</button>`;
   let last = null, first = true;
@@ -352,7 +382,7 @@ async function listView(b){
 function row(b, p){
   const n = (p.files || []).length, ni = (p.images || []).length;
   return `<a class="row${p.pinned ? ' pin' : ''}" href="#${b}/${p.id}">
-    <span class="t">${p.pinned ? '<span class="tag pin">중요</span>' : ''}${isNew(p.createdAt) ? '<span class="tag new">N</span>' : ''}${esc(p.title)}${ni ? `<span class="clip">📷${ni}</span>` : ''}${n ? `<span class="clip">📎${n}</span>` : ''}</span>
+    <span class="t">${p.pinned ? '<span class="tag pin">중요</span>' : ''}${esc(p.title)}${isNew(p.createdAt) ? '<span class="tag new" title="새 글">N</span>' : ''}${ni ? `<span class="clip">사진 ${ni}</span>` : ''}${n ? `<span class="clip">파일 ${n}</span>` : ''}</span>
     <span class="ms"><span class="m au">${esc(p.authorName)}</span></span><span class="m">${fmtDate(p.createdAt)}</span></a>`;
 }
 function galleryCard(b, p){
@@ -695,7 +725,7 @@ document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click
 addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
-<script type="module" src="profile.js?v=4"></script>
+<script type="module" src="profile.js?v=5"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=3"></script>
 </body>

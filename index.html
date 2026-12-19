@@ -634,7 +634,7 @@
             <a href="talent.html">관리 페이지</a>
             <div class="ddsep"></div>
           </div>
-          <button onclick="ddClose();showMyInfo()">내 정보</button>
+          <a href="me.html">내 정보</a>
           <button class="out" onclick="ddClose();logout()">로그아웃</button>
         </div>
       </div></span></div></div>
@@ -660,7 +660,7 @@
   <div class="drawer-head">
     <button class="close" onclick="drawer(false)" aria-label="닫기">×</button>
     <div data-auth="out"><p>로그인하고 센터 소식을 받아 보세요</p><div class="row"><button onclick="openAuth()">로그인</button><button class="ghost" onclick="openSignup()">회원가입</button></div></div>
-    <div data-auth="in" class="hide"><p><b class="uname"></b>님, 반가워요!</p><div class="row"><button onclick="showMyInfo()">내 정보</button><button class="ghost" onclick="logout()">로그아웃</button></div></div>
+    <div data-auth="in" class="hide"><p><b class="uname"></b>님, 반가워요!</p><div class="row"><button onclick="location.href='me.html'">내 정보</button><button class="ghost" onclick="logout()">로그아웃</button></div></div>
   </div>
   <ul class="dmenu">
     <li><button>센터소개</button><div class="dsub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
@@ -1100,7 +1100,7 @@ let wantMe = new URLSearchParams(location.search).has('me');
 watchMember((user, profile, admin) => {
   me = { user, profile, admin }; renderAuth(); loadHomeGallery((!!profile && profile.status === 'approved') || admin);
   // 다른 페이지 프로필 메뉴의 '내 정보'에서 왔을 때 (index.html?me=1)
-  if(wantMe && user){ wantMe = false; history.replaceState(null, '', location.pathname); showMyInfo() }
+  if(wantMe){ location.replace('me.html'); return }   // 예전 주소(index.html?me=1)로 오면 내 정보 페이지로
   // 로그인은 됐는데 회원 정보가 없는 경우: 네이버 첫 가입, 또는 이메일 가입 중 저장이 끝나지 않은 계정
   // (관리자는 회원 정보 없이도 관리자일 수 있어서 빼요. 가입하는 중에는 기다려요)
   if(user && !profile && !admin && !naverBusy && !signingUp && $id('fJoin').classList.contains('hide')) openJoin();

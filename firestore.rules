@@ -175,7 +175,7 @@ service cloud.firestore {
         && (!('manual' in request.resource.data) || request.resource.data.manual is bool)
         && (!('manualAt' in request.resource.data) || request.resource.data.manualAt is timestamp)
         && (!('away' in request.resource.data) || request.resource.data.away is bool);
-      allow delete: if isAdmin();   // 회원을 완전히 삭제할 때
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);   // 회원을 완전히 삭제할 때, 회원 탈퇴
     }
     // 대화방: 그 방 사람만 보고, 선생님·관리자가 만들어요
     match /rooms/{rid} {
@@ -256,7 +256,9 @@ service cloud.firestore {
       allow create: if (signedIn() && p.matches('01[0-9]{8,9}')
           && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid)
         || isAdmin();
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin();
+      // 지우기: 관리자, 또는 회원 탈퇴할 때 본인 번호 표시
+      allow delete: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
     }
 
     match /users/{uid} {
@@ -300,7 +302,7 @@ service cloud.firestore {
             && request.resource.data.name is string
             && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20);
 
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);   // 관리자, 또는 회원 탈퇴
     }
   }
 }

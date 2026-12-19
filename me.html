@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 정보 · 원미지역아동센터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--pink:#F2606A;--coral:#FF8A80;--rose:#FFEDEA;--purple:#4A3B42;--purple2:#B655AC;--lavender:#FDEAF1;--ink:#3A3236;--muted:#7A6F74;--bg:#FFFAF7;--line:#F3E6E3}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{color:var(--ink);line-height:1.65;word-break:keep-all;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  button,input{font:inherit;color:inherit}
+  .hide{display:none!important}
+</style>
+<link rel="stylesheet" href="theme.css?v=6">
+<style>
+  /* 머리(분홍 띠·메뉴)는 메인·센터 안내와 같은 모양 */
+  .gnb,.dmenu{list-style:none;margin:0;padding:0}
+  .gnb a,.dmenu a,.sub a{text-decoration:none;color:inherit}
+  :root{--wrap:1240px}
+  body{background:#fff}
+  .wrap{max-width:var(--wrap);padding:0 32px}
+  header .wrap{max-width:var(--wrap)}
+  /* ===== 헤더 / GNB ===== */
+  header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(190,90,90,.05)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:84px}
+  .brand img{height:60px;width:auto;display:block;border-radius:12px}
+  .gnb{display:flex;height:100%}
+  .gnb>li{position:relative;height:100%}
+  .gnb>li>a{display:flex;align-items:center;height:100%;padding:0 26px;font-weight:700;font-size:17px;position:relative}
+  .gnb>li>a::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--pink);transform:scaleX(0);transition:.2s}
+  .gnb>li:hover>a{color:var(--pink)}
+  .gnb>li:hover>a::after{transform:scaleX(1)}
+  .sub{position:absolute;top:100%;left:50%;transform:translate(-50%,8px);min-width:170px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 16px 36px rgba(190,90,90,.14);opacity:0;visibility:hidden;transition:.18s}
+  .gnb>li:hover .sub{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .sub a{display:block;padding:9px 14px;border-radius:9px;font-size:15px;white-space:nowrap}
+  .sub a:hover{background:var(--rose);color:var(--pink)}
+  .burger{display:none;background:none;border:0;font-size:28px;color:var(--purple);padding:6px}
+
+  /* ===== 모바일 드로어 ===== */
+  .dim{position:fixed;inset:0;background:rgba(46,36,64,.45);z-index:90;opacity:0;visibility:hidden;transition:.2s}
+  .dim.on{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#fff;z-index:100;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .drawer-head{background:linear-gradient(135deg,var(--pink),var(--purple2));color:#fff;padding:24px}
+  .drawer-head .close{position:absolute;top:12px;right:14px;background:none;border:0;color:#fff;font-size:26px}
+  .drawer-head p{font-size:15px;margin-bottom:12px}
+  .drawer-head .row{display:flex;gap:8px}
+  .drawer-head .row button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:700;background:#fff;color:var(--purple)}
+  .drawer-head .row button.ghost{background:rgba(255,255,255,.2);color:#fff}
+  .dmenu{overflow-y:auto;flex:1}
+  .dmenu>li>button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 24px;font-weight:700;font-size:16px;display:flex;justify-content:space-between}
+  .dmenu>li>button::after{content:"+";color:var(--pink)}
+  .dmenu>li.open>button::after{content:"−"}
+  .dmenu .dsub{display:none;background:var(--bg);padding:6px 0}
+  .dmenu li.open .dsub{display:block}
+  .dmenu .dsub a{display:block;padding:10px 36px;font-size:15px;color:var(--muted)}
+  .gnb{flex:1;justify-content:center}
+  .gnb>li>a::after{height:3px;border-radius:0}
+  .hdr-r{display:flex;align-items:center;gap:6px}
+  .ubar-r{display:flex;gap:18px;white-space:nowrap;align-items:center}
+  main{padding-top:36px}
+  /* 게시판 목록: 메인 '새소식'처럼 — 왼쪽 제목 + 진한 밑줄, 납작한 줄 목록 */
+  .bhead{align-items:flex-end;margin-bottom:0;padding-bottom:12px;border-bottom:2px solid #3A3236}
+  .bhead h2{font-size:24px;font-weight:800;color:#3A3236;letter-spacing:-.5px}
+  .bhead p{font-size:13.5px;color:#8A7F84;margin-top:4px}
+  .btn.bwrite{background:#3A3236;color:#fff;border-radius:6px;padding:9px 18px;font-size:14px}
+  .btn.bwrite:hover{background:#D9414E}
+  .lhead{display:grid;grid-template-columns:1fr 110px 100px;gap:12px;padding:10px 22px;background:#FAF6F5;border-bottom:1px solid #EFE3E0;font-size:13px;font-weight:700;color:#8A7F84}
+  .lhead span+span{text-align:right}
+  .panel.list{border:0!important;border-radius:0!important;border-top:0!important}
+  .list a.row{padding:15px 22px;border-bottom:1px solid #EFE3E0}
+  .list a.row:last-child{border-bottom:1px solid #EFE3E0}
+  .list a.row:hover{background:#FFF7F5}
+  .list a.row:hover .t{color:#D9414E}
+  .list .t{font-size:15.5px;font-weight:500;color:#3A3236}
+  .list .row.pin{background:#FFFAF2}
+  .tag{border-radius:3px;font-size:11px;padding:1px 6px}
+  .tag.pin{background:none;color:#D9414E;padding:0;font-size:14px;margin-right:10px;vertical-align:0}
+  .tag.new{background:#D9414E;color:#fff;margin:0 0 0 6px;padding:0 4px;font-size:10px;vertical-align:2px}
+  .clip{color:#A3989C;font-size:12.5px;margin-left:8px}
+  .grid{margin-top:22px}
+  .card{border-radius:6px;border-width:1px}
+  .card:hover{transform:none;border-color:#D9414E}
+  .card:hover b{color:#D9414E}
+  .more{border-radius:6px}
+  @media (max-width:767px){
+    .bhead h2{font-size:21px}
+    .lhead{display:none}
+    .list a.row{padding:13px 4px}
+  }
+  @media (max-width:1200px){ .gnb>li>a{padding:0 14px;font-size:16px} .gnb>li>a::after{left:14px;right:14px} }
+  @media (max-width:1023px){ .gnb,.hdr-r{display:none} .burger{display:block} .nav{height:70px} .brand img{height:50px} .wrap{padding:0 24px} }
+  @media (max-width:767px){ .ubar .uloc{display:none} .wrap{padding:0 18px} }
+</style>
+<link rel="stylesheet" href="subnav.css?v=1">
+<style>
+  .mewrap{max-width:720px}
+  .mh{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:2px solid #3A3236}
+  .mh h2{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .mh a{font-size:13.5px;color:#8A7F84} .mh a:hover{color:#D9414E}
+  .info{display:grid;grid-template-columns:130px 1fr;border-bottom:1px solid #EFE3E0}
+  .info>*{padding:14px 4px;border-top:1px solid #EFE3E0} .info>*:nth-child(-n+2){border-top:0}
+  .info dt{color:#8A7F84;font-size:14px;font-weight:700} .info dd{font-weight:700}
+  .st-approved{color:#2E7D5B} .st-pending{color:#B86E00} .st-rejected{color:#D9414E}
+  .rbadge{font-size:12px;color:#D9414E;margin-left:6px}
+  .blk{margin-top:44px}
+  .blk h3{font-size:17px;font-weight:800;padding-bottom:10px;border-bottom:1px solid #3A3236;margin-bottom:16px}
+  .row2{display:flex;gap:8px;flex-wrap:wrap}
+  .in{flex:1;min-width:200px;border:1px solid #DDD0CC;border-radius:6px;padding:11px 14px;font-size:15px;background:#fff}
+  .in:focus{outline:2px solid #F2A9A6;border-color:#E9505C}
+  .b{border:0;border-radius:6px;padding:11px 20px;font-weight:700;font-size:14.5px;cursor:pointer;white-space:nowrap}
+  .b.dk{background:#3A3236;color:#fff} .b.dk:hover{background:#D9414E}
+  .b.ln{background:#fff;border:1px solid #DDD0CC} .b.ln:hover{border-color:#3A3236}
+  .b.red{background:#D9414E;color:#fff} .b.red:disabled{background:#EDB4B9;cursor:default}
+  .msg{font-size:13.5px;margin-top:8px;min-height:1.2em;color:#D9414E} .msg.ok{color:#2E7D5B}
+  .note{font-size:13.5px;color:#8A7F84;margin-top:10px}
+  .links{display:flex;gap:16px;margin-top:14px;font-size:14px} .links a{color:#8A7F84;text-decoration:underline}
+  .wd summary{cursor:pointer;color:#8A7F84;font-size:14px;font-weight:700;list-style:none;display:inline-block}
+  .wd summary::-webkit-details-marker{display:none}
+  .wd summary::after{content:" ▾"} .wd[open] summary::after{content:" ▴"}
+  .wdbox{margin-top:14px;border:1px solid #F2C5C8;background:#FFF6F5;border-radius:6px;padding:20px}
+  .wdbox ul{margin:8px 0 14px 18px;font-size:14px;line-height:1.8}
+  .wdbox label.ck{display:flex;gap:8px;align-items:center;font-size:14.5px;font-weight:700;margin:12px 0}
+  .wdbox .in{width:100%;margin-bottom:10px}
+  .gate{text-align:center;padding:80px 0;color:#8A7F84}
+  .gate a{display:inline-block;margin-top:14px;background:#3A3236;color:#fff;border-radius:6px;padding:10px 22px;font-weight:700}
+  main{padding:36px 0 90px}
+  .wrap{max-width:var(--wrap,1240px);margin:0 auto;padding:0 32px}
+  @media (max-width:767px){ .wrap{padding:0 18px} .info{grid-template-columns:100px 1fr} }
+</style>
+</head>
+<body>
+
+<div class="ubar"><div class="wrap"><span><span class="uh">학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00 · </span>상담 <a href="tel:0326148439">032-614-8439</a></span><span class="ubar-r"><a class="uloc" href="center.html#location">오시는 길</a><div data-profile></div></span></div></div>
+<header>
+  <div class="wrap nav">
+    <a href="index.html" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
+    <ul class="gnb">
+      <li><a href="center.html#about">센터소개</a><div class="sub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
+      <li><a href="center.html#program">프로그램</a><div class="sub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
+      <li><a href="center.html#guide">이용안내</a><div class="sub"><a href="center.html#guide">이용 절차</a></div></li>
+      <li><a href="center.html#support">후원·봉사</a><div class="sub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
+      <li><a href="board.html">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
+    </ul>
+    <div class="hdr-r">
+                </div>
+    <button class="burger" aria-label="메뉴 열기" onclick="drawer(true)">☰</button>
+  </div>
+</header>
+
+<div class="dim" onclick="drawer(false)"></div>
+<aside class="drawer" aria-label="모바일 메뉴">
+  <div class="drawer-head">
+    <button class="close" onclick="drawer(false)" aria-label="닫기">×</button>
+    <p><a href="index.html" style="font-weight:700">← 홈으로</a></p>
+  </div>
+  <ul class="dmenu">
+    <li><button>센터소개</button><div class="dsub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
+    <li><button>프로그램</button><div class="dsub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
+    <li><button>이용안내</button><div class="dsub"><a href="center.html#guide">이용 절차</a></div></li>
+    <li><button>후원·봉사</button><div class="dsub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
+  </ul>
+</aside>
+
+<main class="wrap mewrap" id="view"><p class="gate">불러오는 중…</p></main>
+
+<script>
+/* 휴대폰 메뉴 (☰) */
+function drawer(on){
+  document.querySelector('.drawer').classList.toggle('on',on);
+  document.querySelector('.dim').classList.toggle('on',on);
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+document.querySelectorAll('.dmenu>li>button').forEach(x=>x.onclick=()=>x.parentElement.classList.toggle('open'));
+document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click',()=>drawer(false)));
+addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
+</script>
+<script type="module">
+import { auth, db, watchMember, STATUS_LABEL, ID_DOMAIN, loginIdOf, naverIdOf, isNaverUser, fmtPhone, updateMyName, resendVerify, logOut, errMsg } from './fb.js?v=7';
+import { deleteUser, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { writeBatch, doc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+const $ = id => document.getElementById(id);
+const V = $('view');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+let me = { user: null, profile: null, admin: false }, leaving = false;
+const idUser = () => (me.user?.email || '').endsWith('@' + ID_DOMAIN);
+const pwUser = () => !isNaverUser();   // 아이디·이메일로 가입한 사람은 비밀번호로 다시 확인해요
+// 로그인한 지 얼마 안 됐는지 (탈퇴는 최근에 로그인한 상태에서만 돼요)
+const fresh = () => Date.now() - Date.parse(me.user?.metadata?.lastSignInTime || 0) < 4 * 60e3;
+
+function roleText(p){
+  const adminType = ['센터장', '관리자'].includes(p.type);
+  if(!p.type) return me.admin ? '관리자' : '센터에서 정해요';
+  return esc(p.type) + (me.admin && !adminType ? '<span class="rbadge">관리자 권한</span>' : '');
+}
+
+function draw(){
+  const { user, admin } = me, p = me.profile || {};
+  if(!user){ V.innerHTML = '<div class="gate"><p>로그인하면 내 정보를 볼 수 있어요.</p><a href="index.html?login=1">로그인</a></div>'; return }
+  V.innerHTML = `
+    <div class="mh"><h2>내 정보</h2><a href="#" id="out">로그아웃</a></div>
+    <dl class="info">
+      ${isNaverUser() ? `<dt>가입 방법</dt><dd>네이버</dd>${naverIdOf(p) ? `<dt>네이버 아이디</dt><dd>${esc(naverIdOf(p))}</dd>` : ''}`
+        : idUser() ? `<dt>아이디</dt><dd>${esc(loginIdOf(user.email))}</dd>` : `<dt>이메일</dt><dd>${esc(user.email || '')}</dd>`}
+      ${p.email && idUser() ? `<dt>이메일</dt><dd>${esc(p.email)}</dd>` : ''}
+      ${p.phone ? `<dt>휴대폰</dt><dd>${esc(fmtPhone(p.phone))}</dd>` : ''}
+      <dt>회원 구분</dt><dd>${roleText(p)}</dd>
+      <dt>상태</dt><dd class="st-${esc(p.status)}">${STATUS_LABEL[p.status] || '회원 정보 없음'}</dd>
+    </dl>
+    <p class="note">회원 구분이나 휴대폰 번호를 바꾸려면 센터에 말씀해 주세요.</p>
+
+    <section class="blk">
+      <h3>이름 바꾸기</h3>
+      <form class="row2" id="fName"><input class="in" id="nm" maxlength="20" required value="${esc(p.name || user.displayName || '')}" aria-label="이름"><button class="b dk">이름 저장</button></form>
+      <p class="msg" id="nMsg"></p>
+      ${!user.emailVerified && !isNaverUser() && !idUser() ? '<div class="links"><a href="#" id="verify">인증 메일 다시 받기</a></div>' : ''}
+    </section>
+
+    <section class="blk">
+      <details class="wd" id="wd"><summary>회원 탈퇴</summary>
+        <div class="wdbox">
+          ${admin ? `<p><b>관리자 계정은 여기서 탈퇴할 수 없어요.</b></p><p class="note">센터를 관리할 사람이 없어지지 않도록, 다른 관리자에게 관리 페이지 「회원」에서 지워 달라고 해 주세요.</p>` : `
+          <p><b>탈퇴하면 바로 지워지고 되돌릴 수 없어요.</b></p>
+          <ul>
+            <li>지워지는 것: 로그인 계정, 이름·휴대폰 등 회원 정보</li>
+            <li>남는 것: 내가 쓴 게시글과 메신저 대화 (지우고 싶으면 탈퇴 전에 직접 지워 주세요)</li>
+            <li>다시 이용하려면 새로 가입하고 센터 승인을 받아야 해요.</li>
+          </ul>
+          <label class="ck"><input type="checkbox" id="wdOk"> 위 내용을 확인했어요</label>
+          ${pwUser() ? '<input class="in" type="password" id="wdPw" autocomplete="current-password" placeholder="본인 확인: 비밀번호">'
+            : fresh() ? '' : '<p class="note" id="wdNv">보안을 위해 네이버로 다시 로그인한 뒤 4분 안에 탈퇴할 수 있어요.</p>'}
+          <div class="row2">
+            ${!pwUser() && !fresh() ? '<button class="b ln" type="button" id="relog">네이버로 다시 로그인</button>' : ''}
+            <button class="b red" type="button" id="wdGo" disabled>탈퇴하기</button>
+          </div>
+          <p class="msg" id="wMsg"></p>`}
+        </div>
+      </details>
+    </section>`;
+  $('out').onclick = async e => { e.preventDefault(); await logOut(); location.href = 'index.html' };
+  $('fName').onsubmit = async e => {
+    e.preventDefault(); const name = $('nm').value.trim(); if(!name) return;
+    try{ await updateMyName(name); if(me.profile) me.profile.name = name; say('nMsg', '저장했어요', true) }catch(err){ say('nMsg', errMsg(err)) }
+  };
+  $('verify')?.addEventListener('click', async e => { e.preventDefault(); try{ await resendVerify(); say('nMsg', '인증 메일을 다시 보냈어요', true) }catch(err){ say('nMsg', errMsg(err)) } });
+  if(admin) return;
+  const sync = () => { $('wdGo').disabled = !$('wdOk').checked || (!pwUser() && !fresh()) || (pwUser() && !$('wdPw').value) };
+  $('wdOk').onchange = sync; $('wdPw')?.addEventListener('input', sync);
+  $('relog')?.addEventListener('click', async () => { await logOut(); location.href = 'index.html?login=1' });
+  $('wdGo').onclick = withdraw;
+}
+function say(id, t, ok){ const el = $(id); el.textContent = t; el.classList.toggle('ok', !!ok) }
+
+/* 회원 탈퇴: 본인 확인 → 회원 정보(이름·휴대폰 표시·접속 기록) 지우기 → 로그인 계정 지우기 */
+async function withdraw(){
+  const user = auth.currentUser; if(!user || me.admin) return;
+  if(!confirm('정말 탈퇴할까요? 되돌릴 수 없어요.')) return;
+  $('wdGo').disabled = true; say('wMsg', '탈퇴하는 중…', true);
+  try{
+    // 1) 본인 확인 먼저 (회원 정보를 지운 뒤에 계정 삭제가 막히면 반쯤 남으니까요)
+    if(pwUser()) await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, $('wdPw').value));
+    else if(!fresh()){ say('wMsg', '네이버로 다시 로그인한 뒤 해 주세요'); return }
+    // 2) 회원 정보
+    const p = me.profile || {}, bt = writeBatch(db);
+    bt.delete(doc(db, 'users', user.uid));
+    if(p.phone) bt.delete(doc(db, 'phones', p.phone));
+    bt.delete(doc(db, 'presence', user.uid));
+    leaving = true;
+    await bt.commit();
+    // 3) 로그인 계정
+    await deleteUser(user);
+    try{ localStorage.removeItem('wonmiWx') }catch(e){}
+    V.innerHTML = '<div class="gate"><p><b style="color:#3A3236;font-size:18px">탈퇴했어요.</b><br>그동안 원미지역아동센터 홈페이지를 이용해 주셔서 고마워요.</p><a href="index.html">홈으로</a></div>';
+  }catch(err){
+    leaving = false; console.warn(err);
+    const c = err.code || '';
+    say('wMsg', /wrong-password|invalid-credential/.test(c) ? '비밀번호가 맞지 않아요.'
+      : /requires-recent-login/.test(c) ? '보안을 위해 로그아웃 후 다시 로그인하고 바로 탈퇴해 주세요.'
+      : /permission-denied/.test(c) ? '탈퇴 처리가 막혔어요. 센터에 탈퇴를 요청해 주세요.' : errMsg(err));
+    $('wdGo').disabled = false;
+  }
+}
+
+watchMember((user, profile, admin) => { if(leaving) return; me = { user, profile, admin }; draw() });
+</script>
+<script type="module" src="profile.js?v=5"></script>
+<script src="noimgsave.js?v=2"></script>
+<script type="module" src="search.js?v=3"></script>
+</body>
+</html>

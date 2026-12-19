@@ -43,7 +43,7 @@ function draw(user, profile, admin){
         <div class="pf-h"><b>${esc(profile ? profile.name + '님' : nm)}</b><small>${esc([...new Set(role)].join(' · ') || '회원 정보 없음')}</small></div>
         ${staff ? `<a href="talent.html">관리 페이지</a><div class="pf-sep"></div>` : ''}
         <a href="index.html">홈페이지</a>
-        <a href="index.html?me=1">내 정보</a>
+        <a href="me.html">내 정보</a>
         <button class="out" type="button" data-out>로그아웃</button>
       </div>
     </div>`;
