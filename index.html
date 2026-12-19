@@ -535,7 +535,7 @@
   .gquick a{display:block;padding:20px 0;text-align:center;font-size:15px;font-weight:700}
   .gquick a:hover{background:var(--g-band);color:var(--pink)}
   /* G1: 새소식 · 후원 · 달력 */
-  .home{padding:44px 0 0;background:#fff}
+  .home{padding:44px 0 72px;background:#fff}
   .g-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
   .g-side{display:flex;flex-direction:column;gap:30px}
   .g-h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:10px}
@@ -625,7 +625,7 @@
 </head>
 <body>
 
-<div class="ubar"><div class="wrap"><span><span class="uh">학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00 · </span>상담 <a href="tel:0326148439">032-614-8439</a></span><span class="ubar-r"><span data-auth="out" class="uauth"><a href="#" onclick="openAuth();return false">로그인</a><a href="#" onclick="openSignup();return false">회원가입</a></span><a class="uloc" href="#location">오시는 길</a><div class="hdd hide" data-auth="in">
+<div class="ubar"><div class="wrap"><span><span class="uh">학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00 · </span>상담 <a href="tel:0326148439">032-614-8439</a></span><span class="ubar-r"><span data-auth="out" class="uauth"><a href="#" onclick="openAuth();return false">로그인</a><a href="#" onclick="openSignup();return false">회원가입</a></span><a class="uloc" href="center.html#location">오시는 길</a><div class="hdd hide" data-auth="in">
         <button class="mebtn" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false" aria-label="내 계정"><span class="uinit"></span><span class="car" aria-hidden="true">▾</span></button>
         <div class="ddm right">
           <div class="ddh"><b class="uname2"></b><small class="urole"></small></div>
@@ -642,11 +642,11 @@
   <div class="wrap nav">
     <a href="#" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
     <ul class="gnb">
-      <li><a href="#about">센터소개</a><div class="sub"><a href="#about">인사말</a><a href="#about">운영 안내</a><a href="#location">오시는 길</a></div></li>
-      <li><a href="#program">프로그램</a><div class="sub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
-      <li><a href="#guide">이용안내</a><div class="sub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
-      <li><a href="#support">후원·봉사</a><div class="sub"><a href="#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="#support">자원봉사</a></div></li>
-      <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
+      <li><a href="center.html#about">센터소개</a><div class="sub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
+      <li><a href="center.html#program">프로그램</a><div class="sub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
+      <li><a href="center.html#guide">이용안내</a><div class="sub"><a href="center.html#guide">이용 절차</a><a href="center.html#guide">필요 서류</a></div></li>
+      <li><a href="center.html#support">후원·봉사</a><div class="sub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
+      <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
     </ul>
     <div class="hdr-r">
                 </div>
@@ -663,11 +663,11 @@
     <div data-auth="in" class="hide"><p><b class="uname"></b>님, 반가워요!</p><div class="row"><button onclick="showMyInfo()">내 정보</button><button class="ghost" onclick="logout()">로그아웃</button></div></div>
   </div>
   <ul class="dmenu">
-    <li><button>센터소개</button><div class="dsub"><a href="#about">인사말</a><a href="#about">운영 안내</a><a href="#location">오시는 길</a></div></li>
-    <li><button>프로그램</button><div class="dsub"><a href="#program">영역별 프로그램</a><a href="#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
-    <li><button>이용안내</button><div class="dsub"><a href="#guide">이용 절차</a><a href="#guide">필요 서류</a></div></li>
-    <li><button>후원·봉사</button><div class="dsub"><a href="#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="#support">자원봉사</a></div></li>
-    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
+    <li><button>센터소개</button><div class="dsub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
+    <li><button>프로그램</button><div class="dsub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
+    <li><button>이용안내</button><div class="dsub"><a href="center.html#guide">이용 절차</a><a href="center.html#guide">필요 서류</a></div></li>
+    <li><button>후원·봉사</button><div class="dsub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
   </ul>
   <a href="talent.html" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--ink)">관리 페이지</a>
 </aside>
@@ -681,7 +681,7 @@
         <dt>학기 중</dt><dd>월~금 13:00 ~ 19:00</dd>
         <dt>방학 중</dt><dd>월~금 09:00 ~ 19:00 · 토 10:00 ~ 16:00</dd>
       </dl>
-      <div class="g-cta"><a class="tel" href="tel:0326148439">032-614-8439 상담 전화</a><a class="sub" href="#guide">이용 안내</a><a class="sub" href="#location">오시는 길</a></div>
+      <div class="g-cta"><a class="tel" href="tel:0326148439">032-614-8439 상담 전화</a><a class="sub" href="center.html#guide">이용 안내</a><a class="sub" href="center.html#location">오시는 길</a></div>
       <p class="g-facts">정원 <b>40명</b> · <b>매일</b> 방과 후 돌봄 · 지역과 함께한 지 <b id="yrs">○○년째</b></p>
       <script>/* 설립 연도를 알게 되면 아래 숫자만 바꾸면 '○○년째'가 해마다 자동으로 계산돼요 (예: 2010) */
         (() => { const FOUNDED = 0; if(FOUNDED) document.getElementById('yrs').textContent = (new Date().getFullYear() - FOUNDED + 1) + '년째' })();</script>
@@ -713,7 +713,7 @@
           <div class="g-sup">
             <b>아이들의 오후를 함께 지켜 주세요</b>
             <p>후원금은 매달 사용 내역을 공개해요.<br>후원계좌 농협 176277-51-003790 (예금주 원미지역아동센터)</p>
-            <div class="g-sup-b"><a class="dk" href="#support">후원하기</a><a href="board.html#donation">사용 내역 보기</a></div>
+            <div class="g-sup-b"><a class="dk" href="center.html#support">후원하기</a><a href="board.html#donation">사용 내역 보기</a></div>
           </div>
         </div>
         <div>
@@ -727,151 +727,11 @@
       </div>
     </div>
     <ul class="gquick" aria-label="바로 가기">
-      <li><a href="#guide">이용 상담</a></li><li><a href="board.html#notice">공지사항</a></li><li><a href="board.html#newsletter">소식지</a></li>
-      <li><a href="board.html#schedule">월간 일정</a></li><li><a href="board.html#gallery">활동 갤러리</a></li><li><a href="#location">오시는 길</a></li>
+      <li><a href="center.html#guide">이용 상담</a></li><li><a href="board.html#notice">공지사항</a></li><li><a href="board.html#newsletter">소식지</a></li>
+      <li><a href="board.html#schedule">월간 일정</a></li><li><a href="board.html#gallery">활동 갤러리</a></li><li><a href="center.html#location">오시는 길</a></li>
     </ul>
   </div>
 </div>
-
-<section id="gallery" class="alt">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>활동 갤러리</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p></div>
-    <div class="gal-wrap locked" id="galWrap">
-      <div class="gallery" id="homeGallery">
-        <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
-        <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
-      </div>
-      <div class="lock"><div><h3 class="cute" style="font-size:24px;color:var(--purple)">🔒 회원 전용</h3><p>로그인하면 활동 사진을 볼 수 있어요</p><button class="btn btn-main" onclick="openAuth('login')">로그인</button></div></div>
-    </div>
-    <div class="gal-more"><a class="btn btn-main" href="board.html#gallery">📷 갤러리 전체 보기</a><a class="btn gal-up hide" data-role="teacher" href="board.html#gallery/write">+ 사진 올리기</a></div>
-  </div>
-</section>
-
-<section id="video">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">VIDEO</div><h2>영상으로 보는 원미</h2><p>센터 유튜브 채널의 영상이에요</p></div>
-    <div class="yt">
-      <div class="yt-main">
-        <button class="yt-player" id="ytPlayer" data-id="klJw5pUPh4I" aria-label="영상 재생: 원미지역아동센터를 소개합니다!">
-          <img src="https://i.ytimg.com/vi/klJw5pUPh4I/hqdefault.jpg" alt="" loading="lazy">
-          <span class="yt-play"></span>
-        </button>
-        <h3 class="yt-title" id="ytTitle">원미지역아동센터를 소개합니다!</h3>
-      </div>
-      <div class="yt-list">
-        <button class="yt-item on" data-id="klJw5pUPh4I"><img src="https://i.ytimg.com/vi/klJw5pUPh4I/mqdefault.jpg" alt="" loading="lazy"><span><b>원미지역아동센터를 소개합니다!</b><small>2024. 4.</small></span></button>
-        <button class="yt-item" data-id="SoyxyY_7jl0"><img src="https://i.ytimg.com/vi/SoyxyY_7jl0/mqdefault.jpg" alt="" loading="lazy"><span><b>씽씽 음악교실 (트럼본_아리랑)</b><small>2025. 9. · 문화예술지원사업</small></span></button>
-        <button class="yt-item" data-id="s0HIEJOWH3Q"><img src="https://i.ytimg.com/vi/s0HIEJOWH3Q/mqdefault.jpg" alt="" loading="lazy"><span><b>우리지역을 소개합니다 서울랜드 편</b><small>2023. 1.</small></span></button>
-        <button class="yt-item" data-id="RiHrgnpInkI"><img src="https://i.ytimg.com/vi/RiHrgnpInkI/mqdefault.jpg" alt="" loading="lazy"><span><b>원미시장 색깔먹방 흰색편</b><small>2022. 10.</small></span></button>
-        <a class="yt-more" href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener"><span class="yt-logo">▶</span> 유튜브 채널에서 더 보기 · 구독하기</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="about" class="alt">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">ABOUT</div><h2>센터 소개</h2></div>
-    <div class="about">
-      <div class="greet">
-        <h3>안녕하세요, 원미지역아동센터입니다</h3>
-        <p><span class="fill">[센터장 인사말] 원미지역아동센터는 지역의 아이들이 방과 후에도 안전하고 따뜻한 환경에서 배우고 놀며 꿈을 키울 수 있도록 돕는 곳입니다. 아이 한 명 한 명의 이야기에 귀 기울이며, 가정과 학교, 지역사회를 잇는 든든한 울타리가 되겠습니다.</span></p>
-        <p class="sign">센터장 장희자</p>
-      </div>
-      <div class="box">
-        <dl>
-          <dt>설립</dt><dd><span class="fill">[설립 연도]</span></dd>
-          <dt>운영 주체</dt><dd><span class="fill">[개인/법인명]</span></dd>
-          <dt>이용 대상</dt><dd>초등학교 1학년 ~ 중학생 중 돌봄이 필요한 아동</dd>
-          <dt>급식</dt><dd>급식·간식 무료 (학기 중 석식, 방학 중 중식·석식)</dd>
-          <dt>정원</dt><dd>40명</dd>
-          <dt>운영 시간</dt><dd>학기 중 월~금 13:00 ~ 19:00<br>방학 중 월~금 09:00 ~ 19:00<br>토요일 10:00 ~ 16:00</dd>
-          <dt>휴무</dt><dd><span class="fill">[일요일·공휴일]</span></dd>
-        </dl>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="program">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">PROGRAM</div><h2>함께하는 프로그램</h2><p>일정이나 프로그램은 센터 상황에 따라 변경될 수 있어요</p></div>
-    <div class="grid5">
-      <div class="card"><div class="ico">🏠</div><h3>보호</h3><ul><li>일상생활 관리</li><li>위생·건강 관리</li><li>급식·간식 지원</li></ul><br><span class="free">학기 중 석식 · 방학 중 중식·석식 무료</span></div>
-      <div class="card"><div class="ico">📚</div><h3>교육</h3><ul><li>학습지도 (숙제·교과학습)</li><li>예체능 – 체육</li><li>예체능 – 트럼본, 피아노, 플루트</li></ul></div>
-      <div class="card"><div class="ico">🎬</div><h3>문화</h3><ul><li>영화·뮤지컬·공연 관람</li><li>견학 등 체험활동</li><li>캠프 및 여행</li></ul></div>
-      <div class="card"><div class="ico">🤝</div><h3>지역사회연계</h3><ul><li>교사·부모·아동 교육</li><li>인적·물적 자원 연계</li><li>음악회</li></ul></div>
-    </div>
-  </div>
-</section>
-
-<section id="daily" class="alt">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">DAILY</div><h2>센터의 하루</h2><p>학기 중 (월~금) 기준이에요</p></div>
-    <div class="timeline">
-      <div class="tl"><i>🎒</i><b class="fill">13:00</b><span>등원 · 간식</span></div>
-      <div class="tl"><i>✏️</i><b class="fill">14:00</b><span>숙제 · 교과학습</span></div>
-      <div class="tl"><i>🎵</i><b class="fill">16:00</b><span>예체능 · 체험활동</span></div>
-      <div class="tl"><i>🍚</i><b class="fill">17:30</b><span>석식</span></div>
-      <div class="tl"><i>🏡</i><b>19:00</b><span>귀가 지도</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="guide">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">GUIDE</div><h2>이용 안내</h2></div>
-    <div class="steps">
-      <div class="step"><h3>이용 상담</h3><p>전화(032-614-8439) 또는 방문으로 상담을 신청해 주세요.</p></div>
-      <div class="step"><h3>서류 제출</h3><p>이용 신청서와 필요 서류를 제출합니다.</p></div>
-      <div class="step"><h3>등록 결정</h3><p>이용 기준과 정원을 확인해 등록을 안내합니다.</p></div>
-      <div class="step"><h3>이용 시작</h3><p>적응 기간을 거쳐 센터 생활을 시작해요.</p></div>
-    </div>
-    <div class="note">
-      <div><b>필요 서류</b><span class="fill">[이용신청서, 개인정보 동의서 등]</span></div>
-      <div><b>이용료</b><span class="fill">[무료 / 금액]</span></div>
-      <div><b>차량 운행</b><span class="fill">[운행 범위]</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="support" class="alt">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">SUPPORT</div><h2>함께해 주세요</h2></div>
-    <div class="support">
-      <div class="sup p1">
-        <h3>후원하기</h3>
-        <p>여러분의 나눔이 아이들의 따뜻한 한 끼와 꿈이 됩니다.</p>
-        <ul><li>정기후원 · 일시후원</li><li>물품후원 (학용품, 도서, 간식 등)</li><li>기부금 영수증 <span class="fill">[발급 가능 여부]</span></li></ul>
-        <div class="acct">후원계좌 · 농협 176277-51-003790<br><small>예금주 : 원미지역아동센터</small></div>
-        <a href="board.html#donation" style="display:inline-block;margin-top:12px;font-weight:700;text-decoration:underline">💝 후원금 사용 내역 보기 →</a>
-      </div>
-      <div class="sup p2">
-        <h3>자원봉사</h3>
-        <p>아이들과 함께할 따뜻한 손길을 기다립니다.</p>
-        <ul><li>학습지도 · 독서지도</li><li>예체능 활동 (미술, 음악, 체육)</li><li>급식 · 환경 정리</li></ul>
-        <div class="acct">신청 · 032-614-8439 로 연락해 주세요</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="location">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">LOCATION</div><h2>오시는 길</h2></div>
-    <div class="loc">
-      <div class="map"><iframe title="원미지역아동센터 위치 지도" src="https://maps.google.com/maps?q=경기도 부천시 원미로124번길 33-19&z=17&hl=ko&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-      <div class="box contact">
-        <p><strong>주소</strong>경기도 부천시 원미구 원미로124번길 33-19<br><small style="color:var(--muted)">(우)14565 · 지번 원미동 166-27</small></p>
-        <div class="maplinks" style="margin-bottom:16px"><a class="nv" href="https://map.naver.com/p/search/원미지역아동센터" target="_blank" rel="noopener">네이버 지도</a><a class="kk" href="https://map.kakao.com/link/search/원미지역아동센터" target="_blank" rel="noopener">카카오맵</a></div>
-        <p><strong>전화</strong><a href="tel:0326148439">032-614-8439</a></p>
-        <p><strong>이메일</strong><span class="fill">[이메일 주소]</span></p>
-        <p><strong>네이버 카페</strong><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener" style="color:var(--purple);font-weight:700">원미지역아동센터 카페 바로가기 →</a></p>
-        <p><strong>유튜브</strong><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener" style="color:var(--purple);font-weight:700">원미지역아동센터 채널 바로가기 →</a></p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <footer>
   <div class="wrap">
@@ -1168,7 +1028,7 @@ function renderAuth(){
   const role = [admin ? '관리자' : '', profile ? profile.type : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
   document.querySelectorAll('.urole').forEach(el => el.textContent = [...new Set(role)].join(' · ') || '회원 정보 없음');
   if(!user) ddClose();
-  $id('galWrap').classList.toggle('locked', !(approved || admin));
+  $id('galWrap')?.classList.toggle('locked', !(approved || admin));
   const lockP = document.querySelector('#galWrap .lock p');
   if(lockP) lockP.textContent = user && !(approved || admin) ? '센터 승인 후 활동 사진을 볼 수 있어요' : '로그인하면 활동 사진을 볼 수 있어요';
   document.querySelectorAll('#galWrap .lock button').forEach(b => b.classList.toggle('hide', !!user));
@@ -1252,7 +1112,7 @@ let galLoaded = null;
 async function loadHomeGallery(ok){
   if(galLoaded === ok) return; galLoaded = ok;
   loadFeed(ok);
-  const g = $id('homeGallery');
+  const g = $id('homeGallery'); if(!g) return;   // 메인에는 갤러리 칸이 없어요 (갤러리는 게시판에서)
   if(!ok){ g.innerHTML = '<div class="ph">활동 사진</div>'.repeat(8); return }
   try{
     const { posts } = await listPosts('gallery', 8);
@@ -1344,26 +1204,9 @@ document.querySelector('.feed-tabs').addEventListener('click', e => {
 loadPublic();
 if(new URLSearchParams(location.search).has('login')){ history.replaceState(null, '', location.pathname); openM('fLogin') }
 </script>
-<script>
-/* ---------- 유튜브 영상 (누르면 그때 영상을 불러와요) ---------- */
-(function(){
-  const player = document.getElementById('ytPlayer'), title = document.getElementById('ytTitle');
-  function play(id){
-    player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${title.textContent.replace(/"/g,'&quot;')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-  }
-  player.addEventListener('click', () => { if(!player.querySelector('iframe')) play(player.dataset.id) });
-  document.querySelectorAll('.yt-item').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.yt-item').forEach(x => x.classList.toggle('on', x === b));
-    player.dataset.id = b.dataset.id;
-    title.textContent = b.querySelector('b').textContent;
-    play(b.dataset.id);
-    if(innerWidth <= 1023) player.scrollIntoView({ behavior:'smooth', block:'center' });
-  }));
-})();
-</script>
 <script type="module" src="chatdock.js?v=11"></script>
 <script src="noimgsave.js?v=2"></script>
-<script type="module" src="search.js?v=2"></script>
+<script type="module" src="search.js?v=3"></script>
 <script type="module" src="calendar.js?v=1"></script>
 </body>
 </html>

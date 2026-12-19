@@ -11,7 +11,7 @@ import { collection, getDocs, query, orderBy, limit } from 'https://www.gstatic.
 const PER_BOARD = 300;   // 게시판마다 최근 글 300개까지
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const ms = t => t ? (t.toMillis ? t.toMillis() : +t) : 0;
-const onIndex = () => /(^|\/)(index\.html)?$/.test(location.pathname);
+const onCenter = () => /(^|\/)center\.html$/.test(location.pathname);
 
 /* ---------- 찾을 자료 모으기 ---------- */
 let pages = null, posts = null, loading = null;
@@ -36,9 +36,10 @@ function readSections(docu, pre){
 }
 async function loadPages(){
   if(pages) return pages;
-  if(onIndex()) return pages = readSections(document, '');
-  const html = await fetch('index.html', { cache: 'no-cache' }).then(r => r.text());
-  return pages = readSections(new DOMParser().parseFromString(html, 'text/html'), 'index.html');
+  // 센터 안내(소개·프로그램·이용 안내·후원·오시는 길·영상)는 center.html에 있어요
+  if(onCenter()) return pages = readSections(document, '');
+  const html = await fetch('center.html', { cache: 'no-cache' }).then(r => r.text());
+  return pages = readSections(new DOMParser().parseFromString(html, 'text/html'), 'center.html');
 }
 // 게시판 글: 볼 수 있는 게시판만 (막히면 건너뛰어요)
 async function loadPosts(){
