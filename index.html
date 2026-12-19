@@ -537,6 +537,25 @@
   .gquick a{display:block;padding:20px 0;text-align:center;font-size:15px;font-weight:700}
   .gquick a:hover{background:var(--g-band);color:var(--pink)}
   /* G1: 새소식 · 후원 · 달력 */
+  /* 달력: 메인처럼 납작하게. 마우스를 올려도 오늘(빨강) 글씨가 사라지지 않게 */
+  .home .cal-h b{font-size:19px;color:#3A3236}
+  .home .cal-h button{background:#fff;border:1px solid #EFE3E0;border-radius:4px;color:#3A3236}
+  .home .cal-h button:hover{border-color:#3A3236}
+  .home .cal .w:first-child,.home .cal .sun{color:#D9414E}
+  .home .cal .sat,.home .cal .w:last-child{color:#2F62C9}
+  .home .cal .d{border-radius:4px}
+  .home .cal .d:hover{background:#FAF6F5}
+  .home .cal .d.today{background:#D9414E;color:#fff!important}
+  .home .cal .d.today:hover{background:#C1323F}
+  .home .cal .d.cv-pick{outline:none;box-shadow:inset 0 0 0 1.5px #3A3236}
+  .home .cal .d.today.cv-pick{box-shadow:inset 0 0 0 2px #3A3236,inset 0 0 0 3.5px #fff}
+  .home .cal-ev .cv-day{color:#3A3236}
+  .home .cal-ev li.it{border-radius:4px}
+  .home .cal-ev li.it:hover{background:#FAF6F5}
+  .home .cv-add{border:1px dashed #D9414E;border-radius:6px;color:#D9414E}
+  .home .cv-add:hover{background:#FFF6F5}
+  .cv-box{border-radius:8px!important}
+  .cv-box h3,.cv-f>label,.cv-f>.lb{color:#3A3236!important}
   .home{padding:44px 0 0;background:#fff}
   .g-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
   .g-side{display:flex;flex-direction:column;gap:30px}
