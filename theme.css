@@ -1,14 +1,17 @@
 /* 원미지역아동센터 공통 분위기 (시안 G1): 흰 바탕, 분홍 한 색, 얇은 선, 나눔고딕
    각 페이지 <style> 바로 뒤에 불러서 덮어써요. */
-@import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Gaegu:wght@400;700&display=swap');
+/* 본문 글꼴: Pretendard (윈도우에서도 글자 높이·굵기가 고르게 보여요). 그림일기 손글씨: Gaegu */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap');
 
 :root{
   --pink:#F2606A; --rose:#FFF3F0; --bg:#FFFFFF; --line:#EFE3E0;
   --ink:#3A3236; --muted:#7A6F74; --purple:#3A3236; --lavender:#FFF3F0;
   --g-red:#E9505C; --g-band:#FFF3F0; --g-grid:#F2A9A6;
 }
-body{font-family:'Nanum Gothic','Noto Sans KR',sans-serif;background:#fff}
-h1,h2,h3,.cute{font-family:'Nanum Gothic','Noto Sans KR',sans-serif}
+body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;background:#fff;letter-spacing:-.01em}
+h1,h2,h3,.cute{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif}
+button,input,select,textarea{font-family:inherit}
 
 /* 맨 위 무지개 줄 대신 분홍 한 줄 */
 body::before{background:var(--g-red)!important}
@@ -43,7 +46,7 @@ body:has(.ubar)::before{display:none}
 /* ===== 다른 페이지 머리 부분 (메인과 같은 줄) ===== */
 body:has(.ubar) header .hd{height:84px}
 body:has(.ubar) header .hd img{height:46px;border-radius:0}
-body:has(.ubar) header .hd h1{font-family:'Nanum Gothic',sans-serif;font-size:19px;font-weight:800;color:#3A3236;padding-left:16px;border-left:1px solid #EFE3E0;letter-spacing:-.5px;white-space:nowrap}
+body:has(.ubar) header .hd h1{font-family:inherit;font-size:19px;font-weight:800;color:#3A3236;padding-left:16px;border-left:1px solid #EFE3E0;letter-spacing:-.5px;white-space:nowrap}
 body:has(.ubar) header .hd h1 span{color:inherit}
 .gnav{display:flex;gap:40px;flex:1;justify-content:center;font-size:16px;font-weight:700}
 .gnav a{color:#3A3236;text-decoration:none;white-space:nowrap} .gnav a:hover,.gnav a[aria-current]{color:#D9414E}
