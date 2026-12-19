@@ -173,10 +173,12 @@
   .feed-list li.b-notice a{border-left-color:#FFC84D} .feed-list li.b-newsletter a{border-left-color:#7EA6F2}
   .feed-list li.b-schedule a{border-left-color:#A884E6} .feed-list li.b-donation a{border-left-color:#F48FB1}
   .feed-list li.b-gallery a{border-left-color:#7CC89B}
-  .feed-list .cam{margin-left:5px;font-size:12px;opacity:.75}
-  .feed-pv{position:fixed;z-index:80;width:280px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 16px 40px rgba(46,36,64,.25);pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .12s,transform .12s}
+  .feed-list .cam{margin-left:6px;vertical-align:-2px;color:#A99EA3}
+  /* 갤러리 글의 이름표가 아래 '활동 갤러리' 사진 칸(.gallery) 모양을 같이 받아 넓어지던 것 막기 */
+  .feed-list .chip.gallery{display:block}
+  .feed-pv{position:fixed;z-index:80;width:280px;padding:5px;background:#fff;border:1px solid #EFE3E0;border-radius:6px;box-shadow:0 12px 30px rgba(58,50,54,.18);pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .12s,transform .12s}
   .feed-pv.on{opacity:1;transform:none}
-  .feed-pv img{display:block;width:100%;max-height:360px;object-fit:contain;background:#F6F2FA;border-radius:10px}
+  .feed-pv img{display:block;width:100%;max-height:360px;object-fit:contain;background:#FAF6F5;border-radius:4px}
   @media (hover:none){ .feed-pv{display:none} }
   .feed-list .t{flex:1;min-width:0}
   .feed-list .t b{display:block;font-size:15px;font-weight:700;color:var(--ink,#333);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1173,7 +1175,7 @@ function drawFeed(){
   list.forEach(p => { if(p.cover && /^data:image\//.test(p.cover)) covers[p.id] = { thumb: p.cover, img: (p.images || [])[0] } });
   ul.innerHTML = list.length ? list.map(p => `<li class="b-${p.board}"><a href="board.html#${p.board}/${p.id}" data-pid="${covers[p.id] ? p.id : ''}">
       <span class="chip ${p.board}${p.board === 'notice' && p.pinned ? ' pin' : ''}">${p.board === 'notice' && p.pinned ? '중요' : FEED[p.board].replace(/^\P{L}+/u, '')}</span>
-      <span class="t"><b>${bEsc(p.title)}${covers[p.id] ? '<span class="cam" title="사진 있음">📷</span>' : ''}${bNew(p.createdAt) ? '<span class="new">N</span>' : ''}</b></span><span class="dt">${bDate(p.createdAt).slice(5).replace('-', '. ')}.</span></a></li>`).join('')
+      <span class="t"><b>${bEsc(p.title)}${covers[p.id] ? '<svg class="cam" viewBox="0 0 16 16" width="14" height="14" aria-label="사진 있음"><path d="M2.5 4.5h2.2l1.1-1.5h4.4l1.1 1.5h2.2a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8.6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>' : ''}${bNew(p.createdAt) ? '<span class="new">N</span>' : ''}</b></span><span class="dt">${bDate(p.createdAt).slice(5).replace('-', '. ')}.</span></a></li>`).join('')
     : `<li class="feed-empty">아직 올라온 글이 없어요</li>`;
   document.querySelector('.feed-all').href = 'board.html#' + (feedTab === 'all' ? 'notice' : feedTab);
 }
@@ -1191,11 +1193,14 @@ function drawFeed(){
     Promise.resolve(full[pid]).then(u => { if(u && img.dataset.pid === pid) img.src = u });
   }
   const place = e => {
-    const a = e.target.closest("a"), card = ul.closest(".feed"); if(!a || !card) return;
-    const w = pv.offsetWidth || 240, h = pv.offsetHeight || 180, rr = a.getBoundingClientRect(), cr = card.getBoundingClientRect();
-    let x = cr.right + 14;                                   // 목록 카드 바로 오른쪽에
-    if(x + w > innerWidth - 10) x = cr.right - w - 14;       // 자리가 없으면 카드 안쪽 오른편에
-    const y = Math.max(10, Math.min(rr.top + rr.height / 2 - h / 2, innerHeight - h - 10));
+    const a = e.target.closest("a"); if(!a) return;
+    const w = pv.offsetWidth || 280, h = pv.offsetHeight || 200, rr = a.getBoundingClientRect();
+    // 마우스 바로 오른쪽 아래에 붙여서, 보고 있는 글 옆에 떠요 (화면 밖으로 나가면 왼쪽·위로)
+    let x = e.clientX + 18;
+    if(x + w > innerWidth - 10) x = e.clientX - w - 18;
+    let y = rr.bottom + 6;
+    if(y + h > innerHeight - 10) y = rr.top - h - 6;
+    y = Math.max(10, y);
     pv.style.left = x + "px"; pv.style.top = y + "px";
   };
   ul.addEventListener('mouseover', e => {
