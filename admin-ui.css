@@ -1,0 +1,52 @@
+/* 원미지역아동센터 – 관리 페이지(달란트·아동 명단·회원·대문 사진) 공통: 메인 홈페이지처럼 납작하고 차분하게 (theme.css 다음에 불러와요) */
+body{background:#fff}
+.wrap{max-width:1200px}
+main{padding-top:32px}
+/* 달란트 안 메뉴 (두 번째 탭 줄) */
+nav.tabs:not(.gtabs){border-bottom:1px solid #EFE3E0}
+nav.tabs:not(.gtabs) button{padding:13px 18px 11px;font-size:15px;color:#7A6F74;border-bottom-width:3px}
+nav.tabs:not(.gtabs) button:hover{color:#D9414E}
+nav.tabs:not(.gtabs) button.on{color:#D9414E;border-bottom-color:#D9414E}
+/* 상자: 얇은 선, 작은 모서리 */
+.stat,.bar,.panel,.usage,.item,.empty,.hist,.hslot,.hform,.mbox,.lockbox,.gbox{border-radius:6px!important}
+.stat,.bar,.panel,.usage,.item,.hist,.hslot,.hform{border:1px solid #EFE3E0!important;box-shadow:none}
+.empty{border:1px solid #EFE3E0}
+.stat small{color:#8A7F84}
+.stat b{color:#3A3236}
+.stat:nth-child(1) b{color:#D9414E}
+.panel h3,.mbox h3,#eForm h3,#eForm h4{color:#3A3236!important}
+/* 입력 칸 */
+.in{border:1px solid #DDD0CC;border-radius:4px}
+.in:focus{border-color:#3A3236}
+/* 버튼: 빨강(주요) · 진한 회색(보조) · 흰색 테두리 */
+.btn{border-radius:6px}
+.btn-p{background:#D9414E} .btn-p:hover{background:#C1323F}
+.btn-v{background:#3A3236} .btn-v:hover{background:#D9414E}
+.btn-l{background:#fff;border:1px solid #DDD0CC;color:#3A3236} .btn-l:hover{border-color:#3A3236}
+.btn-d,.no{border-width:1px!important}
+.ok{background:#2E7D5B}
+.ed{border-width:1px!important;color:#3A3236}
+.ghost{border-width:1px;border-radius:6px}
+.chip{border-width:1px;border-radius:6px}
+.chip:hover{border-color:#3A3236}
+.pills button{border-width:1px;border-radius:6px}
+.pills button.on{border-color:#D9414E;color:#D9414E;background:#FFF6F5}
+.pills button.on i{background:#D9414E}
+.cnt{background:#D9414E}
+.tag,.kchip{border-radius:4px}
+/* 표 */
+th{color:#8A7F84;border-bottom:1px solid #3A3236}
+tfoot td{background:#FAF6F5}
+/* 창 */
+.modal{background:rgba(58,50,54,.45)}
+.mbal{color:#D9414E}
+dialog#eDlg{border-radius:8px}
+#eForm h4{border-top:1px solid #EFE3E0}
+.toast{border-radius:6px}
+/* 저장 공간 막대 */
+.usebar{height:8px;border-radius:0}
+/* 잠금·확인 화면 */
+.lock,.gate{background:#FFF3F0}
+.lockbox,.gbox{box-shadow:0 12px 30px rgba(170,80,70,.10)}
+.gbox .big,.lockbox .btn{border-radius:6px}
+.btn.dk{background:#3A3236;color:#fff} .btn.dk:hover{background:#D9414E}

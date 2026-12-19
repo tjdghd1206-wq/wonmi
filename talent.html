@@ -25,7 +25,7 @@
   button,input,select{font:inherit;color:inherit}
   button{cursor:pointer}
   .cute,h1,h2,h3{font-family:'NanumSquareRound','Noto Sans KR',sans-serif;font-weight:800}
-  .wrap{max-width:1680px;margin:0 auto;padding:0 28px}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
   .hide{display:none!important}
 
   /* header */
@@ -233,6 +233,32 @@
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
 <link rel="stylesheet" href="theme.css?v=6">
+<link rel="stylesheet" href="admin-ui.css?v=1">
+<style>
+  .lv-h{font-size:17px;color:#3A3236}
+  .lv-h i{width:10px;height:10px;border-radius:2px}
+  .lv-h .ln{height:1px;background:#EFE3E0;border-radius:0}
+  .lv-h .all{border:1px solid #DDD0CC;border-radius:4px}
+  .lv-h .all:hover{border-color:#3A3236;color:#3A3236}
+  .lv .grid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr))}
+  .kid{border:1px solid #EFE3E0;border-radius:6px}
+  .kid::before{width:3px}
+  .kid .row{padding:12px 12px 10px 15px}
+  .kid .nm{font-size:18px;color:#3A3236}
+  .kid .pts{font-size:22px;color:#3A3236}
+  .kid .acts{border-top-color:#EFE3E0}
+  .kid .acts button+button{border-left-color:#EFE3E0}
+  .kid .acts .minus{color:#7A6F74} .kid .acts .minus:hover{background:#FAF6F5;color:#3A3236}
+  .kid .acts .plus{color:#D9414E} .kid .acts .plus:hover{background:#FFF6F5;color:#D9414E}
+  .kid .ck{border-radius:0 5px 0 6px}
+  .selhint{color:#8A7F84}
+  .selbox{border-color:#D9414E;background:rgba(217,65,78,.08);border-radius:2px}
+  .bulk{background:#FFF6F5;border:1px solid #F2C5C8;border-radius:6px}
+  .bulk b{color:#D9414E}
+  .item .pr,.money{color:#D9414E}
+  .item{text-align:center}
+  @media (max-width:640px){ .lv .grid{grid-template-columns:repeat(2,1fr)} }
+</style>
 </head>
 <body>
 
@@ -283,7 +309,7 @@
   <!-- 아동 현황 -->
   <section data-view="kids">
     <div class="bar">
-      <input class="in grow" id="q" placeholder="🔍 이름 검색">
+      <input class="in grow" id="q" placeholder="이름 검색">
       <select class="in" id="sort"><option value="name">이름순</option><option value="bal">달란트 많은 순</option><option value="grade">학년순</option></select>
       <button class="btn btn-l" onclick="selectAll()">전체 선택</button>
     </div>
@@ -325,8 +351,8 @@
 
     <div class="bar no-print">
       <span class="grow" style="color:var(--muted);font-size:14px">정산 금액대로 다이소·마트에서 구입한 뒤, <b>정산 완료 처리</b>를 누르면 모든 아이의 달란트가 0에서 다시 시작해요.</span>
-      <button class="btn btn-l" onclick="settleCSV()">⬇ 엑셀(CSV)</button>
-      <button class="btn btn-l" onclick="settlePrint()">🖨 인쇄</button>
+      <button class="btn btn-l" onclick="settleCSV()">엑셀(CSV)로 받기</button>
+      <button class="btn btn-l" onclick="settlePrint()">인쇄</button>
       <button class="btn btn-p" onclick="settleDone()">정산 완료 처리</button>
     </div>
 
@@ -348,7 +374,7 @@
       <select class="in" id="fKid"></select>
       <input class="in" id="fMonth" type="month">
       <span class="grow"></span>
-      <button class="btn btn-l" onclick="downloadCSV()">⬇ 엑셀(CSV)로 받기</button>
+      <button class="btn btn-l" onclick="downloadCSV()">엑셀(CSV)로 받기</button>
     </div>
     <div class="panel tscroll"><table>
       <thead><tr><th>날짜</th><th>아동</th><th>사유</th><th class="num">달란트</th><th></th></tr></thead>
@@ -370,7 +396,7 @@
         <div class="panel" style="margin-bottom:20px">
           <h3>백업 · 복원</h3>
           <p class="help">달란트 기록은 <b>센터 공용 저장소</b>에 저장돼요. 승인된 선생님과 관리자는 어느 기기에서든 같은 기록을 보고 고칠 수 있어요. 만일을 위해 가끔 백업 파일을 받아 두세요.</p>
-          <div class="row2"><button class="btn btn-v" onclick="backup()">⬇ 백업 파일 받기</button><label class="btn btn-l">⬆ 백업 파일 불러오기<input type="file" accept=".json" class="hide" onchange="restore(this)"></label></div>
+          <div class="row2"><button class="btn btn-v" onclick="backup()">백업 파일 받기</button><label class="btn btn-l">백업 파일 불러오기<input type="file" accept=".json" class="hide" onchange="restore(this)"></label></div>
         </div>
         <div class="panel">
           <h3>전체 초기화</h3>
@@ -535,7 +561,7 @@ function renderKids(){
       </div>
     </div>`;
   $('kids').innerHTML = list.length
-    ? '<p class="selhint">💡 카드를 누르거나 마우스로 끌어서 여러 명 고르기 · Ctrl+A 모두 · Esc 해제 · Alt+끌기 빼기</p>'
+    ? '<p class="selhint">카드를 누르거나 마우스로 끌어서 여러 명 고르기 · Ctrl+A 모두 · Esc 해제 · Alt+끌기 빼기</p>'
       + LEVELS.map(([c, label]) => {
           const g = list.filter(k => (k.grade || '초')[0] === c); if(!g.length) return '';
           return `<section class="lv lv-${c}"><div class="lv-h"><i></i>${label} <small>${g.length}명</small><span class="ln"></span><button class="all" type="button" data-lv="${c}">전체</button></div><div class="grid">${g.map(card).join('')}</div></section>`;
@@ -902,7 +928,7 @@ const state = () => ({ meta: Object.fromEntries(META.map(f => [f, JSON.stringify
 function syncMark(s){
   let el = document.getElementById('syncState');
   if(!el){ document.querySelector('.hd h1').insertAdjacentHTML('afterend', '<span id="syncState" style="font-size:13px;font-weight:700;white-space:nowrap"></span>'); el = document.getElementById('syncState') }
-  el.textContent = s === 'saving' ? '☁ 저장 중…' : s === 'err' ? '⚠ 저장 안 됨' : '☁ 저장됨';
+  el.textContent = s === 'saving' ? '저장 중…' : s === 'err' ? '저장 안 됨' : '저장됨';
   el.style.color = s === 'err' ? '#D23A3A' : 'var(--muted)';
 }
 
