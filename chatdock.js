@@ -118,17 +118,17 @@ function start(){
   const css = `
   .cdock{position:fixed;right:24px;bottom:24px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:'NanumSquareRound','Noto Sans KR',sans-serif}
 
-  .cdock .cbtn,.float .cbtn{width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,#FF8A80,#EC5F9C 55%,#B655AC);color:#fff;font-size:24px;box-shadow:0 8px 22px rgba(190,90,90,.3);cursor:pointer;position:relative;display:grid;place-items:center;transition:transform .15s}
-  .cbtn:hover{transform:scale(1.06)}
-  .cbtn .cn{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:#E0479A;font-size:12px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .cdock .cbtn,.float .cbtn{width:60px;height:60px;border-radius:50%;border:0;background:#D9414E;color:#fff;font-size:24px;box-shadow:0 6px 16px rgba(120,40,50,.22);cursor:pointer;position:relative;display:grid;place-items:center;transition:transform .15s}
+  .cbtn:hover{background:#C1323F}
+  .cbtn .cn{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#3A3236;color:#fff;font-size:12px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
   .cbtn .cn:empty{display:none}
   .cbtn.ring{animation:cring .9s}
   @keyframes cring{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}
-  .cpop{position:fixed;right:24px;z-index:91;width:300px;max-width:calc(100vw - 32px);background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(80,40,50,.25);border:2px solid #FBD3E4;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;animation:cin .25s ease-out}
-  .cpop .av{flex:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#FF8A80,#EC5F9C);color:#fff;display:grid;place-items:center;font-weight:800}
+  .cpop{position:fixed;right:24px;z-index:91;width:300px;max-width:calc(100vw - 32px);background:#fff;border-radius:8px;box-shadow:0 14px 36px rgba(80,40,50,.18);border:1px solid #EFE3E0;border-top:3px solid #D9414E;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;animation:cin .25s ease-out}
+  .cpop .av{flex:none;width:40px;height:40px;border-radius:50%;background:#D9414E;color:#fff;display:grid;place-items:center;font-weight:800}
   .cpop b{display:block;color:#3A3236;font-size:14.5px;margin-bottom:2px}
   .cpop p{margin:0;color:#7A6F74;font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
-  .cpop small{display:block;color:#E0479A;font-weight:800;font-size:12px;margin-top:6px}
+  .cpop small{display:block;color:#D9414E;font-weight:800;font-size:12px;margin-top:6px}
   .cpop .x{position:absolute;top:6px;right:10px;border:0;background:none;color:#B9AEB2;font-size:18px;cursor:pointer}
   @keyframes cin{from{opacity:0;transform:translateY(12px)}}
   @media (prefers-reduced-motion:reduce){.cpop,.cbtn.ring{animation:none}}
@@ -175,7 +175,7 @@ function start(){
     const title = r.dm ? (r.names?.[r.last.uid] || r.last.name) : (r.name || '단체 대화');
     const p = document.createElement('div');
     p.className = 'cpop'; p.dataset.room = r.id; p.setAttribute('role', 'status');
-    p.innerHTML = `<span class="av"></span><div><b></b><p></p><small>눌러서 답장하기 →</small></div><button class="x" aria-label="닫기">×</button>`;
+    p.innerHTML = `<span class="av"></span><div><b></b><p></p><small>눌러서 답장하기</small></div><button class="x" aria-label="닫기">×</button>`;
     p.querySelector('.av').textContent = (r.last.name || '?').slice(0, 1);
     p.querySelector('b').textContent = title;
     p.querySelector('p').textContent = (r.dm ? '' : r.last.name + ': ') + (r.last.text || '');

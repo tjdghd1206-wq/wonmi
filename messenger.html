@@ -176,6 +176,57 @@
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
 <link rel="stylesheet" href="theme.css?v=6">
+<style>
+  /* 메인 홈페이지처럼: 흰 바탕, 얇은 선, 작은 모서리, 빨강(#D9414E)·진한 회색(#3A3236) */
+  body{background:#fff}
+  body::before{background:#D9414E;height:3px}
+  .hd h1{font-size:19px;letter-spacing:-.5px}
+  .mest{border:1px solid #EFE3E0;border-radius:4px;padding:5px 10px}
+  .mest:hover{border-color:#3A3236}
+  .side-h{padding:0 12px 0 6px;min-height:52px}
+  .tab{border-radius:0;padding:15px 12px 12px;border-bottom:3px solid transparent}
+  .tab.on{background:none;color:#D9414E;border-bottom-color:#D9414E}
+  .newbtn{background:#3A3236;border-radius:6px} .newbtn:hover{background:#D9414E}
+  .bell{background:#fff;border:1px solid #EFE3E0;border-radius:6px} .bell:hover{border-color:#3A3236}
+  .chatgo{background:#fff;border:1px solid #EFE3E0;border-radius:4px;color:#3A3236}
+  .chatgo:hover{border-color:#D9414E;color:#D9414E}
+  .rooms li{border-bottom-color:#F4EDEB}
+  .rooms li:hover{background:#FAF6F5}
+  .rooms li.on{background:#FFF6F5;box-shadow:inset 3px 0 0 #D9414E}
+  .av.grp{border-radius:6px}
+  .badge{background:#D9414E}
+  .chat{background:#FAF7F6}
+  .menu>button{border-radius:4px} .menu>button:hover{background:#F4EDEB}
+  .menu .mm{border-radius:6px;box-shadow:0 10px 24px rgba(80,40,50,.12)}
+  .menu .mm button{border-radius:4px} .menu .mm button:hover{background:#FAF6F5}
+  .menu .mm .danger{color:#D9414E}
+  .more{border-radius:4px}
+  .day{display:flex;align-items:center;gap:12px}
+  .day::before,.day::after{content:"";flex:1;height:1px;background:#EBE1DE}
+  .day span{background:none;padding:0;font-weight:700}
+  .bub{border-color:#EBE1DE;border-radius:2px 12px 12px 12px}
+  .m.me .bub{background:#D9414E;border-radius:12px 2px 12px 12px}
+  .pic,.file,.gone{border-radius:6px}
+  .file:hover{border-color:#3A3236}
+  .compose{border-top-color:#EFE3E0}
+  .clip{border-radius:6px;background:#FAF6F5;border:1px solid #EFE3E0}
+  .row textarea{border:1px solid #DDD0CC;border-radius:6px}
+  .row textarea:focus{border-color:#3A3236}
+  .send{border-radius:6px;background:#D9414E} .send:hover{background:#C1323F}
+  .prog i{border-radius:0} .prog i b{background:#D9414E}
+  .drop{border:2px dashed #D9414E;border-radius:6px;background:rgba(217,65,78,.08);color:#D9414E}
+  .welcome b{font-size:19px}
+  .mbox{border-radius:8px}
+  .mbox .in{border:1px solid #DDD0CC;border-radius:4px} .mbox .in:focus{border-color:#3A3236}
+  .people label{border-radius:4px} .people label:hover{background:#FAF6F5}
+  .people input{accent-color:#D9414E}
+  .mbtns button{border-radius:6px}
+  .mbtns .ok{background:#D9414E}
+  .viewer .vb a,.viewer .vb button{border-radius:6px}
+  .gate>div{border-radius:8px}
+  .gate a{background:#3A3236;border-radius:6px} .gate a:hover{background:#D9414E}
+  .toast{border-radius:6px}
+</style>
 </head>
 <body>
 <header><div class="hd">
@@ -183,7 +234,7 @@
   <div class="left"><button class="mest" id="awayBtn" type="button"></button><span class="who" id="who"></span></div>
 </div></header>
 
-<div class="gate" id="gate"><div><div style="font-size:40px">💬</div><b id="gTitle">불러오는 중…</b><p id="gText"></p><a href="index.html?login" id="gBtn" class="hide">로그인하러 가기</a></div></div>
+<div class="gate" id="gate"><div><b id="gTitle">불러오는 중…</b><p id="gText"></p><a href="index.html?login" id="gBtn" class="hide">로그인하러 가기</a></div></div>
 
 <div class="app hide" id="app">
   <aside class="side">
@@ -192,16 +243,16 @@
     <ul class="rooms" id="plist"><li class="empty">불러오는 중…</li></ul>
   </aside>
   <section class="chat" id="chat">
-    <div class="welcome" id="welcome"><div><div style="font-size:46px">💬</div><b>선생님 메신저</b>왼쪽에서 대화를 고르거나 <b style="display:inline;font-size:inherit;color:var(--pink)">+ 새 대화</b>를 눌러 시작해요.<br><small>보낸 사진과 파일은 90일 동안 보관돼요.</small></div></div>
+    <div class="welcome" id="welcome"><div><b>선생님 메신저</b>왼쪽에서 대화를 고르거나 <b style="display:inline;font-size:inherit;color:var(--pink)">+ 새 대화</b>를 눌러 시작해요.<br><small>보낸 사진과 파일은 90일 동안 보관돼요.</small></div></div>
     <div class="chat-h hide" id="chatH">
       <button class="back" id="back" aria-label="목록으로">‹</button>
       <b id="cName"></b><small id="cCount"></small><span class="sp"></span>
       <div class="menu"><button id="mBtn" aria-label="대화방 메뉴">⋯</button>
         <div class="mm hide" id="mm">
-          <button id="mMembers">👥 대화 상대 보기</button>
-          <button id="mInvite">➕ 초대하기</button>
-          <button id="mRename">✏️ 방 이름 바꾸기</button>
-          <button id="mLeave" class="danger">🚪 나가기</button>
+          <button id="mMembers">대화 상대 보기</button>
+          <button id="mInvite">초대하기</button>
+          <button id="mRename">방 이름 바꾸기</button>
+          <button id="mLeave" class="danger">나가기</button>
         </div>
       </div>
     </div>
@@ -222,18 +273,18 @@
 <div class="modal hide" id="pick"><div class="mbox">
   <h3 id="pTitle">새 대화</h3>
   <input class="in" id="pName" placeholder="방 이름 (여러 명일 때, 비워 두면 이름으로 만들어요)" maxlength="40">
-  <input class="in" id="pQ" placeholder="🔍 이름 찾기">
+  <input class="in" id="pQ" placeholder="이름 찾기">
   <ul class="people" id="people"></ul>
   <div class="mbtns"><button class="no" id="pNo">취소</button><button class="ok" id="pOk" disabled>대화 시작</button></div>
 </div></div>
 
-<div class="viewer hide" id="viewer"><div class="vb"><a id="vDown" download>⬇ 저장</a><button id="vClose">✕ 닫기</button></div><img id="vImg" alt=""></div>
+<div class="viewer hide" id="viewer"><div class="vb"><a id="vDown" download>저장</a><button id="vClose">닫기</button></div><img id="vImg" alt=""></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=7';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=15';
-import { chime, chimeOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=11';
+import { chime, chimeOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=12';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -245,7 +296,7 @@ const STAFF_TYPES = ['센터장', '관리자', '선생님'];
 const COLORS = ['#FF8A80', '#EC5F9C', '#C964BE', '#F2A65A', '#6FBF9A', '#7EA6F2', '#E0479A', '#B98AD9'];
 const colorOf = uid => COLORS[[...uid].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const initial = n => (n || '?').trim().slice(0, 1);
-const avatar = (uid, name, grp) => `<span class="av${grp ? ' grp' : ''}" style="background:${grp ? 'linear-gradient(135deg,#FF8A80,#EC5F9C)' : colorOf(uid)}">${grp ? '👥' : esc(initial(name))}</span>`;
+const avatar = (uid, name, grp) => `<span class="av${grp ? ' grp' : ''}" style="background:${grp ? '#D9414E' : colorOf(uid)}">${grp ? '👥' : esc(initial(name))}</span>`;
 const ms = ts => ts?.toMillis ? ts.toMillis() : 0;
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600) }
 function hm(d){ return d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) }
@@ -432,7 +483,7 @@ function drawMsgs(toBottom){
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   const oldH = box.scrollHeight, oldTop = box.scrollTop;
   let html = msgsCache.length >= lim ? '<button class="more" id="moreBtn">이전 메시지 더 보기</button>' : '';
-  if(!msgsCache.length) html = '<div class="empty">첫 메시지를 보내 보세요 👋</div>';
+  if(!msgsCache.length) html = '<div class="empty">첫 메시지를 보내 보세요</div>';
   let lastDay = '', prev = null;
   for(const m of msgsCache){
     const d = m.at?.toDate ? m.at.toDate() : new Date();
