@@ -70,9 +70,10 @@ body:has(.ubar) main{padding-top:36px}
 body:has(.ubar) .tabs .wrap{scrollbar-width:none}
 body:has(.ubar) .tabs .wrap::-webkit-scrollbar{display:none}
 
-/* ===== 다른 페이지: 분홍 띠와 머리 부분을 함께 위에 붙여 둬요 (스크롤해도 잘리지 않게) ===== */
-body:has(.ubar):not(:has(.g-hero)) .ubar{position:sticky;top:0;z-index:61}
-body:has(.ubar):not(:has(.g-hero)) header{position:sticky;top:36px;z-index:60}
+/* ===== 모든 페이지: 분홍 띠와 머리 부분을 함께 위에 붙여 둬요 (스크롤해도 잘리지 않게) ===== */
+body:has(.ubar) .ubar{position:sticky;top:0;z-index:61;height:36px}
+body:has(.ubar) header{position:sticky;top:36px;z-index:60}
+html:has(.ubar){scroll-padding-top:140px}
 .ubar .ulinks{display:flex;gap:16px}
 
 /* 달란트·관리: 페이지 안 메뉴를 머리 줄 가운데로 */
