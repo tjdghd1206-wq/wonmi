@@ -517,7 +517,8 @@
   .diary .dh>span{padding:10px 16px}
   .diary .dh .dd{flex:1;border-right:2px solid var(--g-grid)}
   .diary .wx{display:flex;gap:8px;align-items:center;color:#B9A5A2;padding:10px 14px}
-  .diary .wx b{color:var(--ink);border:2px solid #E2445C;border-radius:50%;padding:0 6px}
+  .diary .wx i{font-style:normal;border:2px solid transparent;border-radius:50%;padding:0 6px;margin:0 -3px;transition:.2s}
+  .diary .wx i.on{color:var(--ink);border-color:#E2445C}
   .diary .pic{position:relative;background:#FCE6EC}
   .diary .pic img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;transition:opacity .3s}
   .diary.ld .pic img{opacity:0}
@@ -687,7 +688,7 @@
     </div>
     <!-- 그림일기: 대문 사진 3장과 사진마다 한 줄 글 (관리자 > 대문 사진에서 바꿔요). 실제 사진은 아이 얼굴이 안 보이는 것만 -->
     <figure class="diary ld" id="diary" aria-label="센터 모습을 담은 그림일기">
-      <div class="dh"><span class="dd" id="dDate"></span><span class="wx" aria-label="날씨: 맑음">날씨 <b>맑음</b> 흐림 비 눈</span></div>
+      <div class="dh"><span class="dd" id="dDate"></span><span class="wx" id="dWx" aria-label="날씨">날씨 <i data-w="sun">맑음</i> <i data-w="cloud">흐림</i> <i data-w="rain">비</i> <i data-w="snow">눈</i></span></div>
       <div class="pic"><img id="dImg" src="hero-2.svg" alt="함께 만들기 (예시 그림)"><span class="cap" id="dCap"></span><div class="dtabs" id="dTabs"></div></div>
       <div class="paper"><div class="grid" id="dGrid" aria-hidden="true"></div><p class="sr" id="dText" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p><small>사진과 한 줄 글은 관리자가 바꿀 수 있어요</small></div>
     </figure>
@@ -1013,6 +1014,25 @@ const DIARY = [
   const d = new Date(), W = '일월화수목금토';
   document.getElementById('dDate').innerHTML = `<span class="yy">${d.getFullYear()}년 </span>${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
 }
+/* 오늘 날씨: Open-Meteo(무료·열쇠 없음)에서 부천 센터 근처의 지금 날씨를 받아 동그라미를 옮겨요. 한 시간 동안은 저장해 둔 값을 써요 */
+(async () => {
+  const KIND = c => c >= 71 && c <= 77 || c === 85 || c === 86 ? 'snow'
+    : c >= 51 && c <= 67 || c >= 80 && c <= 82 || c >= 95 ? 'rain'
+    : c >= 2 ? 'cloud' : 'sun';
+  const NAME = { sun: '맑음', cloud: '흐림', rain: '비', snow: '눈' };
+  let w = null;
+  try{ const c = JSON.parse(localStorage.getItem('wonmiWx') || 'null'); if(c && Date.now() - c.t < 3600e3) w = c.w }catch(e){}
+  if(!w){
+    try{
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.50&longitude=126.77&current=weather_code&timezone=Asia%2FSeoul');
+      const j = await r.json(); const code = j?.current?.weather_code;
+      if(typeof code === 'number'){ w = KIND(code); try{ localStorage.setItem('wonmiWx', JSON.stringify({ t: Date.now(), w })) }catch(e){} }
+    }catch(e){ console.warn('날씨를 못 받았어요', e) }
+  }
+  if(!w) return;   // 못 받으면 동그라미 없이 둬요 (틀린 날씨를 보여 주지 않게)
+  document.querySelectorAll('#dWx i').forEach(el => el.classList.toggle('on', el.dataset.w === w));
+  document.getElementById('dWx').setAttribute('aria-label', '오늘 날씨: ' + NAME[w]);
+})();
 function showDiary(i){
   const p = DIARY[i]; if(!p) return;
   const img = document.getElementById('dImg');

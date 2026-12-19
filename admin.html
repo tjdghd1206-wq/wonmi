@@ -115,18 +115,18 @@
   body.ro .adm{display:none!important}
   /* 대문 사진 */
   .hwarn{background:#FFF6E0;border:2px solid #FFE0A3;color:#8A5A00;border-radius:14px;padding:12px 16px;font-size:14.5px;margin-bottom:16px}
-  .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .hgrid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:32px;align-items:start}
   .hslot{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px}
-  .hslot .pv{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--rose)}
-  .hslot .pv img{width:100%;height:100%;object-fit:cover;display:block}
-  .hslot .pv .def{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.9);color:var(--muted);font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px}
-  .hslot .in{width:100%;margin-top:10px}
-  .hslot .hb{display:flex;gap:6px;margin-top:8px}
-  .hslot .hb label,.hslot .hb button{flex:1;text-align:center;cursor:pointer}
-  @media (max-width:767px){ .hgrid{grid-template-columns:1fr} }
+  #hSlots .pv{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--rose)}
+  #hSlots .pv img{width:100%;height:100%;object-fit:cover;display:block}
+  #hSlots .pv .def{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.9);color:var(--muted);font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px}
+  #hSlots .in{width:100%;margin-top:10px}
+  #hSlots .hb{display:flex;gap:6px;margin-top:8px}
+  #hSlots .hb label,#hSlots .hb button{flex:1;text-align:center;cursor:pointer}
+  @media (max-width:900px){ .hgrid{grid-template-columns:minmax(0,1fr)} }
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
-  .hslot .hline{resize:vertical;font-size:14px;line-height:1.5;width:100%}
+  #hSlots .hline{resize:vertical;font-size:14px;line-height:1.5;width:100%}
   /* 대문 사진: 그림일기 미리보기 */
   .hwarn{background:#FFF3F0;border:1px solid #F2C9C4;color:#8A3A40;border-radius:6px}
   .hslot{border:1px solid var(--line);border-radius:6px;padding:16px}
@@ -134,7 +134,7 @@
   .hdiary{border:2px solid #F2A9A6;border-radius:6px;background:#fff;overflow:hidden}
   .hdh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #F2A9A6;font-family:'Gaegu',sans-serif;font-weight:700;font-size:17px;padding:6px 12px}
   .hdh .wx{color:#B9A5A2;font-size:15px} .hdh .wx b{color:var(--ink);border:2px solid #E2445C;border-radius:50%;padding:0 5px}
-  .hslot .hdiary .pv{aspect-ratio:16/10;border-radius:0;background:#FCE6EC}
+  #hSlots .hdiary .pv{aspect-ratio:16/10;border-radius:0;background:#FCE6EC}
   .hdiary .cap{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
   .hgridp{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));margin:10px;border-top:1px solid #F2A9A6;border-left:1px solid #F2A9A6}
   .hgridp span{aspect-ratio:1/1;display:grid;place-items:center;border-right:1px solid #F2A9A6;border-bottom:1px solid #F2A9A6;font-family:'Gaegu',sans-serif;font-weight:700;font-size:14px;line-height:1}
@@ -142,9 +142,20 @@
   .hl{display:block;margin-top:12px;font-size:13px;font-weight:700;color:var(--muted)}
   .hl small{float:right;font-weight:400}
   .hl .in{margin-top:5px}
-  .hslot .hb{margin-top:12px}
+  #hSlots .hb{margin-top:12px}
   .hpick{background:#fff;border:1px solid var(--line);color:var(--ink)} .hpick:hover{border-color:#F2606A;color:#D9414E}
   #heroView #hSave{background:#F2606A;border-radius:8px}
+  .hdiary{box-shadow:0 12px 28px rgba(170,80,70,.12)}
+  .hdiary .hdh{font-size:20px;padding:10px 16px} .hdh .wx{font-size:18px;display:flex;gap:7px;align-items:center}
+  .hgridp span{font-size:17px}
+  .hdots{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}
+  .hdots button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.5);padding:0;cursor:pointer}
+  .hdots button.on{background:#fff}
+  .hform{border:1px solid var(--line);border-radius:6px;padding:18px;background:#fff}
+  .hpages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .hpages button{border:2px solid var(--line);border-radius:6px;background:#fff;padding:4px 4px 6px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--muted)}
+  .hpages button img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px;margin-bottom:5px}
+  .hpages button.on{border-color:#F2606A;color:#D9414E}
 </style>
 <link rel="stylesheet" href="theme.css?v=6">
 </head>
@@ -366,6 +377,7 @@ const HERO_DEF = [
   { label: '🎨 함께 만들기', def: 'hero-2.svg', line: '오늘은 센터에서 함께 만들기를 했다. 무지개를 크게 그렸다.' },
   { label: '📚 공부 시간', def: 'hero-3.svg', line: '오늘은 숙제를 먼저 끝내고 책을 읽었다. 선생님이 칭찬해 주셨다.' }
 ];
+let heroSel = 0;   // 지금 고치고 있는 장 (0 = 대문에 처음 보이는 장)
 let hero = null;   // [{label, src, line}] line: 그림일기 한 줄 글 (비우면 기본 글) src: 줄인 사진(data:image/jpeg) 또는 '' (기본 그림)
 async function loadHero(){
   if(!auth.currentUser || RO) return;
@@ -375,17 +387,22 @@ async function loadHero(){
       hero = HERO_DEF.map((d, i) => ({ label: it[i]?.label ?? d.label, src: it[i]?.src || '', line: typeof it[i]?.line === 'string' ? it[i].line : '' })) }
     catch(err){ $('hSlots').innerHTML = `<p class="em">${esc(errMsg(err))}</p>`; return }
   }
-  $('hSlots').innerHTML = hero.map((h, i) => `<div class="hslot">
-    <div class="hno">${i + 1}장${i === 0 ? ' · 대문에 처음 보이는 장' : ''}</div>
-    <div class="hdiary">
-      <div class="hdh"><span>${HERO_TODAY}</span><span class="wx">날씨 <b>맑음</b></span></div>
-      <div class="pv"><img src="${h.src || HERO_DEF[i].def}" alt=""><span class="cap" data-hcap="${i}">${esc(h.label)}</span>${h.src ? '' : '<span class="def">기본 그림</span>'}</div>
-      <div class="hgridp" data-hgrid="${i}">${heroCells(h.line || HERO_DEF[i].line, !h.line)}</div>
+  const i = heroSel, h = hero[i];
+  $('hSlots').innerHTML = `<div class="hpvw">
+      <div class="hdiary">
+        <div class="hdh"><span>${HERO_TODAY}</span><span class="wx">날씨 <b>맑음</b> 흐림 비 눈</span></div>
+        <div class="pv"><img src="${h.src || HERO_DEF[i].def}" alt=""><span class="cap" data-hcap="${i}">${esc(h.label)}</span>${h.src ? '' : '<span class="def">기본 그림</span>'}
+          <div class="hdots">${hero.map((_, k) => `<button type="button" data-hp="${k}" class="${k === i ? 'on' : ''}" aria-label="${k + 1}장 보기"></button>`).join('')}</div></div>
+        <div class="hgridp" data-hgrid="${i}">${heroCells(h.line || HERO_DEF[i].line, !h.line)}</div>
+      </div>
+      <p class="em" style="margin-top:8px">대문에 보이는 모양 그대로예요. 날씨는 대문에서 그날 부천 날씨로 바뀌어요.</p>
     </div>
-    <label class="hl">사진 이름<input class="in" data-hl="${i}" maxlength="14" value="${esc(h.label)}" placeholder="예: 🌳 체험 활동"></label>
-    <label class="hl">한 줄 일기 <small data-hcnt="${i}">${Array.from(h.line || '').length}/54</small><textarea class="in hline" data-hline="${i}" maxlength="54" rows="2" placeholder="비우면 기본 글: ${esc(HERO_DEF[i].line)}">${esc(h.line)}</textarea></label>
-    <div class="hb"><label class="btn hpick">사진 바꾸기<input type="file" accept="image/*" data-hf="${i}" hidden></label>${h.src ? `<button class="btn del" data-hd="${i}">기본 그림으로</button>` : ''}</div>
-  </div>`).join('');
+    <div class="hform">
+      <div class="hpages" role="tablist" aria-label="그림일기 장">${hero.map((p, k) => `<button type="button" role="tab" aria-selected="${k === i}" data-hp="${k}" class="${k === i ? 'on' : ''}"><img src="${p.src || HERO_DEF[k].def}" alt=""><span>${k + 1}장${k === 0 ? ' (처음)' : ''}</span></button>`).join('')}</div>
+      <label class="hl">사진 이름<input class="in" data-hl="${i}" maxlength="14" value="${esc(h.label)}" placeholder="예: 🌳 체험 활동"></label>
+      <label class="hl">한 줄 일기 <small data-hcnt="${i}">${Array.from(h.line || '').length}/54</small><textarea class="in hline" data-hline="${i}" maxlength="54" rows="3" placeholder="비우면 기본 글: ${esc(HERO_DEF[i].line)}">${esc(h.line)}</textarea></label>
+      <div class="hb"><label class="btn hpick">사진 바꾸기<input type="file" accept="image/*" data-hf="${i}" hidden></label>${h.src ? `<button class="btn del" data-hd="${i}">기본 그림으로</button>` : ''}</div>
+    </div>`;
 }
 /* 그림일기 원고지 미리보기: 18칸 × 3줄 (대문과 같은 모양). dim: 기본 글이면 흐리게 */
 const HERO_TODAY = (d => `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`)(new Date());
@@ -417,7 +434,10 @@ $('hSlots').addEventListener('input', e => {
     document.querySelector(`[data-hcnt="${j}"]`).textContent = Array.from(e.target.value).length + '/54' }
   if(i != null) document.querySelector(`[data-hcap="${i}"]`).textContent = e.target.value;
 });
-$('hSlots').addEventListener('click', e => { const i = e.target.dataset.hd; if(i != null){ hero[i].src = ''; loadHero() } });
+$('hSlots').addEventListener('click', e => {
+  const p = e.target.closest('[data-hp]'); if(p){ heroSel = +p.dataset.hp; loadHero(); return }
+  const i = e.target.dataset.hd; if(i != null){ hero[i].src = ''; loadHero() }
+});
 $('hSlots').addEventListener('change', async e => {
   const i = e.target.dataset.hf; const f = e.target.files?.[0]; if(i == null || !f) return;
   try{ let src = await cropHero(f); if(src.length > 300000) src = await cropHero(f, 0.62); hero[i].src = src; loadHero(); $('hMsg').textContent = '아직 저장 전이에요 · 「대문에 저장」을 눌러 주세요' }
