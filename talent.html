@@ -232,7 +232,7 @@
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
-<link rel="stylesheet" href="theme.css?v=1">
+<link rel="stylesheet" href="theme.css?v=2">
 </head>
 <body>
 
@@ -254,10 +254,12 @@
 
 <!-- 앱 -->
 <div id="app" class="hide">
+<div class="ubar"><div class="wrap"><span>원미지역아동센터<span class="uh"> · 상담 <a href="tel:0326148439">032-614-8439</a></span></span><span class="ubar-r"><div data-profile></div></span></div></div>
 <header>
   <div class="wrap hd">
-    <div class="left"><a href="index.html"><img src="logo.png" alt="홈으로"></a><h1>달란트 <span>관리</span></h1></div>
-    <div class="right"><div data-profile></div></div>
+    <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>달란트 관리</h1></div>
+    <nav class="gnav" aria-label="선생님 메뉴"><a href="index.html">홈페이지</a><a href="board.html">커뮤니티</a><a href="talent.html">달란트 관리</a><a href="admin.html#kids">아동 관리</a></nav>
+    <div class="right"></div>
   </div>
 </header>
 <nav class="tabs"><div class="wrap">
@@ -952,6 +954,6 @@ async function firstRun(){
 }
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
-<script type="module" src="profile.js?v=1"></script>
+<script type="module" src="profile.js?v=2"></script>
 </body>
 </html>

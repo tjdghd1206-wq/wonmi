@@ -128,7 +128,7 @@
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
   .hslot .hline{resize:vertical;font-size:14px;line-height:1.5;width:100%}
 </style>
-<link rel="stylesheet" href="theme.css?v=1">
+<link rel="stylesheet" href="theme.css?v=2">
 </head>
 <body>
 
@@ -151,9 +151,11 @@
 </div>
 
 <div id="app" class="hide">
+<div class="ubar"><div class="wrap"><span>원미지역아동센터<span class="uh"> · 상담 <a href="tel:0326148439">032-614-8439</a></span></span><span class="ubar-r"><div data-profile></div></span></div></div>
   <header><div class="wrap hd">
-    <div class="left"><a href="index.html"><img src="logo.png" alt="홈으로"></a><h1>회원 <span>관리</span></h1></div>
-    <div data-profile></div>
+    <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>관리</h1></div>
+    <nav class="gnav" aria-label="선생님 메뉴"><a href="index.html">홈페이지</a><a href="board.html">커뮤니티</a><a href="talent.html">달란트 관리</a><a href="admin.html#kids">아동 관리</a></nav>
+    <div class="right"></div>
   </div></header>
   <nav class="tabs"><div class="wrap">
     <button data-v="members" class="on adm">👥 회원 관리<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
@@ -728,6 +730,6 @@ showView(location.hash.slice(1));   // 처음 열 때 #kids 면 아동 관리로
 
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
-<script type="module" src="profile.js?v=1"></script>
+<script type="module" src="profile.js?v=2"></script>
 </body>
 </html>

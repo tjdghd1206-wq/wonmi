@@ -617,11 +617,26 @@
     .diary .yy{display:none}
   }
 </style>
-<link rel="stylesheet" href="theme.css?v=1">
+<link rel="stylesheet" href="theme.css?v=2">
 </head>
 <body>
 
-<div class="ubar"><div class="wrap"><span><span class="uh">학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00 · </span>상담 <a href="tel:0326148439">032-614-8439</a></span><span class="ubar-r"><span data-auth="out" class="uauth"><a href="#" onclick="openAuth();return false">로그인</a><a href="#" onclick="openSignup();return false">회원가입</a></span><a class="uloc" href="#location">오시는 길</a></span></div></div>
+<div class="ubar"><div class="wrap"><span><span class="uh">학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00 · </span>상담 <a href="tel:0326148439">032-614-8439</a></span><span class="ubar-r"><span data-auth="out" class="uauth"><a href="#" onclick="openAuth();return false">로그인</a><a href="#" onclick="openSignup();return false">회원가입</a></span><a class="uloc" href="#location">오시는 길</a><div class="hdd hide" data-auth="in">
+        <button class="mebtn" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false" aria-label="내 계정"><span class="uinit"></span><span class="car" aria-hidden="true">▾</span></button>
+        <div class="ddm right">
+          <div class="ddh"><b class="uname2"></b><small class="urole"></small></div>
+          <!-- 선생님 공간: 선생님·관리자·센터장에게만 -->
+          <div class="hide" data-role="teacher">
+            <div class="ddl">선생님 공간</div>
+            <a href="talent.html">달란트 관리</a>
+            <a href="admin.html#kids">아동 관리</a>
+            <div class="hide" data-role="admin"><a href="admin.html#members">회원 관리</a><a href="admin.html#hero">대문 사진</a></div>
+            <div class="ddsep"></div>
+          </div>
+          <button onclick="ddClose();showMyInfo()">내 정보</button>
+          <button class="out" onclick="ddClose();logout()">로그아웃</button>
+        </div>
+      </div></span></div></div>
 <header>
   <div class="wrap nav">
     <a href="#" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
@@ -633,23 +648,7 @@
       <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
     </ul>
     <div class="hdr-r">
-                  <div class="hdd hide" data-auth="in">
-        <button class="mebtn" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false" aria-label="내 계정"><span class="uinit">?</span></button>
-        <div class="ddm right">
-          <div class="ddh"><b class="uname2"></b><small class="urole"></small></div>
-          <!-- 선생님 공간: 선생님·관리자·센터장에게만 -->
-          <div class="hide" data-role="teacher">
-            <div class="ddl">🎓 선생님 공간</div>
-            <a href="talent.html">🪙 달란트 관리</a>
-            <a href="admin.html#kids">👧 아동 관리</a>
-            <div class="hide" data-role="admin"><a href="admin.html#members">👥 회원 관리</a><a href="admin.html#hero">🖼️ 대문 사진</a></div>
-            <div class="ddsep"></div>
-          </div>
-          <button onclick="ddClose();showMyInfo()">👤 내 정보</button>
-          <button class="out" onclick="ddClose();logout()">↪ 로그아웃</button>
-        </div>
-      </div>
-    </div>
+                </div>
     <button class="burger" aria-label="메뉴 열기" onclick="drawer(true)">☰</button>
   </div>
 </header>
@@ -1146,7 +1145,7 @@ function renderAuth(){
   document.querySelectorAll('.uname').forEach(el => el.textContent = label);
   // 헤더 내 계정 버튼: 이름 첫 글자, 메뉴 위쪽에 이름과 구분 (네이버 가입 전이면 네이버 아이디)
   const nm = profile?.name || (user ? (loginIdOf(user.email) || naverIdOf() || '네이버 회원') : '');
-  document.querySelectorAll('.uinit').forEach(el => el.textContent = (nm.trim()[0] || '?').toUpperCase());
+  document.querySelectorAll('.uinit').forEach(el => el.textContent = (profile?.name || nm) + ' 님');
   document.querySelectorAll('.uname2').forEach(el => el.textContent = profile ? profile.name + '님' : nm);
   const role = [admin ? '관리자' : '', profile ? profile.type : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
   document.querySelectorAll('.urole').forEach(el => el.textContent = [...new Set(role)].join(' · ') || '회원 정보 없음');

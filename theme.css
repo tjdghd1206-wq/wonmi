@@ -18,3 +18,54 @@ header{box-shadow:none!important;border-bottom:1px solid var(--line)!important}
 
 /* 칸과 카드: 둥근 그림자 대신 얇은 선 */
 .box,.card,.panel{box-shadow:none}
+
+/* ===== 맨 위 분홍 띠 (모든 페이지 같은 모양) ===== */
+.ubar{background:#E9505C;color:#fff;font-size:13px;position:relative;z-index:60}
+.ubar a{color:#fff;text-decoration:none} .ubar a:hover{color:#fff;text-decoration:underline}
+.ubar>div{display:flex;justify-content:space-between;align-items:center;min-height:36px;gap:16px}
+.ubar .hd-w{max-width:860px;margin:0 auto;padding:0 20px}
+.ubar-r{display:flex;gap:18px;align-items:center;white-space:nowrap}
+body:has(.ubar)::before{display:none}
+
+/* 내 계정: 동그란 그림 대신 "이름 님 ▾" 글자 (메인 .mebtn · 다른 페이지 .pf-btn) */
+.ubar .mebtn,.ubar .pf-btn{width:auto;height:auto;border-radius:0;background:none!important;box-shadow:none!important;border:0;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.ubar .mebtn:hover,.ubar .pf-btn:hover{text-decoration:underline}
+.ubar .mebtn:focus-visible,.ubar .pf-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ubar .car{font-size:10px;transition:transform .15s}
+.ubar .hdd.on .car,.ubar .pf.on .car{transform:rotate(180deg)}
+.ubar .ddm,.ubar .pf-menu{top:calc(100% + 10px);border-radius:6px;box-shadow:0 10px 26px rgba(58,50,54,.14);border:1px solid #EFE3E0}
+.ubar .ddm a,.ubar .ddm button,.ubar .pf-menu a,.ubar .pf-menu button{color:#3A3236;font-size:14.5px;border-radius:4px;text-decoration:none}
+.ubar .ddm a:hover,.ubar .ddm button:hover,.ubar .pf-menu a:hover,.ubar .pf-menu button:hover{background:#FFF3F0;color:#D9414E;text-decoration:none}
+.ubar .ddm .out,.ubar .pf-menu .out{color:#C62842}
+.ubar .ddl,.ubar .pf-l{color:#9A8A86;font-weight:700}
+.ubar .ddh small,.ubar .pf-h small{color:#9A8A86}
+
+/* ===== 다른 페이지 머리 부분 (메인과 같은 줄) ===== */
+body:has(.ubar) header .hd{height:84px}
+body:has(.ubar) header .hd img{height:46px;border-radius:0}
+body:has(.ubar) header .hd h1{font-family:'Nanum Gothic',sans-serif;font-size:19px;font-weight:800;color:#3A3236;padding-left:16px;border-left:1px solid #EFE3E0;letter-spacing:-.5px;white-space:nowrap}
+body:has(.ubar) header .hd h1 span{color:inherit}
+.gnav{display:flex;gap:40px;flex:1;justify-content:center;font-size:16px;font-weight:700}
+.gnav a{color:#3A3236;text-decoration:none;white-space:nowrap} .gnav a:hover,.gnav a[aria-current]{color:#D9414E}
+body:has(.ubar) header .hd .right{min-width:40px;justify-content:flex-end}
+/* 게시판·달란트·관리 탭: 얇은 밑줄 */
+body:has(.ubar) .tabs a,body:has(.ubar) .tabs button{border-bottom-width:3px;font-size:15px}
+@media (max-width:1023px){ .gnav{display:none} }
+@media (max-width:767px){ .ubar .uh{display:none} .ubar{font-size:12px} body:has(.ubar) header .hd{height:64px} body:has(.ubar) header .hd img{height:36px} }
+
+/* ===== 다른 페이지 본문: 메인처럼 얇은 선 · 덜 둥근 모서리 ===== */
+body:has(.ubar) :is(.panel,.card,.stat,.bar,.item,.usage,.hslot,.hist,.ed,.empty,.drop,.hwarn){border-radius:6px;border-width:1px;box-shadow:none}
+body:has(.ubar) :is(.mbox,.lockbox,.gbox){border-radius:10px}
+body:has(.ubar) .card:hover{transform:none;border-color:#F2A9A6}
+body:has(.ubar) :is(.btn,.btn-l,.btn-red){border-radius:8px}
+body:has(.ubar) :is(.btn-l,.btn-red){border-width:1px}
+body:has(.ubar) .bhead h2{font-size:26px;font-weight:800;color:#3A3236}
+/* 게시판 글 목록: 메인 새소식처럼 위에 진한 선, 줄마다 얇은 선 */
+body:has(.ubar) .panel.list{border:0;border-top:2px solid #3A3236;border-radius:0;background:#fff}
+body:has(.ubar) .panel.list a.row{padding:14px 8px;border-bottom:1px solid #EEE8E6}
+body:has(.ubar) .panel.list a.row:last-child{border-bottom:1px solid #EEE8E6}
+body:has(.ubar) .panel.list a.row:hover{background:#FFF3F0}
+body:has(.ubar) .post .meta{border-bottom-width:1px}
+body:has(.ubar) main{padding-top:36px}
+body:has(.ubar) .tabs .wrap{scrollbar-width:none}
+body:has(.ubar) .tabs .wrap::-webkit-scrollbar{display:none}

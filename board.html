@@ -173,15 +173,15 @@
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
-<link rel="stylesheet" href="theme.css?v=1">
+<link rel="stylesheet" href="theme.css?v=2">
 </head>
 <body>
 
+<div class="ubar"><div class="wrap"><span>원미지역아동센터<span class="uh"> · 상담 <a href="tel:0326148439">032-614-8439</a></span></span><span class="ubar-r"><div data-profile></div></span></div></div>
 <header><div class="wrap hd">
-  <div class="left"><a href="index.html"><img src="logo.png" alt="홈으로"></a><h1>원미 <span>커뮤니티</span></h1></div>
-  <div class="right">
-    <div data-profile></div>
-  </div>
+  <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>커뮤니티</h1></div>
+  <nav class="gnav" aria-label="홈페이지 메뉴"><a href="index.html#about">센터소개</a><a href="index.html#program">프로그램</a><a href="index.html#guide">이용안내</a><a href="index.html#support">후원·봉사</a><a href="board.html">커뮤니티</a></nav>
+  <div class="right"></div>
 </div></header>
 <nav class="tabs"><div class="wrap">
   <a href="#notice" data-b="notice">📢 공지사항</a>
@@ -607,7 +607,7 @@ function msg(t, ok){ const m = $('wMsg'); if(m){ m.textContent = t; m.className 
 function bar(r){ const i = document.querySelector('#bar i'); if(i) i.style.width = Math.min(100, Math.round(r * 100)) + '%' }
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
-<script type="module" src="profile.js?v=1"></script>
+<script type="module" src="profile.js?v=2"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=2"></script>
 </body>

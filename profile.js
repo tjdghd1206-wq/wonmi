@@ -1,4 +1,4 @@
-// 다른 페이지 오른쪽 위의 프로필 메뉴 (메인 홈페이지의 프로필 메뉴와 같은 모양)
+// 다른 페이지 맨 위 분홍 띠의 "이름 님 ▾" 계정 메뉴 (메인 홈페이지의 프로필 메뉴와 같은 모양)
 // 쓰는 법: 넣을 자리에 <div data-profile></div>, 페이지 끝에 <script type="module" src="profile.js?v=1"></script>
 import { watchMember, logOut, STATUS_LABEL, loginIdOf, naverIdOf } from './fb.js?v=7';
 import { roleOf } from './board.js?v=15';
@@ -30,7 +30,7 @@ const item = (href, label) => `<a href="${href}"${here === href ? ' aria-current
 function draw(user, profile, admin){
   const slots = document.querySelectorAll('[data-profile]');
   if(!user){
-    slots.forEach(el => el.innerHTML = `<a class="pf-login" href="index.html?login=1">로그인</a>`);
+    slots.forEach(el => el.innerHTML = el.closest('.ubar') ? `<a href="index.html?login=1">로그인</a>` : `<a class="pf-login" href="index.html?login=1">로그인</a>`);
     return;
   }
   const { staff } = roleOf(profile, admin);
@@ -38,17 +38,17 @@ function draw(user, profile, admin){
   const role = [admin ? '관리자' : '', profile?.type || '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
   const html = `
     <div class="pf">
-      <button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="내 계정">${esc((nm.trim()[0] || '?').toUpperCase())}</button>
+      <button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="내 계정 메뉴">${esc((profile?.name || nm) + ' 님')}<span class="car" aria-hidden="true">▾</span></button>
       <div class="pf-menu">
         <div class="pf-h"><b>${esc(profile ? profile.name + '님' : nm)}</b><small>${esc([...new Set(role)].join(' · ') || '회원 정보 없음')}</small></div>
-        ${staff ? `<div class="pf-l">🎓 선생님 공간</div>
-          ${item('talent.html', '🪙 달란트 관리')}
-          ${item('admin.html#kids', '👧 아동 관리')}
-          ${admin ? item('admin.html#members', '👥 회원 관리') + item('admin.html#hero', '🖼️ 대문 사진') : ''}
+        ${staff ? `<div class="pf-l">선생님 공간</div>
+          ${item('talent.html', '달란트 관리')}
+          ${item('admin.html#kids', '아동 관리')}
+          ${admin ? item('admin.html#members', '회원 관리') + item('admin.html#hero', '대문 사진') : ''}
           <div class="pf-sep"></div>` : ''}
-        <a href="index.html">🏠 홈페이지</a>
-        <a href="index.html?me=1">👤 내 정보</a>
-        <button class="out" type="button" data-out>↪ 로그아웃</button>
+        <a href="index.html">홈페이지</a>
+        <a href="index.html?me=1">내 정보</a>
+        <button class="out" type="button" data-out>로그아웃</button>
       </div>
     </div>`;
   slots.forEach(el => el.innerHTML = html);
