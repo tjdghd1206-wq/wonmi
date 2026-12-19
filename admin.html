@@ -124,6 +124,8 @@
   .hslot .hb{display:flex;gap:6px;margin-top:8px}
   .hslot .hb label,.hslot .hb button{flex:1;text-align:center;cursor:pointer}
   @media (max-width:767px){ .hgrid{grid-template-columns:1fr} }
+  /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
+  @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
 </head>
 <body>

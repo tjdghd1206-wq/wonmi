@@ -170,6 +170,8 @@
     .pic{max-width:220px}
     .hint{display:none}
   }
+  /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
+  @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
 </head>
 <body>

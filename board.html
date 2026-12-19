@@ -170,6 +170,8 @@
     .form{padding:20px 16px}
     .tb{gap:0;padding:6px} .tb button{min-width:30px;padding:0 6px;height:32px} .tb select{height:32px} .tb .sep{margin:0 2px} .edit{padding:16px 14px;min-height:300px}
   }
+  /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
+  @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
 </head>
 <body>
