@@ -91,3 +91,10 @@ body:has(.ubar) header .gtabs button.on{color:#D9414E;border-bottom-color:#D9414
   body:has(.ubar) header .gtabs button{padding:0 12px;font-size:15px}
 }
 @media (max-width:767px){ .ubar .ulinks a+a{display:none} }
+
+/* 관리 페이지 위쪽 탭: 링크(a)도 버튼과 같은 모양 */
+body:has(.ubar) header .gtabs a{display:flex;align-items:center;height:100%;padding:0 16px;border-bottom:3px solid transparent;font-size:16px;font-weight:700;color:#3A3236;text-decoration:none;white-space:nowrap}
+body:has(.ubar) header .gtabs a:hover{color:#D9414E}
+body:has(.ubar) header .gtabs a.on{color:#D9414E;border-bottom-color:#D9414E}
+body:has(.ubar) header .gtabs a[hidden]{display:none}
+@media (max-width:1023px){ body:has(.ubar) header .gtabs a{padding:0 12px;font-size:15px} }

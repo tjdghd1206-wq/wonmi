@@ -41,17 +41,15 @@ function draw(user, profile, admin){
       <button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="내 계정 메뉴">${esc((profile?.name || nm) + ' 님')}<span class="car" aria-hidden="true">▾</span></button>
       <div class="pf-menu">
         <div class="pf-h"><b>${esc(profile ? profile.name + '님' : nm)}</b><small>${esc([...new Set(role)].join(' · ') || '회원 정보 없음')}</small></div>
-        ${staff ? `<div class="pf-l">홈페이지 관리</div>
-          ${item('talent.html', '달란트 관리')}
-          ${item('admin.html#kids', '아동 관리')}
-          ${admin ? item('admin.html#members', '회원 관리') + item('admin.html#hero', '대문 사진') : ''}
-          <div class="pf-sep"></div>` : ''}
+        ${staff ? `<a href="talent.html">관리 페이지</a><div class="pf-sep"></div>` : ''}
         <a href="index.html">홈페이지</a>
         <a href="index.html?me=1">내 정보</a>
         <button class="out" type="button" data-out>로그아웃</button>
       </div>
     </div>`;
   slots.forEach(el => el.innerHTML = html);
+  // 관리 페이지 위쪽 탭: 회원·대문 사진은 관리자에게만
+  document.querySelectorAll('[data-admin-only]').forEach(el => el.hidden = !admin);
 }
 
 const close = except => document.querySelectorAll('.pf.on').forEach(p => { if(p !== except){ p.classList.remove('on'); p.querySelector('.pf-btn').setAttribute('aria-expanded', 'false') } });
