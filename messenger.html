@@ -13,7 +13,7 @@
 <style>
   :root{--pink:#F2606A;--coral:#FF8A80;--rose:#FFEDEA;--ink:#3A3236;--muted:#7A6F74;--bg:#FFFAF7;--line:#F3E6E3;--orchid:#B655AC;--blush:#FDEAF1}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  html,body{height:100%;max-width:100%;overflow-x:hidden}
   body::before{content:"";position:fixed;top:0;left:0;right:0;z-index:200;height:4px;pointer-events:none;background:linear-gradient(90deg,#FF8A80,#F4485A,#EC5F9C,#E0147C,#D46BC8)}
   body{font-family:'NanumSquareRound','Noto Sans KR',sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;word-break:keep-all;display:flex;flex-direction:column;overflow:hidden}
   a{color:inherit;text-decoration:none}
@@ -35,7 +35,7 @@
   .ghost:hover{border-color:var(--pink);color:var(--pink)}
 
   /* 두 칸: 대화방 목록 | 대화 */
-  .app{flex:1;min-height:0;display:grid;grid-template-columns:320px 1fr}
+  .app{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr)}
   .side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
   .side-h{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
   .side-h b{flex:1;font-size:16px;font-weight:800}
@@ -72,7 +72,7 @@
   .rooms li.empty{display:block;cursor:default}
   .rooms li.empty:hover{background:none}
 
-  .chat{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+  .chat{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--bg)}
   .chat-h{flex:none;display:flex;align-items:center;gap:10px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line)}
   .chat-h .back{display:none;background:none;border:0;font-size:24px;padding:0 6px 0 0}
   .chat-h b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -85,7 +85,7 @@
   .menu .mm button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:700}
   .menu .mm button:hover{background:var(--rose)}
   .menu .mm .danger{color:#D23A3A}
-  .msgs{flex:1;overflow-y:auto;padding:16px 18px 10px}
+  .msgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 18px 10px}
   .more{display:block;margin:0 auto 10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12.5px;color:var(--muted)}
   .day{text-align:center;margin:14px 0 10px}
   .day span{display:inline-block;background:#F3E9E6;color:var(--muted);font-size:12px;border-radius:999px;padding:3px 12px}
@@ -122,7 +122,7 @@
   .prog i b{display:block;height:100%;width:0;background:var(--pink);transition:width .2s}
   .row{display:flex;gap:8px;align-items:flex-end}
   .clip{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--rose);font-size:19px}
-  .row textarea{flex:1;resize:none;border:2px solid var(--line);border-radius:20px;padding:9px 14px;font-size:15px;max-height:140px;outline:none;line-height:1.45}
+  .row textarea{flex:1;min-width:0;width:0;resize:none;border:2px solid var(--line);border-radius:20px;padding:9px 14px;font-size:15px;max-height:140px;outline:none;line-height:1.45}
   .row textarea:focus{border-color:var(--pink)}
   .send{flex:none;height:42px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-weight:800;padding:0 18px}
   .send:disabled{opacity:.5}
@@ -162,7 +162,9 @@
 
   @media (max-width:760px){
     .hd{height:56px;padding:0 12px} .hd img{height:34px} .hd h1{font-size:18px} .who{display:none}
-    .app{grid-template-columns:1fr}
+    .app{grid-template-columns:minmax(0,1fr)}
+    .compose{padding-left:10px;padding-right:10px}
+    .send{padding:0 14px}
     .app.in-chat .side{display:none}
     .app:not(.in-chat) .chat{display:none}
     .chat-h .back{display:block}
