@@ -126,7 +126,9 @@
   @media (max-width:767px){ .hgrid{grid-template-columns:1fr} }
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
+  .hslot .hline{resize:vertical;font-size:14px;line-height:1.5;width:100%}
 </style>
+<link rel="stylesheet" href="theme.css?v=1">
 </head>
 <body>
 
@@ -340,20 +342,23 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { histo
 
 /* ---------- 대문 사진 3장 (site/hero 문서: 누구나 읽고 관리자만 써요) ---------- */
 const HERO_DEF = [
-  { label: '🌳 체험 활동', def: 'hero-1.svg' }, { label: '🎨 함께 만들기', def: 'hero-2.svg' }, { label: '📚 공부 시간', def: 'hero-3.svg' }
+  { label: '🌳 체험 활동', def: 'hero-1.svg', line: '오늘은 다 같이 밖에 나가서 연을 날렸다. 바람이 시원했다.' },
+  { label: '🎨 함께 만들기', def: 'hero-2.svg', line: '오늘은 센터에서 함께 만들기를 했다. 무지개를 크게 그렸다.' },
+  { label: '📚 공부 시간', def: 'hero-3.svg', line: '오늘은 숙제를 먼저 끝내고 책을 읽었다. 선생님이 칭찬해 주셨다.' }
 ];
-let hero = null;   // [{label, src}] src: 줄인 사진(data:image/jpeg) 또는 '' (기본 그림)
+let hero = null;   // [{label, src, line}] line: 그림일기 한 줄 글 (비우면 기본 글) src: 줄인 사진(data:image/jpeg) 또는 '' (기본 그림)
 async function loadHero(){
   if(!auth.currentUser || RO) return;
   if(!hero){
     $('hSlots').innerHTML = '<p class="em">불러오는 중…</p>';
     try{ const s = await getDoc(doc(db, 'site', 'hero')); const it = s.exists() ? s.data().items || [] : [];
-      hero = HERO_DEF.map((d, i) => ({ label: it[i]?.label ?? d.label, src: it[i]?.src || '' })) }
+      hero = HERO_DEF.map((d, i) => ({ label: it[i]?.label ?? d.label, src: it[i]?.src || '', line: typeof it[i]?.line === 'string' ? it[i].line : '' })) }
     catch(err){ $('hSlots').innerHTML = `<p class="em">${esc(errMsg(err))}</p>`; return }
   }
   $('hSlots').innerHTML = hero.map((h, i) => `<div class="hslot">
     <div class="pv"><img src="${h.src || HERO_DEF[i].def}" alt="">${h.src ? '' : '<span class="def">기본 그림</span>'}</div>
     <input class="in" data-hl="${i}" maxlength="14" value="${esc(h.label)}" placeholder="사진 이름 (예: 🌳 체험 활동)">
+    <textarea class="in hline" data-hline="${i}" maxlength="54" rows="2" placeholder="그림일기 한 줄 글 (비우면: ${esc(HERO_DEF[i].line)})">${esc(h.line)}</textarea>
     <div class="hb"><label class="btn ok">📷 사진 고르기<input type="file" accept="image/*" data-hf="${i}" hidden></label>${h.src ? `<button class="btn del" data-hd="${i}">기본 그림으로</button>` : ''}</div>
   </div>`).join('');
 }
@@ -374,7 +379,10 @@ function cropHero(file, q = 0.8){
     img.src = url;
   });
 }
-$('hSlots').addEventListener('input', e => { const i = e.target.dataset.hl; if(i != null) hero[i].label = e.target.value });
+$('hSlots').addEventListener('input', e => {
+  const i = e.target.dataset.hl; if(i != null) hero[i].label = e.target.value;
+  const j = e.target.dataset.hline; if(j != null) hero[j].line = e.target.value;
+});
 $('hSlots').addEventListener('click', e => { const i = e.target.dataset.hd; if(i != null){ hero[i].src = ''; loadHero() } });
 $('hSlots').addEventListener('change', async e => {
   const i = e.target.dataset.hf; const f = e.target.files?.[0]; if(i == null || !f) return;
@@ -382,7 +390,7 @@ $('hSlots').addEventListener('change', async e => {
   catch(err){ toast(err.message) }
 });
 $('hSave').onclick = async () => {
-  const items = hero.map(h => ({ label: h.label.trim().slice(0, 14), src: h.src }));
+  const items = hero.map(h => ({ label: h.label.trim().slice(0, 14), src: h.src, line: (h.line || '').replace(/\s+/g, ' ').trim().slice(0, 54) }));
   if(items.reduce((n, h) => n + h.src.length, 0) > 950000) return toast('사진이 너무 커요. 다른 사진으로 골라 주세요');
   $('hSave').disabled = true; $('hMsg').textContent = '저장하는 중…';
   try{ await setDoc(doc(db, 'site', 'hero'), { items, updatedAt: serverTimestamp() }); $('hMsg').textContent = ''; toast('대문 사진을 저장했어요') }

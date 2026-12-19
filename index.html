@@ -491,10 +491,81 @@
   }
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
+
+  /* ===== 시안 G1 (메인) ===== */
+  .ubar{background:var(--g-red);color:#fff;font-size:13px}
+  .ubar .wrap{display:flex;justify-content:space-between;align-items:center;min-height:36px;gap:16px}
+  .ubar a{color:#fff} .ubar a:hover{text-decoration:underline;color:#fff}
+  .ubar-r{display:flex;gap:18px;white-space:nowrap}
+  .ubar .um{display:none}
+  .gnb{flex:1;justify-content:center}
+  .gnb>li>a::after{height:3px;border-radius:0}
+  .g-hero{background:var(--g-band)}
+  .g-hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:56px;align-items:center;padding-top:48px;padding-bottom:52px}
+  .g-hero h1{font-size:42px;font-weight:800;line-height:1.35;letter-spacing:-1.5px;margin:0 0 16px}
+  .g-hero .lead{font-size:17px;line-height:1.8;color:var(--muted);margin:0 0 18px;max-width:520px}
+  .g-hours{display:grid;grid-template-columns:80px minmax(0,1fr);border-top:2px solid var(--ink);font-size:15px;margin:0 0 18px;max-width:520px}
+  .g-hours dt,.g-hours dd{padding:11px 0;border-bottom:1px solid #EAD9D5;margin:0}
+  .g-hours dt{color:var(--muted)} .g-hours dd{font-weight:700}
+  .g-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .g-cta .tel{background:var(--pink);color:#fff;border-radius:12px;padding:15px 24px;font-size:17px;font-weight:800}
+  .g-cta .tel:hover{background:#E04E5A;color:#fff}
+  .g-cta .sub{font-size:14px;color:var(--muted);text-decoration:underline}
+  .g-facts{margin-top:16px;font-size:13.5px;color:var(--muted)} .g-facts b{color:var(--ink)}
+  .diary{background:#fff;border:2px solid var(--g-grid);border-radius:8px;box-shadow:0 16px 34px rgba(170,80,70,.16);transform:rotate(-1.5deg);margin:0}
+  .diary .dh{display:flex;border-bottom:2px solid var(--g-grid);font-family:'Gaegu',sans-serif;font-weight:700;font-size:20px}
+  .diary .dh>span{padding:10px 16px}
+  .diary .dh .dd{flex:1;border-right:2px solid var(--g-grid)}
+  .diary .wx{display:flex;gap:8px;align-items:center;color:#B9A5A2;padding:10px 14px}
+  .diary .wx b{color:var(--ink);border:2px solid #E2445C;border-radius:50%;padding:0 6px}
+  .diary .pic{position:relative;background:#FCE6EC}
+  .diary .pic img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;transition:opacity .3s}
+  .diary.ld .pic img{opacity:0}
+  .diary .tabs{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}
+  .diary .tabs button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.5);padding:0;cursor:pointer}
+  .diary .tabs button.on{background:#fff}
+  .diary .cap{position:absolute;left:12px;bottom:8px;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+  .diary .paper{padding:12px 14px 8px;border-top:2px solid var(--g-grid)}
+  .diary .grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));border-top:1px solid var(--g-grid);border-left:1px solid var(--g-grid)}
+  .diary .grid span{aspect-ratio:1/1;display:grid;place-items:center;border-right:1px solid var(--g-grid);border-bottom:1px solid var(--g-grid);font-family:'Gaegu',sans-serif;font-weight:700;font-size:17px;line-height:1}
+  .diary small{display:block;text-align:right;margin-top:6px;font-size:11.5px;color:#9A8A86}
+  .gquick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);margin-top:36px;list-style:none;padding:0}
+  .gquick li+li{border-left:1px solid var(--line)}
+  .gquick a{display:block;padding:20px 0;text-align:center;font-size:15px;font-weight:700}
+  .gquick a:hover{background:var(--g-band);color:var(--pink)}
+  .home .box{border-width:1px;border-radius:4px}
+  .feed{border:1px solid var(--line);border-radius:4px;box-shadow:none}
+  .feed-h{border-bottom:2px solid var(--ink);margin:0 22px;padding:18px 0 12px}
+  .feed-h img{display:none}
+  .info-box{background:var(--g-band);color:var(--ink);border:1px solid var(--line)}
+  .info-box .box-h h3,.info-box .tel a{color:var(--pink)}
+  .info-box dt{opacity:1;color:var(--muted)}
+  .box-h h3{color:var(--ink)}
+  footer{background:#F4F2F1;color:#666}
+  footer b{color:var(--ink)}
+  footer .links a:hover{color:var(--pink)}
+  @media (max-width:1100px){ .g-hero .wrap{grid-template-columns:minmax(0,1fr) 440px;gap:36px} }
+  @media (max-width:900px){
+    .g-hero .wrap{grid-template-columns:1fr;padding-top:28px;padding-bottom:34px}
+    .diary{transform:none;max-width:520px;width:100%;margin:0 auto}
+    .gquick{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .gquick li:nth-child(4){border-left:0} .gquick li:nth-child(n+4){border-top:1px solid var(--line)}
+    .ubar-r{display:none}
+  }
+  @media (max-width:767px){
+    .g-hero h1{font-size:30px}
+    .g-hero .lead{font-size:15.5px}
+    .diary .dh{font-size:16px} .diary .dh>span{padding:8px 10px} .diary .wx{gap:5px;padding:8px 10px}
+    .diary .grid span{font-size:13px}
+    .ubar{font-size:12px} .ubar .uh{display:none} .ubar .um{display:inline}
+    .diary .yy{display:none}
+  }
 </style>
+<link rel="stylesheet" href="theme.css?v=1">
 </head>
 <body>
 
+<div class="ubar"><div class="wrap"><span>상담 전화 <a href="tel:0326148439">032-614-8439</a><span class="uh"> · 학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00</span><span class="um"> · 평일 13:00 ~ 19:00</span></span><span class="ubar-r"><a href="#location">오시는 길</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a></span></div></div>
 <header>
   <div class="wrap nav">
     <a href="#" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
@@ -552,32 +623,26 @@
   <a href="admin.html#hero" data-role="admin" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--purple)">🖼️ 대문 사진</a>
 </aside>
 
-<div class="hero">
-  <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+<div class="g-hero">
   <div class="wrap">
     <div>
-      <span class="tag">🌱 우리 동네 아이들의 두 번째 집</span>
-      <h1>아이들이 <em>웃으며</em> 자라는 원미지역아동센터</h1>
-      <p>방과 후 안전한 돌봄부터 공부와 놀이, 마음 돌봄까지 지역사회와 함께 지켜 갑니다.</p>
-      <a href="#guide" class="btn btn-main">이용 안내 보기</a><a href="#support" class="btn btn-sub">후원·봉사 참여</a>
+      <h1>원미동 아이들의<br>방과 후를 함께합니다</h1>
+      <p class="lead">돌봄이 필요한 초등학생부터 고등학생까지, 학교가 끝나면 센터에 와서 숙제하고, 저녁 먹고, 놀다가 7시에 집에 가요.</p>
+      <dl class="g-hours">
+        <dt>학기 중</dt><dd>월~금 13:00 ~ 19:00</dd>
+        <dt>방학 중</dt><dd>월~금 09:00 ~ 19:00 · 토 10:00 ~ 16:00</dd>
+      </dl>
+      <div class="g-cta"><a class="tel" href="tel:0326148439">032-614-8439 상담 전화</a><a class="sub" href="#guide">이용 안내</a><a class="sub" href="#location">오시는 길</a></div>
+      <p class="g-facts">정원 <b>40명</b> · <b>매일</b> 방과 후 돌봄 · 지역과 함께한 지 <b id="yrs">○○년째</b></p>
+      <script>/* 설립 연도를 알게 되면 아래 숫자만 바꾸면 '○○년째'가 해마다 자동으로 계산돼요 (예: 2010) */
+        (() => { const FOUNDED = 0; if(FOUNDED) document.getElementById('yrs').textContent = (new Date().getFullYear() - FOUNDED + 1) + '년째' })();</script>
     </div>
-    <ul class="hq" aria-label="바로 가기">
-      <li><a href="#guide"><span>💬</span>이용 상담</a></li>
-      <li><a href="board.html#notice"><span>📢</span>공지사항</a></li>
-      <li><a href="board.html#newsletter"><span>📰</span>소식지</a></li>
-      <li><a href="board.html#schedule"><span>📅</span>월간 일정</a></li>
-      <li><a href="#support"><span>💝</span>후원하기</a></li>
-      <li><a href="#location"><span>📍</span>오시는 길</a></li>
-    </ul>
-    <!-- 대문 사진 (지금은 예시 그림: 실제 사진으로 바꿀 때는 아이 얼굴이 안 보이는 사진만) -->
-    <ul class="hphotos ld" id="hPhotos" aria-label="센터 모습">
-      <li><img src="hero-1.svg" alt="체험 활동 (예시 그림)"><span>🌳 체험 활동</span></li>
-      <li><img src="hero-2.svg" alt="함께 만들기 (예시 그림)"><span>🎨 함께 만들기</span></li>
-      <li><img src="hero-3.svg" alt="공부 시간 (예시 그림)"><span>📚 공부 시간</span></li>
-    </ul>
-    <div class="stats" aria-label="센터 한눈에 보기"><div><b>40명</b>함께하는 아이들</div><div><b>매일</b>방과 후 돌봄</div><div><b id="yrs">○○년째</b>지역과 함께한 시간</div></div>
-    <script>/* 설립 연도를 알게 되면 아래 숫자만 바꾸면 '○○년째'가 해마다 자동으로 계산돼요 (예: 2010) */
-      (() => { const FOUNDED = 0; if(FOUNDED) document.getElementById('yrs').textContent = (new Date().getFullYear() - FOUNDED + 1) + '년째' })();</script>
+    <!-- 그림일기: 대문 사진 3장과 사진마다 한 줄 글 (관리자 > 대문 사진에서 바꿔요). 실제 사진은 아이 얼굴이 안 보이는 것만 -->
+    <figure class="diary ld" id="diary" aria-label="센터 모습을 담은 그림일기">
+      <div class="dh"><span class="dd" id="dDate"></span><span class="wx" aria-label="날씨: 맑음">날씨 <b>맑음</b> 흐림 비 눈</span></div>
+      <div class="pic"><img id="dImg" src="hero-2.svg" alt="함께 만들기 (예시 그림)"><span class="cap" id="dCap"></span><div class="tabs" id="dTabs"></div></div>
+      <div class="paper"><div class="grid" id="dGrid" aria-hidden="true"></div><p class="sr" id="dText" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p><small>사진과 한 줄 글은 관리자가 바꿀 수 있어요</small></div>
+    </figure>
   </div>
 </div>
 
@@ -622,6 +687,10 @@
       <div class="box board"><div class="box-h"><h3>📅 월간 일정</h3><a href="board.html#schedule">더보기 +</a></div><ul id="bc-schedule"><li><span>불러오는 중…</span></li></ul></div>
       <div class="box board"><div class="box-h"><h3>💝 후원금 보고</h3><a href="board.html#donation">더보기 +</a></div><ul id="bc-donation"><li><span>불러오는 중…</span></li></ul></div>
     </div>
+    <ul class="gquick" aria-label="바로 가기">
+      <li><a href="#guide">이용 상담</a></li><li><a href="board.html#notice">공지사항</a></li><li><a href="board.html#newsletter">소식지</a></li>
+      <li><a href="board.html#schedule">월간 일정</a></li><li><a href="#support">후원하기</a></li><li><a href="board.html#gallery">활동 갤러리</a></li>
+    </ul>
   </div>
 </div>
 
@@ -900,16 +969,43 @@ import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew }
 import { db } from './fb.js?v=7';
 import { doc as fsDoc, getDoc as fsGet } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
-/* 대문 사진 3장: 관리자 페이지에서 바꾼 사진이 있으면 그걸로, 없으면 기본 그림 */
+/* 그림일기: 대문 사진 3장 + 사진마다 한 줄 글. 관리자 페이지에서 바꾼 게 있으면 그걸로, 없으면 기본 그림 */
+const DIARY = [
+  { src:'hero-2.svg', label:'🎨 함께 만들기', line:'오늘은 센터에서 함께 만들기를 했다. 무지개를 크게 그렸다.' },
+  { src:'hero-1.svg', label:'🌳 체험 활동', line:'오늘은 다 같이 밖에 나가서 연을 날렸다. 바람이 시원했다.' },
+  { src:'hero-3.svg', label:'📚 공부 시간', line:'오늘은 숙제를 먼저 끝내고 책을 읽었다. 선생님이 칭찬해 주셨다.' },
+];
+{
+  const d = new Date(), W = '일월화수목금토';
+  document.getElementById('dDate').innerHTML = `<span class="yy">${d.getFullYear()}년 </span>${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
+}
+function showDiary(i){
+  const p = DIARY[i]; if(!p) return;
+  const img = document.getElementById('dImg');
+  img.src = p.src; img.alt = p.label.replace(/^\P{L}+/u, '') + (p.src.endsWith('.svg') ? ' (예시 그림)' : '');
+  document.getElementById('dCap').textContent = p.label;
+  const chars = Array.from(p.line || '').slice(0, 54); while(chars.length < 54) chars.push('');
+  document.getElementById('dGrid').replaceChildren(...chars.map(ch => { const sp = document.createElement('span'); sp.textContent = ch; return sp }));
+  document.getElementById('dText').textContent = p.line || '';
+  document.querySelectorAll('#dTabs button').forEach((b, k) => b.classList.toggle('on', k === i));
+}
 fsGet(fsDoc(db, 'site', 'hero')).then(s => {
   const it = s.exists() ? s.data().items || [] : [];
-  document.querySelectorAll('#hPhotos li').forEach((li, i) => {
-    const h = it[i]; if(!h) return;
-    const img = li.querySelector('img'), lab = li.querySelector('span');
-    if(typeof h.src === 'string' && h.src.startsWith('data:image/jpeg;base64,')) img.src = h.src;
-    if(typeof h.label === 'string' && h.label.trim()){ lab.textContent = h.label; img.alt = h.label }
+  // 저장 순서(체험·만들기·공부)를 일기 순서에 맞춰요: 관리자 1번 칸 = 일기 첫 장
+  const base = [DIARY[1], DIARY[0], DIARY[2]];
+  base.forEach((def, i) => {
+    const h = it[i] || {};
+    if(typeof h.src === 'string' && h.src.startsWith('data:image/jpeg;base64,')) def.src = h.src;
+    if(typeof h.label === 'string' && h.label.trim()) def.label = h.label;
+    if(typeof h.line === 'string' && h.line.trim()) def.line = h.line.trim();
   });
-}).catch(e => console.warn(e)).finally(() => document.getElementById('hPhotos').classList.remove('ld'));
+  DIARY.splice(0, 3, ...base);
+}).catch(e => console.warn(e)).finally(() => {
+  const tabs = document.getElementById('dTabs');
+  DIARY.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.label + ' 보기'); b.onclick = () => showDiary(i); tabs.appendChild(b) });
+  showDiary(0);
+  document.getElementById('diary').classList.remove('ld');
+});
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };

@@ -1,0 +1,20 @@
+/* 원미지역아동센터 공통 분위기 (시안 G1): 흰 바탕, 분홍 한 색, 얇은 선, 나눔고딕
+   각 페이지 <style> 바로 뒤에 불러서 덮어써요. */
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Gaegu:wght@400;700&display=swap');
+
+:root{
+  --pink:#F2606A; --rose:#FFF3F0; --bg:#FFFFFF; --line:#EFE3E0;
+  --ink:#3A3236; --muted:#7A6F74; --purple:#3A3236; --lavender:#FFF3F0;
+  --g-red:#E9505C; --g-band:#FFF3F0; --g-grid:#F2A9A6;
+}
+body{font-family:'Nanum Gothic','Noto Sans KR',sans-serif;background:#fff}
+h1,h2,h3,.cute{font-family:'Nanum Gothic','Noto Sans KR',sans-serif}
+
+/* 맨 위 무지개 줄 대신 분홍 한 줄 */
+body::before{background:var(--g-red)!important}
+
+/* 머리 부분: 그림자 없이 선 하나 */
+header{box-shadow:none!important;border-bottom:1px solid var(--line)!important}
+
+/* 칸과 카드: 둥근 그림자 대신 얇은 선 */
+.box,.card,.panel{box-shadow:none}
