@@ -1,0 +1,10 @@
+/* 원미지역아동센터 – 센터 안내·커뮤니티 공통: 아래 탭 줄 (theme.css 다음에 불러와요) */
+.ctabs{background:#fff;border-bottom:1px solid #EFE3E0}
+.ctabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none} .ctabs .wrap::-webkit-scrollbar{display:none}
+.ctabs a{padding:15px 18px 13px;font-weight:700;font-size:15px;color:#7A6F74;border-bottom:3px solid transparent;white-space:nowrap;text-decoration:none}
+.ctabs a:hover{color:#D9414E} .ctabs a.on{color:#D9414E;border-bottom-color:#D9414E}
+.ctabs a.hide{display:none}
+/* 지금 있는 메뉴 */
+.gnb>li>a[aria-current]{color:#D9414E}
+.gnb>li>a[aria-current]::after{transform:scaleX(1)}
+@media (max-width:767px){ .ctabs a{padding:13px 13px 11px;font-size:14.5px} }

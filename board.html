@@ -174,22 +174,99 @@
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
 <link rel="stylesheet" href="theme.css?v=6">
+<style>
+  /* 머리(분홍 띠·메뉴)는 메인·센터 안내와 같은 모양 */
+  .gnb,.dmenu{list-style:none;margin:0;padding:0}
+  .gnb a,.dmenu a,.sub a{text-decoration:none;color:inherit}
+  :root{--wrap:1240px}
+  body{background:#fff}
+  .wrap{max-width:var(--wrap);padding:0 32px}
+  header .wrap{max-width:var(--wrap)}
+  /* ===== 헤더 / GNB ===== */
+  header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(190,90,90,.05)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:84px}
+  .brand img{height:60px;width:auto;display:block;border-radius:12px}
+  .gnb{display:flex;height:100%}
+  .gnb>li{position:relative;height:100%}
+  .gnb>li>a{display:flex;align-items:center;height:100%;padding:0 26px;font-weight:700;font-size:17px;position:relative}
+  .gnb>li>a::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--pink);transform:scaleX(0);transition:.2s}
+  .gnb>li:hover>a{color:var(--pink)}
+  .gnb>li:hover>a::after{transform:scaleX(1)}
+  .sub{position:absolute;top:100%;left:50%;transform:translate(-50%,8px);min-width:170px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 16px 36px rgba(190,90,90,.14);opacity:0;visibility:hidden;transition:.18s}
+  .gnb>li:hover .sub{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .sub a{display:block;padding:9px 14px;border-radius:9px;font-size:15px;white-space:nowrap}
+  .sub a:hover{background:var(--rose);color:var(--pink)}
+  .burger{display:none;background:none;border:0;font-size:28px;color:var(--purple);padding:6px}
+
+  /* ===== 모바일 드로어 ===== */
+  .dim{position:fixed;inset:0;background:rgba(46,36,64,.45);z-index:90;opacity:0;visibility:hidden;transition:.2s}
+  .dim.on{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#fff;z-index:100;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .drawer-head{background:linear-gradient(135deg,var(--pink),var(--purple2));color:#fff;padding:24px}
+  .drawer-head .close{position:absolute;top:12px;right:14px;background:none;border:0;color:#fff;font-size:26px}
+  .drawer-head p{font-size:15px;margin-bottom:12px}
+  .drawer-head .row{display:flex;gap:8px}
+  .drawer-head .row button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:700;background:#fff;color:var(--purple)}
+  .drawer-head .row button.ghost{background:rgba(255,255,255,.2);color:#fff}
+  .dmenu{overflow-y:auto;flex:1}
+  .dmenu>li>button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 24px;font-weight:700;font-size:16px;display:flex;justify-content:space-between}
+  .dmenu>li>button::after{content:"+";color:var(--pink)}
+  .dmenu>li.open>button::after{content:"−"}
+  .dmenu .dsub{display:none;background:var(--bg);padding:6px 0}
+  .dmenu li.open .dsub{display:block}
+  .dmenu .dsub a{display:block;padding:10px 36px;font-size:15px;color:var(--muted)}
+  .gnb{flex:1;justify-content:center}
+  .gnb>li>a::after{height:3px;border-radius:0}
+  .hdr-r{display:flex;align-items:center;gap:6px}
+  .ubar-r{display:flex;gap:18px;white-space:nowrap;align-items:center}
+  main{padding-top:36px}
+  @media (max-width:1200px){ .gnb>li>a{padding:0 14px;font-size:16px} .gnb>li>a::after{left:14px;right:14px} }
+  @media (max-width:1023px){ .gnb,.hdr-r{display:none} .burger{display:block} .nav{height:70px} .brand img{height:50px} .wrap{padding:0 24px} }
+  @media (max-width:767px){ .ubar .uloc{display:none} .wrap{padding:0 18px} }
+</style>
+<link rel="stylesheet" href="subnav.css?v=1">
 </head>
 <body>
 
-<div class="ubar"><div class="wrap"><span>원미지역아동센터<span class="uh"> · 상담 <a href="tel:0326148439">032-614-8439</a></span></span><span class="ubar-r"><div data-profile></div></span></div></div>
-<header><div class="wrap hd">
-  <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>커뮤니티</h1></div>
-  <nav class="gnav" aria-label="홈페이지 메뉴"><a href="center.html#about">센터소개</a><a href="center.html#program">프로그램</a><a href="center.html#guide">이용안내</a><a href="center.html#support">후원·봉사</a><a href="board.html">커뮤니티</a></nav>
-  <div class="right"></div>
-</div></header>
-<nav class="tabs"><div class="wrap">
-  <a href="#notice" data-b="notice">📢 공지사항</a>
-  <a href="#newsletter" data-b="newsletter">📰 소식지</a>
-  <a href="#schedule" data-b="schedule">📅 월간 일정</a>
-  <a href="#gallery" data-b="gallery">📷 활동 갤러리</a>
-  <a href="#donation" data-b="donation">💝 후원금 보고</a>
-  <a href="#files" data-b="files" class="hide" id="tabFiles">📁 선생님 자료실</a>
+<div class="ubar"><div class="wrap"><span><span class="uh">학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00 · </span>상담 <a href="tel:0326148439">032-614-8439</a></span><span class="ubar-r"><a class="uloc" href="center.html#location">오시는 길</a><div data-profile></div></span></div></div>
+<header>
+  <div class="wrap nav">
+    <a href="index.html" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
+    <ul class="gnb">
+      <li><a href="center.html#about">센터소개</a><div class="sub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
+      <li><a href="center.html#program">프로그램</a><div class="sub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
+      <li><a href="center.html#guide">이용안내</a><div class="sub"><a href="center.html#guide">이용 절차</a></div></li>
+      <li><a href="center.html#support">후원·봉사</a><div class="sub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
+      <li><a href="board.html" aria-current="page">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
+    </ul>
+    <div class="hdr-r">
+                </div>
+    <button class="burger" aria-label="메뉴 열기" onclick="drawer(true)">☰</button>
+  </div>
+</header>
+<div class="dim" onclick="drawer(false)"></div>
+<aside class="drawer" aria-label="모바일 메뉴">
+  <div class="drawer-head">
+    <button class="close" onclick="drawer(false)" aria-label="닫기">×</button>
+    <p><a href="index.html" style="font-weight:700">← 홈으로</a></p>
+  </div>
+  <ul class="dmenu">
+    <li><button>센터소개</button><div class="dsub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
+    <li><button>프로그램</button><div class="dsub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
+    <li><button>이용안내</button><div class="dsub"><a href="center.html#guide">이용 절차</a></div></li>
+    <li><button>후원·봉사</button><div class="dsub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
+  </ul>
+</aside>
+
+<nav class="tabs ctabs" aria-label="커뮤니티 게시판"><div class="wrap">
+  <a href="#notice" data-b="notice">공지사항</a>
+  <a href="#newsletter" data-b="newsletter">소식지</a>
+  <a href="#schedule" data-b="schedule">월간 일정</a>
+  <a href="#gallery" data-b="gallery">활동 갤러리</a>
+  <a href="#donation" data-b="donation">후원금 보고</a>
+  <a href="#files" data-b="files" class="hide" id="tabFiles">선생님 자료실</a>
 </div></nav>
 
 <main class="wrap" id="view"><div class="empty">불러오는 중…</div></main>
@@ -605,6 +682,17 @@ async function editView(b, id){
 }
 function msg(t, ok){ const m = $('wMsg'); if(m){ m.textContent = t; m.className = 'msg' + (ok ? ' ok' : '') } }
 function bar(r){ const i = document.querySelector('#bar i'); if(i) i.style.width = Math.min(100, Math.round(r * 100)) + '%' }
+</script>
+<script>
+/* 휴대폰 메뉴 (☰) */
+function drawer(on){
+  document.querySelector('.drawer').classList.toggle('on',on);
+  document.querySelector('.dim').classList.toggle('on',on);
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+document.querySelectorAll('.dmenu>li>button').forEach(x=>x.onclick=()=>x.parentElement.classList.toggle('open'));
+document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click',()=>drawer(false)));
+addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
 <script type="module" src="profile.js?v=4"></script>
