@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="auth-wait">
 <head>
 <meta charset="UTF-8">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -616,7 +616,10 @@
     footer .wrap{flex-direction:column;align-items:flex-start;gap:12px}
     .diary .yy{display:none}
   }
+  /* 새로고침 직후 로그인 상태를 확인하는 동안(보통 1초 안) 로그인·계정 자리를 비워 둬요: 로그인 버튼이 잠깐 보였다 사라지지 않게 */
+  .auth-wait [data-auth]{visibility:hidden}
 </style>
+<script>setTimeout(() => document.documentElement.classList.remove("auth-wait"), 4000)</script>
 <link rel="stylesheet" href="theme.css?v=3">
 </head>
 <body>
@@ -1137,6 +1140,7 @@ function renderAuth(){
   const teacher  = (approved && profile.type === '선생님') || admin;   // 관리자도 달란트 관리 가능
   document.querySelectorAll('[data-auth="out"]').forEach(el => el.classList.toggle('hide', !!user));
   document.querySelectorAll('[data-auth="in"]').forEach(el => el.classList.toggle('hide', !user));
+  document.documentElement.classList.remove('auth-wait');
   document.querySelectorAll('[data-role="teacher"]').forEach(el => el.classList.toggle('hide', !teacher));
   document.querySelectorAll('[data-role="admin"]').forEach(el => el.classList.toggle('hide', !admin));
   const label = !user ? '' : profile
