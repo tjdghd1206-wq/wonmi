@@ -173,7 +173,7 @@
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
-<link rel="stylesheet" href="theme.css?v=2">
+<link rel="stylesheet" href="theme.css?v=3">
 </head>
 <body>
 
@@ -607,7 +607,7 @@ function msg(t, ok){ const m = $('wMsg'); if(m){ m.textContent = t; m.className 
 function bar(r){ const i = document.querySelector('#bar i'); if(i) i.style.width = Math.min(100, Math.round(r * 100)) + '%' }
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
-<script type="module" src="profile.js?v=2"></script>
+<script type="module" src="profile.js?v=3"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=2"></script>
 </body>

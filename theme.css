@@ -69,3 +69,21 @@ body:has(.ubar) .post .meta{border-bottom-width:1px}
 body:has(.ubar) main{padding-top:36px}
 body:has(.ubar) .tabs .wrap{scrollbar-width:none}
 body:has(.ubar) .tabs .wrap::-webkit-scrollbar{display:none}
+
+/* ===== 다른 페이지: 분홍 띠와 머리 부분을 함께 위에 붙여 둬요 (스크롤해도 잘리지 않게) ===== */
+body:has(.ubar):not(:has(.g-hero)) .ubar{position:sticky;top:0;z-index:61}
+body:has(.ubar):not(:has(.g-hero)) header{position:sticky;top:36px;z-index:60}
+.ubar .ulinks{display:flex;gap:16px}
+
+/* 달란트·관리: 페이지 안 메뉴를 머리 줄 가운데로 */
+header .gtabs{display:flex;flex:1;justify-content:center;gap:6px;background:none;border:0;align-self:stretch;overflow-x:auto;scrollbar-width:none}
+header .gtabs::-webkit-scrollbar{display:none}
+body:has(.ubar) header .gtabs button{height:100%;padding:0 16px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#3A3236;white-space:nowrap;cursor:pointer}
+body:has(.ubar) header .gtabs button:hover{color:#D9414E}
+body:has(.ubar) header .gtabs button.on{color:#D9414E;border-bottom-color:#D9414E}
+@media (max-width:1023px){
+  body:has(.gtabs) header .hd{flex-wrap:wrap;height:auto;padding-top:10px;row-gap:0}
+  body:has(.ubar) header .gtabs{order:3;flex:0 0 100%;justify-content:flex-start;height:46px;border-top:1px solid #EFE3E0;margin:8px 0 0}
+  body:has(.ubar) header .gtabs button{padding:0 12px;font-size:15px}
+}
+@media (max-width:767px){ .ubar .ulinks a+a{display:none} }

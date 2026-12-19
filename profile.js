@@ -41,7 +41,7 @@ function draw(user, profile, admin){
       <button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="내 계정 메뉴">${esc((profile?.name || nm) + ' 님')}<span class="car" aria-hidden="true">▾</span></button>
       <div class="pf-menu">
         <div class="pf-h"><b>${esc(profile ? profile.name + '님' : nm)}</b><small>${esc([...new Set(role)].join(' · ') || '회원 정보 없음')}</small></div>
-        ${staff ? `<div class="pf-l">선생님 공간</div>
+        ${staff ? `<div class="pf-l">홈페이지 관리</div>
           ${item('talent.html', '달란트 관리')}
           ${item('admin.html#kids', '아동 관리')}
           ${admin ? item('admin.html#members', '회원 관리') + item('admin.html#hero', '대문 사진') : ''}

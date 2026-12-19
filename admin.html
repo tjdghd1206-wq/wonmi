@@ -47,11 +47,11 @@
   @media (max-width:760px){.pills .sep{flex-basis:100%;height:0}}
   .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
   .usage{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:18px}
-  .usage .uh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:14.5px}
-  .usage .uh b{color:var(--purple)}
-  .ubar{height:12px;background:var(--line);border-radius:12px;overflow:hidden}
-  .ubar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#8BC34A);transition:width .6s}
-  .ubar i.warn{background:linear-gradient(90deg,#FFB800,#FF8A00)} .ubar i.full{background:linear-gradient(90deg,#E0475B,#B3182F)}
+  .usage .useh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:14.5px}
+  .usage .useh b{color:var(--purple)}
+  .usebar{height:12px;background:var(--line);border-radius:12px;overflow:hidden}
+  .usebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#8BC34A);transition:width .6s}
+  .usebar i.warn{background:linear-gradient(90deg,#FFB800,#FF8A00)} .usebar i.full{background:linear-gradient(90deg,#E0475B,#B3182F)}
   .usage .em{margin-top:6px}
   .in{border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;outline:none}
   .in.need{border-color:#FFB800;background:#FFFBEA;color:#8A5A00}
@@ -127,8 +127,26 @@
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
   .hslot .hline{resize:vertical;font-size:14px;line-height:1.5;width:100%}
+  /* 대문 사진: 그림일기 미리보기 */
+  .hwarn{background:#FFF3F0;border:1px solid #F2C9C4;color:#8A3A40;border-radius:6px}
+  .hslot{border:1px solid var(--line);border-radius:6px;padding:16px}
+  .hno{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px}
+  .hdiary{border:2px solid #F2A9A6;border-radius:6px;background:#fff;overflow:hidden}
+  .hdh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #F2A9A6;font-family:'Gaegu',sans-serif;font-weight:700;font-size:17px;padding:6px 12px}
+  .hdh .wx{color:#B9A5A2;font-size:15px} .hdh .wx b{color:var(--ink);border:2px solid #E2445C;border-radius:50%;padding:0 5px}
+  .hslot .hdiary .pv{aspect-ratio:16/10;border-radius:0;background:#FCE6EC}
+  .hdiary .cap{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+  .hgridp{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));margin:10px;border-top:1px solid #F2A9A6;border-left:1px solid #F2A9A6}
+  .hgridp span{aspect-ratio:1/1;display:grid;place-items:center;border-right:1px solid #F2A9A6;border-bottom:1px solid #F2A9A6;font-family:'Gaegu',sans-serif;font-weight:700;font-size:14px;line-height:1}
+  .hgridp span.dim{color:#C9B5B2}
+  .hl{display:block;margin-top:12px;font-size:13px;font-weight:700;color:var(--muted)}
+  .hl small{float:right;font-weight:400}
+  .hl .in{margin-top:5px}
+  .hslot .hb{margin-top:12px}
+  .hpick{background:#fff;border:1px solid var(--line);color:var(--ink)} .hpick:hover{border-color:#F2606A;color:#D9414E}
+  #heroView #hSave{background:#F2606A;border-radius:8px}
 </style>
-<link rel="stylesheet" href="theme.css?v=2">
+<link rel="stylesheet" href="theme.css?v=3">
 </head>
 <body>
 
@@ -151,17 +169,16 @@
 </div>
 
 <div id="app" class="hide">
-<div class="ubar"><div class="wrap"><span>원미지역아동센터<span class="uh"> · 상담 <a href="tel:0326148439">032-614-8439</a></span></span><span class="ubar-r"><div data-profile></div></span></div></div>
+<div class="ubar"><div class="wrap"><span class="ulinks"><a href="index.html">원미지역아동센터 홈페이지</a><a href="board.html">커뮤니티</a></span><span class="ubar-r"><div data-profile></div></span></div></div>
   <header><div class="wrap hd">
     <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>관리</h1></div>
-    <nav class="gnav" aria-label="선생님 메뉴"><a href="index.html">홈페이지</a><a href="board.html">커뮤니티</a><a href="talent.html">달란트 관리</a><a href="admin.html#kids">아동 관리</a></nav>
+    <nav class="tabs gtabs" aria-label="홈페이지 관리 메뉴">
+      <button data-v="members" class="on adm">회원 관리<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
+      <button data-v="kids">아동 관리<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></button>
+      <button data-v="hero" class="adm">대문 사진</button>
+    </nav>
     <div class="right"></div>
   </div></header>
-  <nav class="tabs"><div class="wrap">
-    <button data-v="members" class="on adm">👥 회원 관리<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
-    <button data-v="kids">👧 아동 관리<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></button>
-    <button data-v="hero" class="adm">🖼️ 대문 사진</button>
-  </div></nav>
   <!-- 대문 사진 3장 -->
   <main class="wrap hide" id="heroView">
     <div class="hwarn">⚠️ 대문 사진은 <b>로그인하지 않은 사람도 누구나</b> 봐요. <b>아이 얼굴이 알아보이지 않는 사진</b>(센터 건물·교실·뒷모습·손 등)만 올려 주세요.</div>
@@ -219,7 +236,7 @@
       <span class="sep"></span>
       <button data-f="orphan" class="aux" title="로그인 계정은 있는데 가입 정보가 없는 계정">🧩 가입 미완료</button>
     </div>
-    <div class="usage" id="usage"><div class="uh"><b>💾 저장 공간</b><span id="uText">계산하는 중…</span></div><div class="ubar"><i id="uBar"></i></div><p class="em" id="uNote">사진·파일은 무료 저장 공간(약 1GB)에 함께 저장돼요.</p></div>
+    <div class="usage" id="usage"><div class="useh"><b>💾 저장 공간</b><span id="uText">계산하는 중…</span></div><div class="usebar"><i id="uBar"></i></div><p class="em" id="uNote">사진·파일은 무료 저장 공간(약 1GB)에 함께 저장돼요.</p></div>
     <div class="bar">
       <input class="in grow" id="q" placeholder="🔍 이름·아이디·전화번호 검색">
       <select class="in" id="fType"><option value="">모든 구분</option></select>
@@ -358,11 +375,22 @@ async function loadHero(){
     catch(err){ $('hSlots').innerHTML = `<p class="em">${esc(errMsg(err))}</p>`; return }
   }
   $('hSlots').innerHTML = hero.map((h, i) => `<div class="hslot">
-    <div class="pv"><img src="${h.src || HERO_DEF[i].def}" alt="">${h.src ? '' : '<span class="def">기본 그림</span>'}</div>
-    <input class="in" data-hl="${i}" maxlength="14" value="${esc(h.label)}" placeholder="사진 이름 (예: 🌳 체험 활동)">
-    <textarea class="in hline" data-hline="${i}" maxlength="54" rows="2" placeholder="그림일기 한 줄 글 (비우면: ${esc(HERO_DEF[i].line)})">${esc(h.line)}</textarea>
-    <div class="hb"><label class="btn ok">📷 사진 고르기<input type="file" accept="image/*" data-hf="${i}" hidden></label>${h.src ? `<button class="btn del" data-hd="${i}">기본 그림으로</button>` : ''}</div>
+    <div class="hno">${i + 1}장${i === 0 ? ' · 대문에 처음 보이는 장' : ''}</div>
+    <div class="hdiary">
+      <div class="hdh"><span>${HERO_TODAY}</span><span class="wx">날씨 <b>맑음</b></span></div>
+      <div class="pv"><img src="${h.src || HERO_DEF[i].def}" alt=""><span class="cap" data-hcap="${i}">${esc(h.label)}</span>${h.src ? '' : '<span class="def">기본 그림</span>'}</div>
+      <div class="hgridp" data-hgrid="${i}">${heroCells(h.line || HERO_DEF[i].line, !h.line)}</div>
+    </div>
+    <label class="hl">사진 이름<input class="in" data-hl="${i}" maxlength="14" value="${esc(h.label)}" placeholder="예: 🌳 체험 활동"></label>
+    <label class="hl">한 줄 일기 <small data-hcnt="${i}">${Array.from(h.line || '').length}/54</small><textarea class="in hline" data-hline="${i}" maxlength="54" rows="2" placeholder="비우면 기본 글: ${esc(HERO_DEF[i].line)}">${esc(h.line)}</textarea></label>
+    <div class="hb"><label class="btn hpick">사진 바꾸기<input type="file" accept="image/*" data-hf="${i}" hidden></label>${h.src ? `<button class="btn del" data-hd="${i}">기본 그림으로</button>` : ''}</div>
   </div>`).join('');
+}
+/* 그림일기 원고지 미리보기: 18칸 × 3줄 (대문과 같은 모양). dim: 기본 글이면 흐리게 */
+const HERO_TODAY = (d => `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`)(new Date());
+function heroCells(t, dim){
+  const c = Array.from(t || '').slice(0, 54); while(c.length < 54) c.push('');
+  return c.map(ch => `<span${dim ? ' class="dim"' : ''}>${esc(ch)}</span>`).join('');
 }
 /* 4:3으로 가운데를 잘라 가로 800px JPEG로 줄여요 (세 장이 문서 하나 1MB 안에 들어가게) */
 function cropHero(file, q = 0.8){
@@ -383,7 +411,10 @@ function cropHero(file, q = 0.8){
 }
 $('hSlots').addEventListener('input', e => {
   const i = e.target.dataset.hl; if(i != null) hero[i].label = e.target.value;
-  const j = e.target.dataset.hline; if(j != null) hero[j].line = e.target.value;
+  const j = e.target.dataset.hline; if(j != null){ hero[j].line = e.target.value;
+    document.querySelector(`[data-hgrid="${j}"]`).innerHTML = heroCells(e.target.value.trim() || HERO_DEF[j].line, !e.target.value.trim());
+    document.querySelector(`[data-hcnt="${j}"]`).textContent = Array.from(e.target.value).length + '/54' }
+  if(i != null) document.querySelector(`[data-hcap="${i}"]`).textContent = e.target.value;
 });
 $('hSlots').addEventListener('click', e => { const i = e.target.dataset.hd; if(i != null){ hero[i].src = ''; loadHero() } });
 $('hSlots').addEventListener('change', async e => {
@@ -730,6 +761,6 @@ showView(location.hash.slice(1));   // 처음 열 때 #kids 면 아동 관리로
 
 </script>
 <script type="module" src="chatdock.js?v=11"></script>
-<script type="module" src="profile.js?v=2"></script>
+<script type="module" src="profile.js?v=3"></script>
 </body>
 </html>
