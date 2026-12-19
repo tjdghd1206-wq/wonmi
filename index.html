@@ -521,9 +521,9 @@
   .diary .pic{position:relative;background:#FCE6EC}
   .diary .pic img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;transition:opacity .3s}
   .diary.ld .pic img{opacity:0}
-  .diary .tabs{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}
-  .diary .tabs button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.5);padding:0;cursor:pointer}
-  .diary .tabs button.on{background:#fff}
+  .diary .dtabs{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}
+  .diary .dtabs button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.5);padding:0;cursor:pointer}
+  .diary .dtabs button.on{background:#fff}
   .diary .cap{position:absolute;left:12px;bottom:8px;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
   .diary .paper{padding:12px 14px 8px;border-top:2px solid var(--g-grid)}
   .diary .grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));border-top:1px solid var(--g-grid);border-left:1px solid var(--g-grid)}
@@ -533,7 +533,61 @@
   .gquick li+li{border-left:1px solid var(--line)}
   .gquick a{display:block;padding:20px 0;text-align:center;font-size:15px;font-weight:700}
   .gquick a:hover{background:var(--g-band);color:var(--pink)}
-  .home .box{border-width:1px;border-radius:4px}
+  /* G1: 새소식 · 후원 · 달력 */
+  .home{padding:44px 0 0;background:#fff}
+  .g-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
+  .g-side{display:flex;flex-direction:column;gap:30px}
+  .g-h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:10px}
+  .g-h h2{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
+  .g-h a{font-size:13px;color:#888} .g-h a:hover{color:var(--pink)}
+  .home .feed{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+  .home .feed-tabs{gap:0;padding:0;border-bottom:1px solid #EEE8E6;overflow-x:auto;scrollbar-width:none}
+  .home .feed-tabs::-webkit-scrollbar{display:none}
+  .home .feed-tabs button{background:none;color:var(--muted);border-radius:0;padding:11px 14px 10px;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .home .feed-tabs button:first-child{padding-left:0}
+  .home .feed-tabs button.on{background:none;color:var(--pink);border-bottom-color:var(--pink)}
+  .home .feed-list{padding:0;min-height:0}
+  .home .feed-list li a{border-left:0;padding:13px 0;border-bottom:1px solid #EEE8E6;gap:10px;font-size:15px}
+  .home .feed-list li a:hover{background:none;color:var(--pink)}
+  .home .feed-list .chip{width:auto;padding:0;background:none!important;border-radius:0;font-size:15px;font-weight:700;text-align:left}
+  .home .feed-list .chip.notice{color:#D9414E} .home .feed-list .chip.notice.pin{color:#D9414E}
+  .home .feed-list .chip.newsletter{color:#C2187A} .home .feed-list .chip.schedule{color:#8A55C9}
+  .home .feed-list .chip.donation{color:#2E7D5B} .home .feed-list .chip.gallery{color:#2F62C9}
+  .home .feed-list .t b{font-weight:400;font-size:15px;color:inherit}
+  .home .feed-list .dt{flex:none;color:#999;font-size:14px}
+  .home .feed-empty{padding:40px 0}
+  .g-sup{background:var(--g-band);padding:22px;display:flex;flex-direction:column;gap:8px}
+  .g-sup b{font-size:18px}
+  .g-sup p{margin:0;font-size:14px;line-height:1.7;color:var(--muted)}
+  .g-sup-b{display:flex;gap:14px;align-items:center;margin-top:4px}
+  .g-sup-b a{font-size:14px;color:var(--muted);text-decoration:underline}
+  .g-sup-b a.dk{background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;text-decoration:none}
+  .g-sup-b a.dk:hover{background:#000;color:#fff}
+  .home .box.g-cal{border:0;border-radius:0;padding:12px 0 0;background:none}
+  .ubar .uauth{display:flex;gap:18px}
+  .hdr-r{gap:6px}
+  .float .f2{box-shadow:none;border:1px solid var(--line)}
+  /* 아래 구역: 가운데 큰 제목 대신 G1처럼 왼쪽 제목 + 진한 밑줄 */
+  section{padding:64px 0}
+  .alt{background:#fff}
+  .sec-head{text-align:left;margin-bottom:28px;border-bottom:2px solid var(--ink);padding-bottom:10px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .sec-head .eyebrow{display:none}
+  .sec-head h2{font-size:24px;color:var(--ink);margin:0;font-weight:800}
+  .sec-head p{margin:0;font-size:14px}
+  .box,.sup,.card,.prog,.step,.tl,.gal-wrap,.map{box-shadow:none!important}
+  .box{border:1px solid var(--line);border-radius:6px}
+  :root{--radius:6px}
+  .card,.step{border-width:1px} .card:hover{transform:none;box-shadow:none}
+  .greet,.note{background:var(--g-band)}
+  .ph,.yt-player,.yt-item{border-radius:6px}
+  .gallery a.ph:hover{transform:none;box-shadow:none}
+  .sup{color:var(--ink)} .sup.p1{background:var(--g-band)} .sup.p2{background:#fff;border:1px solid var(--line)}
+  .sup h3{font-size:22px} .sup .acct{background:#fff;border:1px solid var(--line);border-radius:6px}
+  .sup.p2 .acct{background:var(--g-band);border:0}
+  footer{background:#F4F2F1;color:#666;padding:0;font-size:13.5px;line-height:1.8}
+  footer .wrap{display:flex;gap:44px;align-items:center;padding-top:22px;padding-bottom:26px;flex-wrap:nowrap}
+  footer .flogo{height:34px;width:auto;filter:grayscale(1);opacity:.7;flex:none}
+  footer p{margin:0} footer a{color:#666} footer a:hover{color:var(--pink)} footer a.pp{color:#D9414E;font-weight:700}
   .feed{border:1px solid var(--line);border-radius:4px;box-shadow:none}
   .feed-h{border-bottom:2px solid var(--ink);margin:0 22px;padding:18px 0 12px}
   .feed-h img{display:none}
@@ -550,14 +604,16 @@
     .diary{transform:none;max-width:520px;width:100%;margin:0 auto}
     .gquick{grid-template-columns:repeat(3,minmax(0,1fr))}
     .gquick li:nth-child(4){border-left:0} .gquick li:nth-child(n+4){border-top:1px solid var(--line)}
-    .ubar-r{display:none}
+    .g-main{grid-template-columns:minmax(0,1fr)}
+    .ubar .uloc{display:none}
   }
   @media (max-width:767px){
     .g-hero h1{font-size:30px}
     .g-hero .lead{font-size:15.5px}
     .diary .dh{font-size:16px} .diary .dh>span{padding:8px 10px} .diary .wx{gap:5px;padding:8px 10px}
     .diary .grid span{font-size:13px}
-    .ubar{font-size:12px} .ubar .uh{display:none} .ubar .um{display:inline}
+    .ubar{font-size:12px} .ubar .uh{display:none}
+    footer .wrap{flex-direction:column;align-items:flex-start;gap:12px}
     .diary .yy{display:none}
   }
 </style>
@@ -565,7 +621,7 @@
 </head>
 <body>
 
-<div class="ubar"><div class="wrap"><span>상담 전화 <a href="tel:0326148439">032-614-8439</a><span class="uh"> · 학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00</span><span class="um"> · 평일 13:00 ~ 19:00</span></span><span class="ubar-r"><a href="#location">오시는 길</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a></span></div></div>
+<div class="ubar"><div class="wrap"><span><span class="uh">학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00 · </span>상담 <a href="tel:0326148439">032-614-8439</a></span><span class="ubar-r"><span data-auth="out" class="uauth"><a href="#" onclick="openAuth();return false">로그인</a><a href="#" onclick="openSignup();return false">회원가입</a></span><a class="uloc" href="#location">오시는 길</a></span></div></div>
 <header>
   <div class="wrap nav">
     <a href="#" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
@@ -577,11 +633,7 @@
       <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
     </ul>
     <div class="hdr-r">
-      <a class="hico" href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener" title="유튜브" aria-label="센터 유튜브"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
-      <a class="hico nv" href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener" title="네이버 카페" aria-label="네이버 카페"><b>N</b></a>
-      <span class="hvl"></span>
-      <span data-auth="out" class="hauth"><button class="hlogin" onclick="openAuth()">로그인</button><button class="hjoin" onclick="openSignup()">회원가입</button></span>
-      <div class="hdd hide" data-auth="in">
+                  <div class="hdd hide" data-auth="in">
         <button class="mebtn" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false" aria-label="내 계정"><span class="uinit">?</span></button>
         <div class="ddm right">
           <div class="ddh"><b class="uname2"></b><small class="urole"></small></div>
@@ -640,56 +692,46 @@
     <!-- 그림일기: 대문 사진 3장과 사진마다 한 줄 글 (관리자 > 대문 사진에서 바꿔요). 실제 사진은 아이 얼굴이 안 보이는 것만 -->
     <figure class="diary ld" id="diary" aria-label="센터 모습을 담은 그림일기">
       <div class="dh"><span class="dd" id="dDate"></span><span class="wx" aria-label="날씨: 맑음">날씨 <b>맑음</b> 흐림 비 눈</span></div>
-      <div class="pic"><img id="dImg" src="hero-2.svg" alt="함께 만들기 (예시 그림)"><span class="cap" id="dCap"></span><div class="tabs" id="dTabs"></div></div>
+      <div class="pic"><img id="dImg" src="hero-2.svg" alt="함께 만들기 (예시 그림)"><span class="cap" id="dCap"></span><div class="dtabs" id="dTabs"></div></div>
       <div class="paper"><div class="grid" id="dGrid" aria-hidden="true"></div><p class="sr" id="dText" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p><small>사진과 한 줄 글은 관리자가 바꿀 수 있어요</small></div>
     </figure>
   </div>
 </div>
 
-<!-- 게시글 중심 첫 화면: 최근 글 · 달력 · 상담 / 게시판별 최신 글 -->
+<!-- 새소식 · 후원 · 달력 (시안 G1) -->
 <div class="home" id="news">
   <div class="wrap">
-    <div class="home-top">
-      <div class="feed" aria-label="최근 글">
-        <div class="feed-h">
-          <img src="logo-mark.png" alt="">
-          <div><b>원미 소식</b><small>우리 센터 최근 이야기</small></div>
-          <a href="board.html#notice">전체 보기 ›</a>
-        </div>
+    <div class="g-main">
+      <div class="feed" aria-label="새소식">
+        <div class="g-h"><h2>새소식</h2><a class="feed-all" href="board.html#notice">더보기 +</a></div>
         <div class="feed-tabs" role="tablist">
-          <button class="on" data-f="all">전체</button><button data-f="notice">📢 공지</button><button data-f="newsletter">📰 소식지</button><button data-f="schedule">📅 월간 일정</button><button data-f="donation">💝 후원금</button><button data-f="gallery">📷 갤러리</button>
+          <button class="on" data-f="all">전체</button><button data-f="notice">공지</button><button data-f="newsletter">소식지</button><button data-f="schedule">월간 일정</button><button data-f="donation">후원금 보고</button><button data-f="gallery">갤러리</button>
         </div>
         <ul class="feed-list" id="feedList"><li class="feed-empty">불러오는 중…</li></ul>
         <div class="feed-pv" id="feedPv" aria-hidden="true"><img alt=""></div>
       </div>
-      <div class="home-side">
-        <div class="box">
-          <div class="cal-h"><button onclick="moveCal(-1)" aria-label="이전 달">‹</button><b id="calTitle"></b><button onclick="moveCal(1)" aria-label="다음 달">›</button></div>
-          <div class="cal" id="cal"></div>
-          <ul class="cal-ev" id="calEv"></ul>
-          <a class="cal-link" id="calLink" href="board.html#schedule">📅 월간 일정표 보기 ›</a>
+      <div class="g-side">
+        <div>
+          <div class="g-h"><h2>후원·봉사</h2></div>
+          <div class="g-sup">
+            <b>아이들의 오후를 함께 지켜 주세요</b>
+            <p>후원금은 매달 사용 내역을 공개해요.<br>후원계좌 농협 176277-51-003790 (예금주 원미지역아동센터)</p>
+            <div class="g-sup-b"><a class="dk" href="#support">후원하기</a><a href="board.html#donation">사용 내역 보기</a></div>
+          </div>
         </div>
-    <div class="box info-box">
-      <div class="inner">
-        <div><div class="box-h"><h3>상담 문의</h3></div><div class="tel"><a href="tel:0326148439">032-614-8439</a></div></div>
-        <dl>
-          <dt>학기 중</dt><dd>월~금 13:00 ~ 19:00</dd>
-          <dt>방학 중</dt><dd>월~금 09:00 ~ 19:00</dd>
-          <dt>토요일</dt><dd>10:00 ~ 16:00</dd>
-        </dl>
+        <div>
+          <div class="g-h"><h2>센터 일정</h2><a id="calLink" href="board.html#schedule">월간 일정표</a></div>
+          <div class="box g-cal">
+            <div class="cal-h"><button onclick="moveCal(-1)" aria-label="이전 달">‹</button><b id="calTitle"></b><button onclick="moveCal(1)" aria-label="다음 달">›</button></div>
+            <div class="cal" id="cal"></div>
+            <ul class="cal-ev" id="calEv"></ul>
+          </div>
+        </div>
       </div>
-    </div>
-      </div>
-    </div>
-    <div class="bcards">
-      <div class="box board"><div class="box-h"><h3>📢 공지사항</h3><a href="board.html#notice">더보기 +</a></div><ul id="bc-notice"><li><span>불러오는 중…</span></li></ul></div>
-      <div class="box board"><div class="box-h"><h3>📰 소식지</h3><a href="board.html#newsletter">더보기 +</a></div><ul id="bc-newsletter"><li><span>불러오는 중…</span></li></ul></div>
-      <div class="box board"><div class="box-h"><h3>📅 월간 일정</h3><a href="board.html#schedule">더보기 +</a></div><ul id="bc-schedule"><li><span>불러오는 중…</span></li></ul></div>
-      <div class="box board"><div class="box-h"><h3>💝 후원금 보고</h3><a href="board.html#donation">더보기 +</a></div><ul id="bc-donation"><li><span>불러오는 중…</span></li></ul></div>
     </div>
     <ul class="gquick" aria-label="바로 가기">
       <li><a href="#guide">이용 상담</a></li><li><a href="board.html#notice">공지사항</a></li><li><a href="board.html#newsletter">소식지</a></li>
-      <li><a href="board.html#schedule">월간 일정</a></li><li><a href="#support">후원하기</a></li><li><a href="board.html#gallery">활동 갤러리</a></li>
+      <li><a href="board.html#schedule">월간 일정</a></li><li><a href="board.html#gallery">활동 갤러리</a></li><li><a href="#location">오시는 길</a></li>
     </ul>
   </div>
 </div>
@@ -836,18 +878,14 @@
 
 <footer>
   <div class="wrap">
-    <div><b>원미지역아동센터</b><br>아이들이 웃으며 자라는 우리 동네 두 번째 집</div>
-    <div>
-      <div class="links"><a href="privacy.html"><b>개인정보처리방침</b></a><a href="#">이용약관</a><a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a><a href="talent.html" data-role="teacher" class="hide">교사용 달란트 관리</a><a href="admin.html" data-role="admin" class="hide">관리자</a></div>
-      주소 경기도 부천시 원미구 원미로124번길 33-19 (우)14565 · 전화 032-614-8439<br>
-      시설신고번호 <span class="fill">[번호]</span> · 개인정보보호책임자 <span class="fill">[이름]</span><br>
-      © 2026 원미지역아동센터. All rights reserved.
-    </div>
+    <img class="flogo" src="logo.png" alt="">
+    <p><a class="pp" href="privacy.html">개인정보처리방침</a> · <a href="#">이용약관</a> · <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a> · <a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a><br>
+      (14565) 경기도 부천시 원미구 원미로124번길 33-19 · 전화 032-614-8439 · 센터장 장희자<br>
+      시설신고번호 <span class="fill">[번호]</span> · 개인정보보호책임자 <span class="fill">[이름]</span> · © 2026 원미지역아동센터</p>
   </div>
 </footer>
 
 <div class="float">
-  <a class="f1" href="#guide">이용<br>상담</a>
   <button class="f2" id="toTop" onclick="goTop()" aria-label="맨 위로">↑</button>
 </div>
 
@@ -1225,10 +1263,10 @@ async function loadPublic(){
   feedReady = true; drawFeed();
   PUBLIC_BOARDS.forEach((b, i) => drawCard(b, res[i]));
   const sch = (res[2] || [])[0];   // 가장 최근 월간 일정
-  if(sch){ const a = $id('calLink'); a.href = `board.html#schedule/${sch.id}`; a.textContent = `📅 ${sch.title} 보기 ›` }
+  if(sch){ const a = $id('calLink'); a.href = `board.html#schedule/${sch.id}`; a.title = sch.title }
 }
 function drawCard(b, posts){
-  const ul = $id('bc-' + b);
+  const ul = $id('bc-' + b); if(!ul) return;
   if(!posts){ ul.innerHTML = '<li><span>글을 불러오지 못했어요</span></li>'; return }
   if(b === 'notice') posts = [...posts.filter(p => p.pinned), ...posts.filter(p => !p.pinned)];
   ul.innerHTML = posts.length ? posts.slice(0, 5).map(p => `<li><a href="board.html#${b}/${p.id}">${p.pinned ? '<span class="badge" style="background:#FFB800">중요</span>' : bNew(p.createdAt) ? '<span class="badge">N</span>' : ''}${bEsc(p.title)}</a><span>${bDate(p.createdAt).slice(5)}</span></li>`).join('')
@@ -1243,10 +1281,10 @@ function drawFeed(){
   const list = (feedTab === 'all' ? all : all.filter(p => p.board === feedTab)).slice(0, 8);
   list.forEach(p => { if(p.cover && /^data:image\//.test(p.cover)) covers[p.id] = { thumb: p.cover, img: (p.images || [])[0] } });
   ul.innerHTML = list.length ? list.map(p => `<li class="b-${p.board}"><a href="board.html#${p.board}/${p.id}" data-pid="${covers[p.id] ? p.id : ''}">
-      <span class="chip ${p.board}${p.board === 'notice' && p.pinned ? ' pin' : ''}">${p.board === 'notice' && p.pinned ? '📌 중요' : FEED[p.board]}</span>
-      <span class="t"><b>${bEsc(p.title)}${covers[p.id] ? '<span class="cam" title="사진 있음">📷</span>' : ''}${bNew(p.createdAt) ? '<span class="new">N</span>' : ''}</b><small>${bEsc(p.authorName || '원미지역아동센터')} · ${bDate(p.createdAt).slice(2)}</small></span></a></li>`).join('')
+      <span class="chip ${p.board}${p.board === 'notice' && p.pinned ? ' pin' : ''}">${p.board === 'notice' && p.pinned ? '중요' : FEED[p.board].replace(/^\P{L}+/u, '')}</span>
+      <span class="t"><b>${bEsc(p.title)}${covers[p.id] ? '<span class="cam" title="사진 있음">📷</span>' : ''}${bNew(p.createdAt) ? '<span class="new">N</span>' : ''}</b></span><span class="dt">${bDate(p.createdAt).slice(5).replace('-', '. ')}.</span></a></li>`).join('')
     : `<li class="feed-empty">아직 올라온 글이 없어요</li>`;
-  document.querySelector('.feed-h a').href = 'board.html#' + (feedTab === 'all' ? 'notice' : feedTab);
+  document.querySelector('.feed-all').href = 'board.html#' + (feedTab === 'all' ? 'notice' : feedTab);
 }
 /* 마우스를 올리면 글의 첫 사진을 옆에 띄워요 */
 (function(){
