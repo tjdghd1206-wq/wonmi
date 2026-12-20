@@ -4,7 +4,7 @@
 //   2) 게시판 글의 제목·본문·첨부 파일 이름
 // 게시판은 '지금 로그인한 사람이 볼 수 있는 곳'만 찾아요. 볼 수 없는 게시판은 보안 규칙이 막아서 아예 불러오지 못해요.
 // 띄어쓰기는 무시하고, 여러 낱말을 쓰면 모두 들어 있는 것만 보여 줘요.
-import { auth, db } from './fb.js?v=7';
+import { auth, db } from './fb.js?v=8';
 import { BOARDS } from './board.js?v=17';
 import { collection, getDocs, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 

@@ -397,7 +397,7 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, watchMember } from './fb.js?v=7';
+import { auth, watchMember } from './fb.js?v=8';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
          countPosts, bumpView, uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=17';
 
@@ -855,7 +855,7 @@ document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click
 addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 </script>
 <script type="module" src="chatdock.js?v=12"></script>
-<script type="module" src="profile.js?v=6"></script>
+<script type="module" src="profile.js?v=7"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=3"></script>
 </body>

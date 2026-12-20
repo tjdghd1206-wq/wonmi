@@ -13,13 +13,15 @@ service cloud.firestore {
         && request.auth.token.get('email', '') in get(/databases/$(database)/documents/config/admins).data.emails;
     }
 
-    // 관리자: 최고 관리자, 또는 관리자 페이지에서 '센터장'·'관리자'로 승인된 회원
+    // 관리자: 최고 관리자, 또는 '홈페이지 관리' 권한(admin: true)을 받은 승인된 센터장·선생님
+    // (admin 칸은 관리자만 바꿀 수 있어요. 가입할 때나 본인이 넣을 수 없어요)
     function isAdmin() {
       return isOwner()
         || (signedIn()
             && exists(/databases/$(database)/documents/users/$(request.auth.uid))
             && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'approved'
-            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.type in ['센터장', '관리자']);
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('admin', false) == true
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.type in ['센터장', '선생님']);
     }
 
     function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }

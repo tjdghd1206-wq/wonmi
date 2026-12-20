@@ -282,7 +282,7 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, db, watchMember, errMsg } from './fb.js?v=7';
+import { auth, db, watchMember, errMsg } from './fb.js?v=8';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=17';
 import { chime, chimeOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=12';
 import {
@@ -292,7 +292,7 @@ import {
 
 const $ = id => document.getElementById(id);
 const KEEP_DAYS = 90, CHUNK = 900 * 1000, MAX_SEND = 10, PAGE = 40;
-const STAFF_TYPES = ['센터장', '관리자', '선생님'];
+const STAFF_TYPES = ['센터장', '선생님'];
 const COLORS = ['#FF8A80', '#EC5F9C', '#C964BE', '#F2A65A', '#6FBF9A', '#7EA6F2', '#E0479A', '#B98AD9'];
 const colorOf = uid => COLORS[[...uid].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const initial = n => (n || '?').trim().slice(0, 1);

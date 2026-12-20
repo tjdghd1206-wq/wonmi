@@ -1,6 +1,6 @@
 // 다른 페이지 맨 위 분홍 띠의 "이름 님 ▾" 계정 메뉴 (메인 홈페이지의 프로필 메뉴와 같은 모양)
 // 쓰는 법: 넣을 자리에 <div data-profile></div>, 페이지 끝에 <script type="module" src="profile.js?v=1"></script>
-import { watchMember, logOut, STATUS_LABEL, loginIdOf, naverIdOf } from './fb.js?v=7';
+import { watchMember, logOut, STATUS_LABEL, loginIdOf, naverIdOf } from './fb.js?v=8';
 import { roleOf } from './board.js?v=17';
 
 const css = `
@@ -38,7 +38,7 @@ function draw(user, profile, admin){
   }
   const { staff } = roleOf(profile, admin);
   const nm = profile?.name || loginIdOf(user.email) || naverIdOf(profile) || '네이버 회원';
-  const role = [admin ? '관리자' : '', profile?.type || '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
+  const role = [profile?.type || '', admin ? '홈페이지 관리' : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
   const html = `
     <div class="pf">
       <button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="내 계정 메뉴">${esc((profile?.name || nm) + ' 님')}<span class="car" aria-hidden="true">▾</span></button>

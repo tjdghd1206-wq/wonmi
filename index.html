@@ -893,9 +893,9 @@ function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' 
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin,
-         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=7';
+         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=8';
 import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=17';
-import { db } from './fb.js?v=7';
+import { db } from './fb.js?v=8';
 import { doc as fsDoc, getDoc as fsGet } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 /* 그림일기: 대문 사진 3장 + 사진마다 한 줄 글. 관리자 페이지에서 바꾼 게 있으면 그걸로, 없으면 기본 그림 */
@@ -1014,9 +1014,8 @@ async function doReset(){
 /* 내 정보 */
 /* 회원 구분과 권한을 한 줄로: 예) 선생님 + 관리자 권한 */
 function roleText(p){
-  const adminType = ['센터장', '관리자'].includes(p.type);
-  if(!p.type) return me.admin ? '관리자' : '센터에서 정해요';
-  return esc(p.type) + (me.admin && !adminType ? ' <small class="rbadge">관리자 권한</small>' : '');
+  if(!p.type) return me.admin ? '홈페이지 관리' : '센터에서 정해요';
+  return esc(p.type) + (me.admin ? ' <small class="rbadge">홈페이지 관리</small>' : '');
 }
 const idUser = () => !!me.user && (me.user.email || '').endsWith('@' + ID_DOMAIN);
 function showMyInfo(){
@@ -1059,7 +1058,7 @@ function renderAuth(){
   const nm = profile?.name || (user ? (loginIdOf(user.email) || naverIdOf() || '네이버 회원') : '');
   document.querySelectorAll('.uinit').forEach(el => el.textContent = (profile?.name || nm) + ' 님');
   document.querySelectorAll('.uname2').forEach(el => el.textContent = profile ? profile.name + '님' : nm);
-  const role = [admin ? '관리자' : '', profile ? profile.type : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
+  const role = [profile ? profile.type : '', admin ? '홈페이지 관리' : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
   document.querySelectorAll('.urole').forEach(el => el.textContent = [...new Set(role)].join(' · ') || '회원 정보 없음');
   if(!user) ddClose();
   $id('galWrap')?.classList.toggle('locked', !(approved || admin));

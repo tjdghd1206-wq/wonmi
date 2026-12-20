@@ -184,7 +184,7 @@ document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click
 addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 </script>
 <script type="module">
-import { auth, db, watchMember, STATUS_LABEL, ID_DOMAIN, loginIdOf, naverIdOf, isNaverUser, fmtPhone, updateMyName, resendVerify, logOut, errMsg } from './fb.js?v=7';
+import { auth, db, watchMember, STATUS_LABEL, ID_DOMAIN, loginIdOf, naverIdOf, isNaverUser, fmtPhone, updateMyName, resendVerify, logOut, errMsg } from './fb.js?v=8';
 import { deleteUser, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { writeBatch, doc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -198,9 +198,8 @@ const pwUser = () => !isNaverUser();   // 아이디·이메일로 가입한 사�
 const fresh = () => Date.now() - Date.parse(me.user?.metadata?.lastSignInTime || 0) < 4 * 60e3;
 
 function roleText(p){
-  const adminType = ['센터장', '관리자'].includes(p.type);
-  if(!p.type) return me.admin ? '관리자' : '센터에서 정해요';
-  return esc(p.type) + (me.admin && !adminType ? '<span class="rbadge">관리자 권한</span>' : '');
+  if(!p.type) return me.admin ? '홈페이지 관리' : '센터에서 정해요';
+  return esc(p.type) + (me.admin ? '<span class="rbadge">홈페이지 관리</span>' : '');
 }
 
 function draw(){
@@ -292,7 +291,7 @@ async function withdraw(){
 
 watchMember((user, profile, admin) => { if(leaving) return; me = { user, profile, admin }; draw() });
 </script>
-<script type="module" src="profile.js?v=6"></script>
+<script type="module" src="profile.js?v=7"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=3"></script>
 </body>

@@ -95,7 +95,7 @@ async function adminAction(sa, body) {
   const lu = (await lr.json().catch(() => ({}))).users?.[0];
   if (!lr.ok || !lu) throw fail('login_required', 401);
 
-  // 2) 관리자인지: 최고 관리자 목록 또는 센터장·관리자로 승인된 회원
+  // 2) 관리자인지: 최고 관리자 목록 또는 '홈페이지 관리' 권한을 받은 승인된 센터장·선생님
   const token = await googleAccessToken(sa);
   const fs = path => fetch(`https://firestore.googleapis.com/v1/projects/${sa.project_id}/databases/(default)/documents/${path}`,
     { headers: { Authorization: 'Bearer ' + token } }).then(r => r.ok ? r.json() : null);
@@ -103,7 +103,7 @@ async function adminAction(sa, body) {
   const emails = (admins?.fields?.emails?.arrayValue?.values || []).map(v => v.stringValue);
   const owner = lu.emailVerified && emails.includes((lu.email || '').toLowerCase());
   const f = me?.fields || {};
-  const staffAdmin = f.status?.stringValue === 'approved' && ['센터장', '관리자'].includes(f.type?.stringValue);
+  const staffAdmin = f.status?.stringValue === 'approved' && f.admin?.booleanValue === true && ['센터장', '선생님'].includes(f.type?.stringValue);
   if (!owner && !staffAdmin) throw fail('not_admin', 403);
 
   const idt = (op, payload) => fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts${op}`, {

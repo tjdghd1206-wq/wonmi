@@ -1,6 +1,6 @@
 // 메인 홈페이지 달력: 일정 보기 (공개 범위에 따라) · 선생님·관리자는 등록·수정·삭제
 // 일정 저장: events/{id} { title, start:'YYYY-MM-DD', end:'YYYY-MM-DD', time, memo, color, vis:'public'|'member'|'staff', by, byName }
-import { db, watchMember } from './fb.js?v=7';
+import { db, watchMember } from './fb.js?v=8';
 import { roleOf, esc } from './board.js?v=17';
 import { collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
