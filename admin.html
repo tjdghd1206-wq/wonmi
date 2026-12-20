@@ -507,7 +507,7 @@ function render(){
       <td class="em">${fmtDate(r.createdAt)}</td>
       <td><div class="acts">
         ${r.status !== 'approved' ? `<button class="btn ok" data-ok="${r.uid}">승인</button>` : ''}
-        ${r.status !== 'rejected' ? `<button class="btn no" data-no="${r.uid}">${r.status === 'approved' ? '승인 취소' : '거절'}</button>` : ''}
+        ${r.status === 'pending' ? `<button class="btn no" data-no="${r.uid}">거절</button>` : ''}
         <button class="btn ed" data-ed="${r.uid}">수정</button>
         <button class="btn del" data-del="${r.uid}">삭제</button>
       </div></td>
