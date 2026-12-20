@@ -284,7 +284,7 @@
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=8';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=17';
-import { chime, chimeOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=12';
+import { chime, chimeOnce, claimOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=13';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -387,6 +387,7 @@ function notify(r){
   if(!document.hidden && cur && cur.id === r.id) return;
   if(!r.last.sys) chimeOnce(r.id + ':' + ms(r.last.at));   // 알림음 (홈페이지 다른 탭과 겹쳐 울리지 않게)
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  if(!claimOnce(r.id + ':' + ms(r.last.at))) return;   // 홈페이지 다른 탭이 이미 알렸으면 한 번만
   const n = new Notification(roomTitle(r), { body: (r.dm ? '' : r.last.name + ': ') + r.last.text, tag: r.id, icon: 'logo-mark.png' });
   n.onclick = () => { window.focus(); openRoom(r.id); n.close() };
 }
@@ -415,7 +416,7 @@ $('bell').onclick = async () => {
   if(!('Notification' in window)) return toast('이 브라우저는 알림을 지원하지 않아요');
   if(Notification.permission === 'denied') return toast('브라우저 설정에서 이 사이트 알림을 허용해 주세요');
   await Notification.requestPermission(); bellState();
-  toast(Notification.permission === 'granted' ? '알림을 켰어요. 메신저 창이 열려 있을 때 새 메시지를 알려 드려요' : '알림이 꺼져 있어요');
+  toast(Notification.permission === 'granted' ? '알림을 켰어요. 홈페이지가 열려 있으면 다른 일을 하고 있어도 새 메시지를 알려 드려요' : '알림이 꺼져 있어요');
 };
 
 /* ---------- 대화방 열기 ---------- */

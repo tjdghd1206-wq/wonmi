@@ -32,6 +32,22 @@ export function chimeOnce(key){
   setTimeout(() => localStorage.removeItem(k), 10000);
 }
 
+/* 같은 메시지 알림은 여러 탭·창 중 한 곳에서만 (먼저 잡은 곳이 보여 줘요) */
+export function claimOnce(key){
+  const k = 'wonmi-noti:' + key, now = Date.now(), prev = +localStorage.getItem(k) || 0;
+  if(now - prev < 5000) return false;
+  localStorage.setItem(k, now); setTimeout(() => localStorage.removeItem(k), 10000);
+  return true;
+}
+/* PC 알림(바탕화면 오른쪽 아래): 홈페이지가 다른 창 뒤에 있거나 다른 탭을 보고 있을 때 */
+export function osNotify(key, title, body, onClick){
+  if(!('Notification' in window) || Notification.permission !== 'granted' || !claimOnce(key)) return;
+  try{
+    const n = new Notification(title, { body, tag: key.split(':')[0], icon: 'logo-mark.png' });
+    n.onclick = () => { window.focus(); n.close(); onClick && onClick() };
+  }catch(e){}
+}
+
 /* 메신저 창 띄우기 (이미 떠 있으면 그 창으로) */
 export function openChat(roomId){
   const url = 'messenger.html' + (roomId ? '?room=' + encodeURIComponent(roomId) : '');
@@ -134,10 +150,11 @@ function start(){
   @media (prefers-reduced-motion:reduce){.cpop,.cbtn.ring{animation:none}}
   @media (max-width:700px){.cdock{right:14px;bottom:14px}.cpop{right:16px}}`;
   let me = null, unsub = null, first = true, seen = {}, btn = null, pops = [];
+  const baseTitle = document.title.replace(/^\(\d+\+?\) /, '');
 
   watchMember((user, profile, admin) => {
     if(unsub){ unsub(); unsub = null }
-    if(!user || !roleOf(profile, admin).staff){ btn?.remove(); btn = null; return }
+    if(!user || !roleOf(profile, admin).staff){ btn?.remove(); btn = null; document.title = document.title.replace(/^\(\d+\+?\) /, ''); return }
     me = user.uid; first = true; seen = {};
     mount();
     unsub = onSnapshot(query(collection(db, 'rooms'), where('members', 'array-contains', me)), snap => {
@@ -153,6 +170,9 @@ function start(){
       first = false;
       btn.querySelector('.cn').textContent = n ? (n > 9 ? '9+' : n) : '';
       btn.title = n ? `안 읽은 대화 ${n}개 · 메신저 열기` : '메신저 열기';
+      // 탭 제목에도 안 읽은 대화 수: 다른 탭을 보고 있어도 보여요
+      const t = document.title.replace(/^\(\d+\+?\) /, '') || baseTitle;
+      document.title = (n ? `(${n > 9 ? '9+' : n}) ` : '') + t;
     }, e => console.warn(e));
   });
 
@@ -170,16 +190,21 @@ function start(){
 
   function alert(r, at){
     chimeOnce(r.id + ':' + at);
+    const title0 = r.dm ? (r.names?.[r.last.uid] || r.last.name) : (r.name || '단체 대화');
+    if(document.hidden || !document.hasFocus()) osNotify(r.id + ':' + at, title0, (r.dm ? '' : r.last.name + ': ') + (r.last.text || ''), () => openChat(r.id));
     btn.classList.remove('ring'); void btn.offsetWidth; btn.classList.add('ring');
     pops.filter(p => p.dataset.room === r.id).forEach(p => p.remove());   // 같은 방 알림은 하나만
     const title = r.dm ? (r.names?.[r.last.uid] || r.last.name) : (r.name || '단체 대화');
     const p = document.createElement('div');
     p.className = 'cpop'; p.dataset.room = r.id; p.setAttribute('role', 'status');
-    p.innerHTML = `<span class="av"></span><div><b></b><p></p><small>눌러서 답장하기</small></div><button class="x" aria-label="닫기">×</button>`;
+    p.innerHTML = `<span class="av"></span><div><b></b><p></p><small>눌러서 답장하기${'Notification' in window && Notification.permission === 'default' ? ' · <u class="pc">PC 알림 켜기</u>' : ''}</small></div><button class="x" aria-label="닫기">×</button>`;
     p.querySelector('.av').textContent = (r.last.name || '?').slice(0, 1);
     p.querySelector('b').textContent = title;
     p.querySelector('p').textContent = (r.dm ? '' : r.last.name + ': ') + (r.last.text || '');
-    p.onclick = e => { close(p); if(!e.target.closest('.x')) openChat(r.id) };
+    p.onclick = async e => {
+      if(e.target.closest('.pc')){ e.stopPropagation(); await Notification.requestPermission(); e.target.closest('.pc').remove(); return }
+      close(p); if(!e.target.closest('.x')) openChat(r.id);
+    };
     document.body.appendChild(p); pops.push(p); place();
     p._t = setTimeout(() => close(p), 8000);
   }
