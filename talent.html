@@ -462,7 +462,8 @@ const DEFAULT = {
     {id:'i3', emoji:'📒', name:'다꾸 스티커·노트', price:3000},
     {id:'i4', emoji:'🧸', name:'인형 키링', price:5000}
   ],
-  reasons: ['출석','휴대폰 제출','독서','인성교육','학습','프로그램','바른식사','기본생활','봉사'].map(label => ({ label, amt:100 }))   // 배점은 설정에서 바꿔요
+  reasons: ['출석','휴대폰 제출','독서','인성교육','학습','프로그램','바른식사','기본생활','봉사'].map(label => ({ label, amt:10 })),   // 배점은 설정에서 바꿔요 (항목당 10달란트, 1달란트 = 1원)
+  rv: 2
 };
 function load(){
   try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s) }catch(e){ if(mem) return mem }
@@ -479,6 +480,12 @@ const SETTLE_DEFAULT = {unit:1000, mode:'ceil', min:5000, cap:30000};
 function fillDefaults(){
   D.settle = Object.assign({}, SETTLE_DEFAULT, D.settle || {});
   if(!Array.isArray(D.settlements)) D.settlements = [];
+}
+/* 배점 바꾸기(2026-12): 처음 기본값(모두 100) 그대로인 사유만 10으로. 직접 바꾼 배점이 있으면 손대지 않아요. 한 번만 해요(rv) */
+function migrateReasons(){
+  if(D.rv >= 2) return false;
+  if(Array.isArray(D.reasons) && D.reasons.length && D.reasons.every(r => r.amt === 100)) D.reasons.forEach(r => r.amt = 10);
+  D.rv = 2; return true;
 }
 fillDefaults();
 
@@ -555,8 +562,8 @@ function renderKids(){
         <span class="pts" title="달란트">${fmt(balance(k.id))}</span>
       </div>
       <div class="acts">
-        <button class="minus" onclick="quick('${k.id}',-100)">−100</button>
-        <button class="plus" onclick="quick('${k.id}',100)">+100</button>
+        <button class="minus" onclick="quick('${k.id}',-10)">−10</button>
+        <button class="plus" onclick="quick('${k.id}',10)">+10</button>
         <button class="more" onclick="openKid('${k.id}')" aria-label="더보기">⋯</button>
       </div>
     </div>`;
@@ -759,7 +766,7 @@ let draftReasons = [];
 function renderReasons(){
   $('reasons').innerHTML = draftReasons.map((r,i)=>`<li><input class="in" value="${esc(r.label)}" oninput="draftReasons[${i}].label=this.value"><input class="in amt" type="number" value="${r.amt}" oninput="draftReasons[${i}].amt=Number(this.value)"><button class="xbtn" onclick="draftReasons.splice(${i},1);renderReasons()">삭제</button></li>`).join('');
 }
-function addReason(){ draftReasons.push({label:'', amt:100}); renderReasons() }
+function addReason(){ draftReasons.push({label:'', amt:10}); renderReasons() }
 function saveReasons(){
   D.reasons = draftReasons.filter(r=>r.label.trim() && r.amt).map(r=>({label:r.label.trim(), amt:r.amt}));
   save(); render(); toast('사유를 저장했어요', false);
@@ -920,7 +927,7 @@ function startRoster(){
 /* ====== 공용 저장소 연결 ====== */
 // talent/meta        : 아동·상품·사유·정산 설정·정산 기록
 // talent/tx-YYYY-MM  : 그달의 지급·사용 기록 { t: { 기록id: [아동id, 금액, 사유, 시각] } }
-const META = ['kids','items','reasons','settle','settlements'];
+const META = ['kids','items','reasons','settle','settlements','rv'];
 let synced = null, unsub = null, firstDone = false, ready = false;
 const clean = v => JSON.parse(JSON.stringify(v ?? null));
 const state = () => ({ meta: Object.fromEntries(META.map(f => [f, JSON.stringify(D[f])])), tx: new Map(D.tx.map(t => [t.id, ym(t.at)])) });
@@ -957,11 +964,13 @@ function startCloud(){
     const docs = {}; snap.forEach(d => docs[d.id] = d.data());
     if(!docs.meta){ if(!snap.metadata.fromCache) firstRun(); return }
     for(const f of META) if(docs.meta[f] !== undefined) D[f] = docs.meta[f];
+    if(docs.meta.rv === undefined) D.rv = 0;   // 저장소에 표시가 없으면 아직 배점을 안 바꾼 기록
     const tx = [];
     for(const [id, d] of Object.entries(docs)) if(id.startsWith('tx-'))
       for(const [tid, v] of Object.entries(d.t || {})) tx.push({ id:tid, kidId:v[0], amt:v[1], reason:v[2], at:v[3] });
     D.tx = tx.sort((a, b) => a.at - b.at);
-    fillDefaults(); synced = state(); window.cloudReady = true;   // 달란트 기록을 다 불러왔어요 (명단 자동 추가는 이 뒤에만)
+    fillDefaults(); synced = state(); window.cloudReady = true;
+    if(migrateReasons()) save();   // 예전 기본 배점(100)을 10으로 한 번 바꿔 저장   // 달란트 기록을 다 불러왔어요 (명단 자동 추가는 이 뒤에만)
     if(!snap.metadata.hasPendingWrites) syncMark('ok');
     if(!ready){ ready = true; showLock() }
     else if(unlocked){ render(); if(curKid) renderDetail() }
