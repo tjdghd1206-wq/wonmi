@@ -248,6 +248,15 @@
   .btn.bwrite:hover{background:#D9414E}
   .lhead{display:grid;grid-template-columns:1fr 110px 100px;gap:12px;padding:10px 22px;background:#FAF6F5;border-bottom:1px solid #EFE3E0;font-size:13px;font-weight:700;color:#8A7F84}
   .lhead span+span{text-align:right}
+  /* 번호 · 조회 칸 */
+  .lhead,.list a.row{grid-template-columns:64px 1fr 110px 100px}
+  .lhead.vw,.list.vw a.row{grid-template-columns:64px 1fr 110px 100px 56px}
+  .lhead span.no,.lhead span.no+span{text-align:center}
+  .lhead span.no+span{text-align:left}
+  .list .no{text-align:center;color:#8A7F84;font-size:13px;font-variant-numeric:tabular-nums}
+  .list .no b{display:inline-block;padding:2px 7px;border-radius:4px;background:#D9414E;color:#fff;font-size:11.5px;font-weight:700}
+  .list .m.vw{font-variant-numeric:tabular-nums}
+  .list .m.vw::before{content:"조회 ";display:none}
   .panel.list{border:0!important;border-radius:0!important;border-top:0!important}
   .list a.row{padding:15px 22px;border-bottom:1px solid #EFE3E0}
   .list a.row:last-child{border-bottom:1px solid #EFE3E0}
@@ -325,6 +334,14 @@
     .bhead h2{font-size:21px}
     .lhead{display:none}
     .list a.row{padding:13px 4px}
+    /* 휴대폰: 제목 아래 한 줄에 글쓴이 · 날짜 · 조회 */
+    .list a.row,.list.vw a.row{grid-template-columns:auto auto auto 1fr;column-gap:6px;row-gap:4px}
+    .list a.row .t,.list .row.pin .no{grid-column:1/-1}
+    .list .no{display:none}
+    .list .row.pin .no{display:block;text-align:left}
+    .list .m{text-align:left;font-size:12.5px}
+    .list .m.au::after{content:" ·"}
+    .list .m.vw::before{content:"· 조회 ";display:inline}
   }
   @media (max-width:1200px){ .gnb>li>a{padding:0 14px;font-size:16px} .gnb>li>a::after{left:14px;right:14px} }
   @media (max-width:1023px){ .gnb,.hdr-r{display:none} .burger{display:block} .nav{height:70px} .brand img{height:50px} .wrap{padding:0 24px} }
@@ -382,7 +399,7 @@
 <script type="module">
 import { auth, watchMember } from './fb.js?v=7';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=16';
+         countPosts, bumpView, uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=17';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -464,20 +481,24 @@ function gateView(b, writing){
 /* ---------- 목록 ---------- */
 async function listView(b){
   const B = BOARDS[b];
+  const vw = !!B.public && me.role.staff;   // 조회수는 선생님·관리자에게만 보여요
   V.innerHTML = `
     <div class="bhead"><div><h2>${B.name}</h2><p>${B.who}</p></div>
       ${canWrite(b) ? `<a class="btn bwrite" href="#${b}/write">${b === 'gallery' ? '사진 올리기' : '글쓰기'}</a>` : ''}</div>
-    ${b === 'gallery' ? '' : '<div class="lhead" aria-hidden="true"><span>제목</span><span>글쓴이</span><span>날짜</span></div>'}
-    <div id="items" class="${b === 'gallery' ? 'grid' : 'panel list'}"><div class="empty" style="grid-column:1/-1">불러오는 중…</div></div>
+    ${b === 'gallery' ? '' : `<div class="lhead${vw ? ' vw' : ''}" aria-hidden="true"><span class="no">번호</span><span>제목</span><span>글쓴이</span><span>날짜</span>${vw ? '<span>조회</span>' : ''}</div>`}
+    <div id="items" class="${b === 'gallery' ? 'grid' : 'panel list' + (vw ? ' vw' : '')}"><div class="empty" style="grid-column:1/-1">불러오는 중…</div></div>
     <button class="btn btn-l more hide" id="moreBtn">더 보기</button>`;
-  let last = null, first = true;
+  let last = null, first = true, seen = 0, total = null;
   async function load(){
     try{
-      const r = await listPosts(b, b === 'gallery' ? 24 : 20, last);
-      last = r.last;
+      const [r, t] = await Promise.all([listPosts(b, b === 'gallery' ? 24 : 20, last), first ? countPosts(b).catch(() => null) : total]);
+      total = t; last = r.last;
+      // 번호: 가장 최근 글이 가장 큰 번호 (전체 글 수 - 앞에 있는 글 수)
+      r.posts.forEach((p, i) => { p.no = total == null ? '' : total - seen - i });
+      seen += r.posts.length;
       let posts = r.posts;
       if(b === 'notice' && first) posts = [...posts.filter(p => p.pinned), ...posts.filter(p => !p.pinned)];
-      const html = posts.map(p => b === 'gallery' ? galleryCard(b, p) : row(b, p)).join('');
+      const html = posts.map(p => b === 'gallery' ? galleryCard(b, p) : row(b, p, vw)).join('');
       if(first) $('items').innerHTML = html || `<div class="empty" style="grid-column:1/-1">아직 ${b === 'gallery' ? '사진이' : '글이'} 없어요.${canWrite(b) ? '<br>첫 글을 올려 보세요!' : ''}</div>`;
       else $('items').insertAdjacentHTML('beforeend', html);
       first = false;
@@ -487,11 +508,12 @@ async function listView(b){
   $('moreBtn').onclick = load;
   load();
 }
-function row(b, p){
+function row(b, p, vw){
   const n = (p.files || []).length, ni = (p.images || []).length;
   return `<a class="row${p.pinned ? ' pin' : ''}" href="#${b}/${p.id}">
+    <span class="no">${p.pinned ? '<b>공지</b>' : p.no}</span>
     <span class="t">${p.pinned ? '<span class="tag pin">중요</span>' : ''}${esc(p.title)}${isNew(p.createdAt) ? '<span class="tag new" title="새 글">N</span>' : ''}${ni ? `<span class="clip">사진 ${ni}</span>` : ''}${n ? `<span class="clip">파일 ${n}</span>` : ''}</span>
-    <span class="ms"><span class="m au">${esc(p.authorName)}</span></span><span class="m">${fmtDate(p.createdAt)}</span></a>`;
+    <span class="ms"><span class="m au">${esc(p.authorName)}</span></span><span class="m">${fmtDate(p.createdAt)}</span>${vw ? `<span class="m vw">${p.views || 0}</span>` : ''}</a>`;
 }
 function galleryCard(b, p){
   const n = (p.images || []).length;
@@ -510,13 +532,14 @@ async function postView(b, id){
     <article class="post">
       <a class="pcat" href="#${b}">${BOARDS[b].name}</a>
       <h2>${p.pinned ? '<span class="tag pin" style="vertical-align:6px">중요</span>' : ''}${esc(p.title)}</h2>
-      <div class="meta"><span><em>글쓴이</em>${esc(p.authorName)}</span><span><em>날짜</em>${fmtDate(p.createdAt, true)}${p.updatedAt ? ' (수정됨)' : ''}</span></div>
+      <div class="meta"><span><em>글쓴이</em>${esc(p.authorName)}</span><span><em>날짜</em>${fmtDate(p.createdAt, true)}${p.updatedAt ? ' (수정됨)' : ''}</span>${BOARDS[b].public && me.role.staff ? `<span><em>조회</em>${p.views || 0}</span>` : ''}</div>
       <div class="body rich" id="pBody">${sanitizeHTML(p.html || legacyHTML(p))}</div>
       ${files.length ? `<div class="atts"><h4>첨부 파일 ${files.length}개</h4>${files.map((f, i) => `<button class="att" data-f="${i}"><span>${fileIcon(f.name)}</span><span class="nm">${esc(f.name)}</span><span class="sz">${fmtSize(f.size)}</span><span class="dl">내려받기</span></button>`).join('')}</div>` : ''}
     </article>
     <div class="acts"><a class="btn btn-dk" href="#${b}">목록</a><span class="sp"></span>${canEdit(b, p) ? `<a class="btn btn-l" href="#${b}/edit/${p.id}">수정</a><button class="btn btn-red" id="delBtn">삭제</button>` : ''}</div>`;
   // 글 속 사진은 하나씩 불러와요
   fillImages($('pBody'), imgs);
+  if(!me.role.staff) bumpView(b, p.id).catch(e => console.warn('조회수', e));
   V.onclick = async e => {
     const z = e.target.closest('#pBody img[src]');
     if(z){ $('lb').querySelector('img').src = z.src; $('lb').classList.add('on'); return }

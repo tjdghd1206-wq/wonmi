@@ -5,7 +5,7 @@
 import { auth, db } from './fb.js?v=7';
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  query, orderBy, limit, startAfter, serverTimestamp, Bytes
+  query, orderBy, limit, startAfter, serverTimestamp, Bytes, getCountFromServer, increment
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 export const BOARDS = {
@@ -40,6 +40,20 @@ export async function listPosts(board, n = 20, after = null){
                   : query(c, orderBy('createdAt', 'desc'), limit(n));
   const snap = await getDocs(q);
   return { posts: snap.docs.map(d => ({ id: d.id, ...d.data() })), last: snap.docs[snap.docs.length - 1] || null, more: snap.size === n };
+}
+// 게시판 글 수 (목록 번호 매기기용)
+export async function countPosts(board){
+  const s = await getCountFromServer(collection(db, BOARDS[board].col));
+  return s.data().count;
+}
+// 조회수: 공개 게시판만, 같은 브라우저에서 하루 한 번만 1 올려요 (보안 규칙도 '1 올리기'만 허락해요)
+export async function bumpView(board, id){
+  if(!BOARDS[board].public) return false;
+  const key = `wonmi:view:${board}:${id}`, today = new Date().toISOString().slice(0, 10);
+  try{ if(localStorage.getItem(key) === today) return false }catch(e){}
+  await updateDoc(doc(db, BOARDS[board].col, id), { views: increment(1) });
+  try{ localStorage.setItem(key, today) }catch(e){}
+  return true;
 }
 export async function getPost(board, id){
   const s = await getDoc(doc(db, BOARDS[board].col, id));

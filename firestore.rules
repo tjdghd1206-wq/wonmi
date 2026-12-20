@@ -51,6 +51,11 @@ service cloud.firestore {
         && request.resource.data.authorUid == resource.data.authorUid
         && (resource.data.authorUid == request.auth.uid || isAdmin());
     }
+    // 조회수: 로그인 안 한 사람도 views 를 정확히 1만 올릴 수 있어요 (다른 칸은 못 바꿔요)
+    function viewBump() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+        && request.resource.data.views == resource.data.get('views', 0) + 1;
+    }
     function canDeletePost() {
       return isStaff() && (resource.data.authorUid == request.auth.uid || isAdmin());
     }
@@ -82,7 +87,7 @@ service cloud.firestore {
     match /notices/{id} {
       allow read: if true;
       allow create: if canCreatePost();
-      allow update: if canEditPost();
+      allow update: if canEditPost() || viewBump();
       allow delete: if canDeletePost();
     }
 
@@ -106,7 +111,7 @@ service cloud.firestore {
     match /donations/{id} {
       allow read: if true;
       allow create: if canCreatePost();
-      allow update: if canEditPost();
+      allow update: if canEditPost() || viewBump();
       allow delete: if canDeletePost();
     }
 
@@ -114,13 +119,13 @@ service cloud.firestore {
     match /newsletters/{id} {
       allow read: if true;
       allow create: if canCreatePost();
-      allow update: if canEditPost();
+      allow update: if canEditPost() || viewBump();
       allow delete: if canDeletePost();
     }
     match /schedules/{id} {
       allow read: if true;
       allow create: if canCreatePost();
-      allow update: if canEditPost();
+      allow update: if canEditPost() || viewBump();
       allow delete: if canDeletePost();
     }
 
