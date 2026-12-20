@@ -950,10 +950,25 @@ fsGet(fsDoc(db, 'site', 'hero')).then(s => {
   DIARY.splice(0, 3, ...base);
 }).catch(e => console.warn(e)).finally(() => {
   const tabs = document.getElementById('dTabs');
-  DIARY.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.label + ' 보기'); b.onclick = () => showDiary(i); tabs.appendChild(b) });
+  DIARY.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.label + ' 보기'); b.onclick = () => { showDiary(i); stopAuto() }; tabs.appendChild(b) });
   showDiary(0);
   document.getElementById('diary').classList.remove('ld');
+  startAuto();
 });
+/* 그림일기 자동 넘김: 7초마다 다음 장. 마우스를 올리거나 키보드로 고르는 동안·다른 탭에 있을 때는 쉬고,
+   점을 직접 누르면 그 장에 멈춰요. 움직임 줄이기를 켠 분에게는 넘기지 않아요 */
+let autoT = null, autoOff = false, cur = 0;
+const diaryEl = document.getElementById('diary');
+function startAuto(){
+  if(autoOff || autoT || DIARY.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  autoT = setInterval(() => {
+    if(document.hidden || diaryEl.matches(':hover, :focus-within')) return;
+    cur = ([...document.querySelectorAll('#dTabs button')].findIndex(b => b.classList.contains('on')) + 1) % DIARY.length;
+    diaryEl.classList.add('ld');
+    setTimeout(() => { showDiary(cur); diaryEl.classList.remove('ld') }, 300);
+  }, 7000);
+}
+function stopAuto(){ autoOff = true; clearInterval(autoT); autoT = null }
 
 const $id = id => document.getElementById(id);
 let me = { user:null, profile:null, admin:false };
