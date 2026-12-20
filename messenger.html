@@ -175,7 +175,7 @@
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
-<link rel="stylesheet" href="theme.css?v=6">
+<link rel="stylesheet" href="theme.css?v=7">
 <style>
   /* 메인 홈페이지처럼: 흰 바탕, 얇은 선, 작은 모서리, 빨강(#D9414E)·진한 회색(#3A3236) */
   body{background:#fff}
@@ -283,7 +283,7 @@
 
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=7';
-import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=15';
+import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=16';
 import { chime, chimeOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=12';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,

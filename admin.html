@@ -157,7 +157,7 @@
   .hpages button img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px;margin-bottom:5px}
   .hpages button.on{border-color:#F2606A;color:#D9414E}
 </style>
-<link rel="stylesheet" href="theme.css?v=6">
+<link rel="stylesheet" href="theme.css?v=7">
 <link rel="stylesheet" href="admin-ui.css?v=1">
 </head>
 <body>
@@ -295,7 +295,7 @@
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, STATUS_LABEL, GRADES, serverTimestamp,
          adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=7';
-import { storageUsage, QUOTA, fmtSize, roleOf, backfillBlobOwners } from './board.js?v=15';
+import { storageUsage, QUOTA, fmtSize, roleOf, backfillBlobOwners } from './board.js?v=16';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -783,6 +783,6 @@ showView(location.hash.slice(1));   // 처음 열 때 #kids 면 아동 관리로
 
 </script>
 <script type="module" src="chatdock.js?v=12"></script>
-<script type="module" src="profile.js?v=5"></script>
+<script type="module" src="profile.js?v=6"></script>
 </body>
 </html>

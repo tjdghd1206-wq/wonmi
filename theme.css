@@ -98,3 +98,10 @@ body:has(.ubar) header .gtabs a:hover{color:#D9414E}
 body:has(.ubar) header .gtabs a.on{color:#D9414E;border-bottom-color:#D9414E}
 body:has(.ubar) header .gtabs a[hidden]{display:none}
 @media (max-width:1023px){ body:has(.ubar) header .gtabs a{padding:0 12px;font-size:15px} }
+
+/* 선생님·관리자 전용 메뉴: 선 하나로 나누고 '전용' 표시 */
+.sub a.tonly,.dsub a.tonly{color:#C1323F}
+.sub a.tonly{margin-top:6px;padding-top:11px;border-top:1px solid #EFE3E0;border-radius:0 0 9px 9px}
+.sub a.tonly::after,.dsub a.tonly::after,.tabs a.tonly::after{content:"전용";margin-left:6px;padding:1px 6px;border-radius:4px;background:#FFF0EE;color:#D9414E;font-size:11px;font-weight:700;vertical-align:1px}
+.tabs a.tonly{margin-left:auto;color:#C1323F}
+.tabs a.tonly.on{color:#D9414E}

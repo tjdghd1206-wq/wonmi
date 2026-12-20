@@ -35,6 +35,25 @@
   .tabs .wrap{display:flex;gap:4px;overflow-x:auto}
   .tabs a{padding:14px 20px;font-weight:700;color:var(--muted);border-bottom:4px solid transparent;white-space:nowrap}
   .tabs a.on{color:var(--pink);border-bottom-color:var(--pink)}
+  /* 유튜브 탭 */
+  .yt{display:grid;grid-template-columns:1.65fr 1fr;gap:24px;align-items:start}
+  .yt-player{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:6px;overflow:hidden;background:#000;cursor:pointer}
+  .yt-player img{width:100%;height:100%;object-fit:cover;display:block}
+  .yt-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .yt-play{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:12px;background:#FF0033}
+  .yt-play::after{content:"";position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #fff}
+  .yt-title{font-size:19px;color:var(--ink);margin-top:14px}
+  .yt-list{display:flex;flex-direction:column;gap:8px}
+  .yt-item{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid #EFE3E0;border-radius:6px;padding:8px;cursor:pointer;font:inherit;color:inherit}
+  .yt-item:hover{border-color:#D9414E}
+  .yt-item.on{border-color:#D9414E;background:#FFF6F5}
+  .yt-item img{width:124px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;flex:none}
+  .yt-item b{display:block;font-size:14.5px;line-height:1.4}
+  .yt-item small{color:var(--muted);font-size:12.5px}
+  .yt-more{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;padding:13px;border-radius:6px;background:#3A3236;color:#fff;font-weight:700}
+  .yt-more:hover{background:#D9414E;color:#fff}
+  @media (max-width:1023px){ .yt{grid-template-columns:1fr} .yt-list{display:grid;grid-template-columns:1fr 1fr} .yt-more{grid-column:1/-1} }
+  @media (max-width:640px){ .yt-list{grid-template-columns:1fr} .yt-item img{width:112px} .yt-title{font-size:17px} }
   main{padding:30px 0 90px}
 
   .bhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
@@ -173,7 +192,7 @@
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
-<link rel="stylesheet" href="theme.css?v=6">
+<link rel="stylesheet" href="theme.css?v=7">
 <style>
   /* 머리(분홍 띠·메뉴)는 메인·센터 안내와 같은 모양 */
   .gnb,.dmenu{list-style:none;margin:0;padding:0}
@@ -324,7 +343,7 @@
       <li><a href="center.html#program">프로그램</a><div class="sub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
       <li><a href="center.html#guide">이용안내</a><div class="sub"><a href="center.html#guide">이용 절차</a></div></li>
       <li><a href="center.html#support">후원·봉사</a><div class="sub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
-      <li><a href="board.html" aria-current="page">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
+      <li><a href="board.html" aria-current="page">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a><a href="board.html#files" data-role="teacher" class="hide tonly">선생님 자료실</a></div></li>
     </ul>
     <div class="hdr-r">
                 </div>
@@ -342,7 +361,7 @@
     <li><button>프로그램</button><div class="dsub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
     <li><button>이용안내</button><div class="dsub"><a href="center.html#guide">이용 절차</a></div></li>
     <li><button>후원·봉사</button><div class="dsub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
-    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a><a href="board.html#files" data-role="teacher" class="hide tonly">선생님 자료실</a></div></li>
   </ul>
 </aside>
 
@@ -350,9 +369,10 @@
   <a href="#notice" data-b="notice">공지사항</a>
   <a href="#newsletter" data-b="newsletter">소식지</a>
   <a href="#schedule" data-b="schedule">월간 일정</a>
-  <a href="#gallery" data-b="gallery">활동 갤러리</a>
+  <a href="#gallery" data-b="gallery">앨범</a>
   <a href="#donation" data-b="donation">후원금 보고</a>
-  <a href="#files" data-b="files" class="hide" id="tabFiles">선생님 자료실</a>
+  <a href="#video" data-b="video">유튜브</a>
+  <a href="#files" data-b="files" class="hide tonly" id="tabFiles">선생님 자료실</a>
 </div></nav>
 
 <main class="wrap" id="view"><div class="empty">불러오는 중…</div></main>
@@ -362,7 +382,7 @@
 <script type="module">
 import { auth, watchMember } from './fb.js?v=7';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=15';
+         uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=16';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -384,20 +404,51 @@ addEventListener('hashchange', route);
 
 function parse(){
   const [b, a, id] = location.hash.slice(1).split('/');
-  return { b: BOARDS[b] ? b : 'notice', a, id };
+  return { b: BOARDS[b] || b === 'video' ? b : 'notice', a, id };
 }
 function route(){
   if(!ready) return;
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   const { b, a, id } = parse();
   document.querySelectorAll('.tabs a').forEach(x => x.classList.toggle('on', x.dataset.b === b));
-  document.title = `${BOARDS[b].name} · 원미지역아동센터`;
+  document.title = `${b === 'video' ? '유튜브' : BOARDS[b].name} · 원미지역아동센터`;
   scrollTo(0, 0);
+  if(b === 'video') return videoView();   // 다른 탭으로 가면 화면이 바뀌면서 영상도 멈춰요
   if(!canRead(b)) return gateView(b);
   if(a === 'write') return canWrite(b) ? writeView(b) : gateView(b, true);
   if(a === 'edit') return editView(b, id);
   if(a) return postView(b, a);
   listView(b);
+}
+
+/* ---------- 유튜브 (누르면 그때 영상을 불러와요. 이 탭에서만 재생돼요) ---------- */
+const VIDEOS = [
+  ['klJw5pUPh4I', '원미지역아동센터를 소개합니다!', '2024. 4.'],
+  ['SoyxyY_7jl0', '씽씽 음악교실 (트럼본_아리랑)', '2025. 9. · 문화예술지원사업'],
+  ['s0HIEJOWH3Q', '우리지역을 소개합니다 서울랜드 편', '2023. 1.'],
+  ['RiHrgnpInkI', '원미시장 색깔먹방 흰색편', '2022. 10.'],
+];
+function videoView(){
+  const [id0, t0] = VIDEOS[0];
+  V.innerHTML = `
+    <div class="bhead"><div><h2>유튜브</h2><p>센터 유튜브 채널의 영상이에요</p></div></div>
+    <div class="yt">
+      <div><button class="yt-player" id="ytPlayer" data-id="${id0}" aria-label="영상 재생: ${esc(t0)}"><img src="https://i.ytimg.com/vi/${id0}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play"></span></button>
+        <h3 class="yt-title" id="ytTitle">${esc(t0)}</h3></div>
+      <div class="yt-list">
+        ${VIDEOS.map(([id, t, d], i) => `<button class="yt-item${i ? '' : ' on'}" data-id="${id}"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><span><b>${esc(t)}</b><small>${d}</small></span></button>`).join('')}
+        <a class="yt-more" href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브 채널에서 더 보기 · 구독하기</a>
+      </div>
+    </div>`;
+  const player = $('ytPlayer'), title = $('ytTitle');
+  const play = id => { player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(title.textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` };
+  player.addEventListener('click', () => { if(!player.querySelector('iframe')) play(player.dataset.id) });
+  V.querySelectorAll('.yt-item').forEach(b => b.addEventListener('click', () => {
+    V.querySelectorAll('.yt-item').forEach(x => x.classList.toggle('on', x === b));
+    player.dataset.id = b.dataset.id; title.textContent = b.querySelector('b').textContent;
+    play(b.dataset.id);
+    if(innerWidth <= 1023) player.scrollIntoView({ behavior:'smooth', block:'center' });
+  }));
 }
 
 /* ---------- 볼 수 없을 때 ---------- */
@@ -536,7 +587,7 @@ function formHTML(b, p){
         <div class="edit rich" id="wEd" contenteditable="true" data-ph="${gal ? '활동 이야기를 적고, 「사진 넣기」로 글 사이사이에 사진을 넣어 보세요.' : '내용을 입력해 주세요. 「사진 넣기」로 글 사이에 사진을 넣을 수 있어요.'}"></div>
         <input type="file" id="wImg" class="hide" multiple accept="image/*">
       </div>
-      <p class="help">사진은 끌어다 놓거나 붙여 넣어도 돼요. 한 글에 최대 ${MAX_IMAGES}장, 올릴 때 알맞은 크기로 줄여져요.${gal ? ' 갤러리 사진은 승인된 회원만 볼 수 있어요.' : ''}</p>
+      <p class="help">사진은 끌어다 놓거나 붙여 넣어도 돼요. 한 글에 최대 ${MAX_IMAGES}장, 올릴 때 알맞은 크기로 줄여져요.${gal ? ' 앨범 사진은 승인된 회원만 볼 수 있어요.' : ''}</p>
       ${gal ? '' : p ? ((p.files || []).length ? `<p class="help" style="margin-top:10px">첨부 파일 ${p.files.length}개는 그대로 유지돼요.</p>` : '') : `
       <div class="fld" style="margin-top:18px"><label>첨부 파일 <small>(선택 · 최대 ${MAX_FILES}개, 파일당 10MB)</small></label>
         <div class="drop" id="drop"><b>여기를 눌러 파일을 고르거나</b> 끌어다 놓으세요</div>
@@ -781,7 +832,7 @@ document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click
 addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 </script>
 <script type="module" src="chatdock.js?v=12"></script>
-<script type="module" src="profile.js?v=5"></script>
+<script type="module" src="profile.js?v=6"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=3"></script>
 </body>

@@ -5,7 +5,7 @@
 // 게시판은 '지금 로그인한 사람이 볼 수 있는 곳'만 찾아요. 볼 수 없는 게시판은 보안 규칙이 막아서 아예 불러오지 못해요.
 // 띄어쓰기는 무시하고, 여러 낱말을 쓰면 모두 들어 있는 것만 보여 줘요.
 import { auth, db } from './fb.js?v=7';
-import { BOARDS } from './board.js?v=15';
+import { BOARDS } from './board.js?v=16';
 import { collection, getDocs, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const PER_BOARD = 300;   // 게시판마다 최근 글 300개까지
@@ -36,7 +36,7 @@ function readSections(docu, pre){
 }
 async function loadPages(){
   if(pages) return pages;
-  // 센터 안내(소개·프로그램·이용 안내·후원·오시는 길·영상)는 center.html에 있어요
+  // 센터 안내(소개·프로그램·이용 안내·후원·오시는 길)는 center.html에 있어요
   if(onCenter()) return pages = readSections(document, '');
   const html = await fetch('center.html', { cache: 'no-cache' }).then(r => r.text());
   return pages = readSections(new DOMParser().parseFromString(html, 'text/html'), 'center.html');
@@ -173,7 +173,7 @@ async function run(){
   const pageHits = pg.map(x => [x, hit(x, ws)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   const postHits = ps.map(x => [x, hit(x, ws)]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || b[0].at - a[0].at).map(x => x[0]);
   if(!pageHits.length && !postHits.length){
-    res.innerHTML = `<div class="srch-msg">「${esc(q)}」에 맞는 내용을 찾지 못했어요.${auth.currentUser ? '' : '<br><small>활동 갤러리 같은 회원 전용 게시판은 로그인하면 함께 찾아요.</small>'}</div>`;
+    res.innerHTML = `<div class="srch-msg">「${esc(q)}」에 맞는 내용을 찾지 못했어요.${auth.currentUser ? '' : '<br><small>앨범 같은 회원 전용 게시판은 로그인하면 함께 찾아요.</small>'}</div>`;
     links = []; return;
   }
   const row = x => `<a href="${x.href}">${x.at ? `<time>${new Date(x.at).toLocaleDateString('ko-KR')}</time>` : ''}<b>${mark(x.title, spans(x.title, ws))}</b><small>${snippet(x.text, ws)}</small></a>`;

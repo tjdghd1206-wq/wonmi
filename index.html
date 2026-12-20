@@ -646,7 +646,7 @@
   .auth-wait [data-auth]{visibility:hidden}
 </style>
 <script>setTimeout(() => document.documentElement.classList.remove("auth-wait"), 4000)</script>
-<link rel="stylesheet" href="theme.css?v=6">
+<link rel="stylesheet" href="theme.css?v=7">
 </head>
 <body>
 
@@ -671,7 +671,7 @@
       <li><a href="center.html#program">프로그램</a><div class="sub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
       <li><a href="center.html#guide">이용안내</a><div class="sub"><a href="center.html#guide">이용 절차</a></div></li>
       <li><a href="center.html#support">후원·봉사</a><div class="sub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
-      <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a></div></li>
+      <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a><a href="board.html#files" data-role="teacher" class="hide tonly">선생님 자료실</a></div></li>
     </ul>
     <div class="hdr-r">
                 </div>
@@ -692,7 +692,7 @@
     <li><button>프로그램</button><div class="dsub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
     <li><button>이용안내</button><div class="dsub"><a href="center.html#guide">이용 절차</a></div></li>
     <li><button>후원·봉사</button><div class="dsub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
-    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">활동 갤러리</a><a href="center.html#video">영상</a><a href="board.html#files" data-role="teacher" class="hide">선생님 자료실</a><a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a></div></li>
+    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a><a href="board.html#files" data-role="teacher" class="hide tonly">선생님 자료실</a></div></li>
   </ul>
   <a href="talent.html" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--ink)">관리 페이지</a>
 </aside>
@@ -727,7 +727,7 @@
       <div class="feed" aria-label="새소식">
         <div class="g-h"><h2>새소식</h2><a class="feed-all" href="board.html#notice">더보기 +</a></div>
         <div class="feed-tabs" role="tablist">
-          <button class="on" data-f="all">전체</button><button data-f="notice">공지</button><button data-f="newsletter">소식지</button><button data-f="schedule">월간 일정</button><button data-f="donation">후원금 보고</button><button data-f="gallery">갤러리</button>
+          <button class="on" data-f="all">전체</button><button data-f="notice">공지</button><button data-f="newsletter">소식지</button><button data-f="schedule">월간 일정</button><button data-f="donation">후원금 보고</button><button data-f="gallery">앨범</button>
         </div>
         <ul class="feed-list" id="feedList"><li class="feed-empty">불러오는 중…</li></ul>
         <div class="feed-pv" id="feedPv" aria-hidden="true"><img alt=""></div>
@@ -756,7 +756,7 @@
 
 <section id="gallery" class="alt">
   <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>활동 갤러리</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p><div class="gal-more"><a class="gal-up hide" data-role="teacher" href="board.html#gallery/write">사진 올리기</a><a href="board.html#gallery">더보기 +</a></div></div>
+    <div class="sec-head"><div class="eyebrow">GALLERY</div><h2>앨범</h2><p>아이들의 사진은 개인정보 보호를 위해 회원만 볼 수 있어요</p><div class="gal-more"><a class="gal-up hide" data-role="teacher" href="board.html#gallery/write">사진 올리기</a><a href="board.html#gallery">더보기 +</a></div></div>
     <div class="gal-wrap locked" id="galWrap">
       <div class="gallery" id="homeGallery">
         <div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div><div class="ph">활동 사진</div>
@@ -894,7 +894,7 @@ function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' 
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin,
          ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=7';
-import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=15';
+import { listPosts, downloadBlob, esc as bEsc, fmtDate as bDate, isNew as bNew } from './board.js?v=16';
 import { db } from './fb.js?v=7';
 import { doc as fsDoc, getDoc as fsGet } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -1156,7 +1156,7 @@ async function loadHomeGallery(ok){
   }catch(e){ console.warn(e); galLoaded = null; g.innerHTML = '<div class="gal-empty">사진을 불러오지 못했어요</div>' }
 }
 /* ---------- 게시글 중심 첫 화면: 최근 글 피드 + 게시판별 최신 글 ---------- */
-const FEED = { notice:'📢 공지', newsletter:'📰 소식지', schedule:'📅 일정', donation:'💝 후원금', gallery:'📷 갤러리' };
+const FEED = { notice:'📢 공지', newsletter:'📰 소식지', schedule:'📅 일정', donation:'💝 후원금', gallery:'📷 앨범' };
 const covers = {};   // 글 id → 첫 사진 (마우스를 올리면 보여 줘요)
 const PUBLIC_BOARDS = ['notice', 'newsletter', 'schedule', 'donation'];
 const tsOf = p => p.createdAt?.toMillis?.() || 0;
