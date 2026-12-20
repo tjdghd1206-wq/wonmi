@@ -512,6 +512,8 @@
   .g-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .g-cta .tel{background:var(--pink);color:#fff;border-radius:12px;padding:15px 24px;font-size:17px;font-weight:800}
   .g-cta .tel:hover{background:#E04E5A;color:#fff}
+  /* 마우스로 쓰는 PC에서는 전화 버튼을 숨겨요 (번호는 맨 위 띠에 그대로 보여요). 휴대폰·태블릿에서만 눌러서 전화 */
+  @media (hover:hover) and (pointer:fine){ .g-cta .tel{display:none} }
   .g-cta .sub{font-size:14px;color:var(--muted);text-decoration:underline}
   .g-facts{margin-top:16px;font-size:13.5px;color:var(--muted)} .g-facts b{color:var(--ink)}
   .diary{background:#fff;border:2px solid var(--g-grid);border-radius:8px;box-shadow:0 16px 34px rgba(170,80,70,.16);transform:rotate(-1.5deg);margin:0}
