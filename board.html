@@ -397,9 +397,9 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, watchMember } from './fb.js?v=8';
+import { auth, watchMember } from './fb.js?v=9';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         countPosts, bumpView, uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=17';
+         countPosts, bumpView, uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, safeCover, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=18';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -510,14 +510,14 @@ async function listView(b){
 }
 function row(b, p, vw){
   const n = (p.files || []).length, ni = (p.images || []).length;
-  return `<a class="row${p.pinned ? ' pin' : ''}" href="#${b}/${p.id}">
+  return `<a class="row${p.pinned ? ' pin' : ''}" href="#${b}/${esc(p.id)}">
     <span class="no">${p.pinned ? '<b>공지</b>' : p.no}</span>
     <span class="t">${p.pinned ? '<span class="tag pin">중요</span>' : ''}${esc(p.title)}${isNew(p.createdAt) ? '<span class="tag new" title="새 글">N</span>' : ''}${ni ? `<span class="clip">사진 ${ni}</span>` : ''}${n ? `<span class="clip">파일 ${n}</span>` : ''}</span>
-    <span class="ms"><span class="m au">${esc(p.authorName)}</span></span><span class="m">${fmtDate(p.createdAt)}</span>${vw ? `<span class="m vw">${p.views || 0}</span>` : ''}</a>`;
+    <span class="ms"><span class="m au">${esc(p.authorName)}</span></span><span class="m">${fmtDate(p.createdAt)}</span>${vw ? `<span class="m vw">${Number(p.views) || 0}</span>` : ''}</a>`;
 }
 function galleryCard(b, p){
   const n = (p.images || []).length;
-  return `<a class="card" href="#${b}/${p.id}"><div class="cv" style="background-image:url('${p.cover || ''}')">${n > 1 ? `<span class="cnt">📷 ${n}</span>` : ''}</div>
+  return `<a class="card" href="#${b}/${esc(p.id)}"><div class="cv" style="background-image:url('${safeCover(p.cover)}')">${n > 1 ? `<span class="cnt">📷 ${n}</span>` : ''}</div>
     <div class="ct"><b>${isNew(p.createdAt) ? '<span class="tag new">N</span>' : ''}${esc(p.title)}</b><small>${fmtDate(p.createdAt)}</small></div></a>`;
 }
 
@@ -532,14 +532,14 @@ async function postView(b, id){
     <article class="post">
       <a class="pcat" href="#${b}">${BOARDS[b].name}</a>
       <h2>${p.pinned ? '<span class="tag pin" style="vertical-align:6px">중요</span>' : ''}${esc(p.title)}</h2>
-      <div class="meta"><span><em>글쓴이</em>${esc(p.authorName)}</span><span><em>날짜</em>${fmtDate(p.createdAt, true)}${p.updatedAt ? ' (수정됨)' : ''}</span>${BOARDS[b].public && me.role.staff ? `<span><em>조회</em>${p.views || 0}</span>` : ''}</div>
+      <div class="meta"><span><em>글쓴이</em>${esc(p.authorName)}</span><span><em>날짜</em>${fmtDate(p.createdAt, true)}${p.updatedAt ? ' (수정됨)' : ''}</span>${BOARDS[b].public && me.role.staff ? `<span><em>조회</em>${Number(p.views) || 0}</span>` : ''}</div>
       <div class="body rich" id="pBody">${sanitizeHTML(p.html || legacyHTML(p))}</div>
       ${files.length ? `<div class="atts"><h4>첨부 파일 ${files.length}개</h4>${files.map((f, i) => `<button class="att" data-f="${i}"><span>${fileIcon(f.name)}</span><span class="nm">${esc(f.name)}</span><span class="sz">${fmtSize(f.size)}</span><span class="dl">내려받기</span></button>`).join('')}</div>` : ''}
     </article>
-    <div class="acts"><a class="btn btn-dk" href="#${b}">목록</a><span class="sp"></span>${canEdit(b, p) ? `<a class="btn btn-l" href="#${b}/edit/${p.id}">수정</a><button class="btn btn-red" id="delBtn">삭제</button>` : ''}</div>`;
+    <div class="acts"><a class="btn btn-dk" href="#${b}">목록</a><span class="sp"></span>${canEdit(b, p) ? `<a class="btn btn-l" href="#${b}/edit/${esc(p.id)}">수정</a><button class="btn btn-red" id="delBtn">삭제</button>` : ''}</div>`;
   // 글 속 사진은 하나씩 불러와요
   fillImages($('pBody'), imgs);
-  if(!me.role.staff) bumpView(b, p.id).catch(e => console.warn('조회수', e));
+  if(me.role.approved && !me.role.staff) bumpView(b, p.id).catch(e => console.warn('조회수', e));
   V.onclick = async e => {
     const z = e.target.closest('#pBody img[src]');
     if(z){ $('lb').querySelector('img').src = z.src; $('lb').classList.add('on'); return }
@@ -619,14 +619,14 @@ function formHTML(b, p){
       </div>`}
       <div class="bar hide" id="bar"><i></i></div>
       <div class="msg" id="wMsg"></div>
-      <div class="facts"><a class="btn btn-l" href="#${b}${p ? '/' + p.id : ''}">취소</a><button class="btn btn-main" id="wBtn">${p ? '수정 저장' : '등록'}</button></div>
+      <div class="facts"><a class="btn btn-l" href="#${b}${p ? '/' + esc(p.id) : ''}">취소</a><button class="btn btn-main" id="wBtn">${p ? '수정 저장' : '등록'}</button></div>
     </form>`;
 }
 
 /* 예전 방식 글(본문 + 사진 따로)을 편집기 내용으로 바꿔요 */
 function legacyHTML(p){
   return (p.body ? `<p>${richText(p.body)}</p>` : '')
-    + (p.images || []).map(m => `<p><img data-fid="${m.fileId}" data-w="${m.w || ''}" data-h="${m.h || ''}"></p>`).join('');
+    + (p.images || []).map(m => `<p><img data-fid="${esc(m.fileId)}" data-w="${esc(m.w || '')}" data-h="${esc(m.h || '')}"></p>`).join('');
 }
 /* 편집기·글 보기의 사진(data-fid)을 실제 사진으로 채워요 */
 function fillImages(root, images){
@@ -854,9 +854,9 @@ document.querySelectorAll('.dmenu>li>button').forEach(x=>x.onclick=()=>x.parentE
 document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click',()=>drawer(false)));
 addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 </script>
-<script type="module" src="chatdock.js?v=13"></script>
-<script type="module" src="profile.js?v=7"></script>
+<script type="module" src="chatdock.js?v=14"></script>
+<script type="module" src="profile.js?v=8"></script>
 <script src="noimgsave.js?v=2"></script>
-<script type="module" src="search.js?v=3"></script>
+<script type="module" src="search.js?v=4"></script>
 </body>
 </html>

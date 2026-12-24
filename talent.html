@@ -492,6 +492,7 @@ fillDefaults();
 /* ====== 도구 ====== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jsArg = s => esc(JSON.stringify(String(s)));   // onclick 안에 넣는 값: 따옴표·태그가 섞여 있어도 글자로만 다뤄요
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 // 간단한 해시 (아이들이 실수로 들어오는 것을 막는 정도의 잠금)
 const hash = s => { let h=5381; for(const c of s) h=((h<<5)+h+c.charCodeAt(0))|0; return 'h'+(h>>>0).toString(36) };
@@ -556,15 +557,15 @@ function renderKids(){
                   : s==='grade' ? GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade) || a.name.localeCompare(b.name,'ko')
                   : a.name.localeCompare(b.name,'ko'));
   const card = k => `
-    <div class="kid l-${esc((k.grade || '초')[0])}${sel.has(k.id)?' sel':''}" data-id="${k.id}" role="checkbox" aria-checked="${sel.has(k.id)}" aria-label="${esc(k.name)}">
+    <div class="kid l-${esc((k.grade || '초')[0])}${sel.has(k.id)?' sel':''}" data-id="${esc(k.id)}" role="checkbox" aria-checked="${sel.has(k.id)}" aria-label="${esc(k.name)}">
       <div class="row">
-        <div class="who"><span class="nm" onclick="openKid('${k.id}')" title="상세 보기">${esc(k.name)}</span><span class="gr">${esc(k.grade)}</span></div>${sel.has(k.id) ? '<span class="ck" aria-hidden="true">✓</span>' : ''}
+        <div class="who"><span class="nm" onclick="openKid(${jsArg(k.id)})" title="상세 보기">${esc(k.name)}</span><span class="gr">${esc(k.grade)}</span></div>${sel.has(k.id) ? '<span class="ck" aria-hidden="true">✓</span>' : ''}
         <span class="pts" title="달란트">${fmt(balance(k.id))}</span>
       </div>
       <div class="acts">
-        <button class="minus" onclick="quick('${k.id}',-10)">−10</button>
-        <button class="plus" onclick="quick('${k.id}',10)">+10</button>
-        <button class="more" onclick="openKid('${k.id}')" aria-label="더보기">⋯</button>
+        <button class="minus" onclick="quick(${jsArg(k.id)},-10)">−10</button>
+        <button class="plus" onclick="quick(${jsArg(k.id)},10)">+10</button>
+        <button class="more" onclick="openKid(${jsArg(k.id)})" aria-label="더보기">⋯</button>
       </div>
     </div>`;
   $('kids').innerHTML = list.length
@@ -701,7 +702,7 @@ let editItem = null, buyItem = null;
 function renderItems(){
   $('items').innerHTML = D.items.length ? D.items.map(it=>`
     <div class="item"><div class="em">${esc(it.emoji)}</div><h4>${esc(it.name)}</h4><div class="pr"><span class="coin">달</span>${fmt(it.price)}</div>
-    <div class="row"><button class="btn btn-p" onclick="openBuy('${it.id}')">교환</button><button class="btn btn-l" onclick="openItemForm('${it.id}')">수정</button></div></div>`).join('')
+    <div class="row"><button class="btn btn-p" onclick="openBuy(${jsArg(it.id)})">교환</button><button class="btn btn-l" onclick="openItemForm(${jsArg(it.id)})">수정</button></div></div>`).join('')
     : '<div class="empty" style="grid-column:1/-1">상품을 추가해 주세요</div>';
 }
 function openItemForm(id){
@@ -720,7 +721,7 @@ function openBuy(id){
   buyItem = D.items.find(x=>x.id===id);
   $('buyInfo').innerHTML = `${esc(buyItem.emoji)} <b>${esc(buyItem.name)}</b> · ${fmt(buyItem.price)} 달란트`;
   $('buyKid').innerHTML = D.kids.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'))
-    .map(k=>`<option value="${k.id}">${esc(k.name)} (${k.grade}) – ${fmt(balance(k.id))} 달란트</option>`).join('');
+    .map(k=>`<option value="${esc(k.id)}">${esc(k.name)} (${esc(k.grade)}) – ${fmt(balance(k.id))} 달란트</option>`).join('');
   $('buyErr').textContent = D.kids.length ? '' : '먼저 아동을 등록해 주세요.';
   openM('mBuy');
 }
@@ -738,12 +739,12 @@ function logRows(){
 }
 function renderLog(){
   const cur = $('fKid').value;
-  $('fKid').innerHTML = '<option value="">전체 아동</option>' + D.kids.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('');
+  $('fKid').innerHTML = '<option value="">전체 아동</option>' + D.kids.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('');
   $('fKid').value = cur;
   const rows = logRows();
   $('logBody').innerHTML = rows.length ? rows.slice(0,500).map(t=>{
     const k = kidById(t.kidId);
-    return `<tr><td>${fmtDate(t.at)}</td><td>${k?esc(k.name):'(삭제됨)'}</td><td>${esc(t.reason)}</td><td class="num ${t.amt>0?'pos':'neg'}">${sign(t.amt)}</td><td class="num"><button class="xbtn" onclick="delTx('${t.id}')">취소</button></td></tr>`;
+    return `<tr><td>${fmtDate(t.at)}</td><td>${k?esc(k.name):'(삭제됨)'}</td><td>${esc(t.reason)}</td><td class="num ${t.amt>0?'pos':'neg'}">${sign(t.amt)}</td><td class="num"><button class="xbtn" onclick="delTx(${jsArg(t.id)})">취소</button></td></tr>`;
   }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:40px">내역이 없어요</td></tr>';
 }
 function delTx(id){ if(!confirm('이 기록을 취소할까요?')) return; D.tx = D.tx.filter(t=>t.id!==id); save(); render() }
@@ -764,7 +765,7 @@ $('fKid').onchange = renderLog; $('fMonth').onchange = renderLog;
 /* ====== 설정 ====== */
 let draftReasons = [];
 function renderReasons(){
-  $('reasons').innerHTML = draftReasons.map((r,i)=>`<li><input class="in" value="${esc(r.label)}" oninput="draftReasons[${i}].label=this.value"><input class="in amt" type="number" value="${r.amt}" oninput="draftReasons[${i}].amt=Number(this.value)"><button class="xbtn" onclick="draftReasons.splice(${i},1);renderReasons()">삭제</button></li>`).join('');
+  $('reasons').innerHTML = draftReasons.map((r,i)=>`<li><input class="in" value="${esc(r.label)}" oninput="draftReasons[${i}].label=this.value"><input class="in amt" type="number" value="${Number(r.amt) || 0}" oninput="draftReasons[${i}].amt=Number(this.value)"><button class="xbtn" onclick="draftReasons.splice(${i},1);renderReasons()">삭제</button></li>`).join('');
 }
 function addReason(){ draftReasons.push({label:'', amt:10}); renderReasons() }
 function saveReasons(){
@@ -826,7 +827,7 @@ function renderSettle(){
     : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">등록된 아동이 없어요</td></tr>';
   $('stFoot').innerHTML = rows.length ? `<tr><td colspan="2">합계</td><td class="num">${fmt(balSum)}</td><td class="num money">${fmt(total)}원</td><td></td><td class="print-only"></td></tr>` : '';
   $('stHist').innerHTML = D.settlements.length
-    ? '<div class="shist">' + D.settlements.slice().reverse().map(h=>`<div><span>${new Date(h.at).toLocaleDateString('ko-KR')} 정산</span><span>${h.count}명 · <b class="money">${fmt(h.total)}원</b></span></div>`).join('') + '</div>'
+    ? '<div class="shist">' + D.settlements.slice().reverse().map(h=>`<div><span>${new Date(h.at).toLocaleDateString('ko-KR')} 정산</span><span>${Number(h.count) || 0}명 · <b class="money">${fmt(h.total)}원</b></span></div>`).join('') + '</div>'
     : '<p class="help" style="margin:0">아직 정산한 기록이 없어요</p>';
 }
 ['stUnit','stMode','stMin','stCap'].forEach(id => $(id).addEventListener('change', () => {
@@ -895,7 +896,7 @@ function showGate(html){
 showGate('회원 정보를 확인하고 있어요…');
 </script>
 <script type="module">
-import { watchMember, db } from './fb.js?v=8';
+import { watchMember, db } from './fb.js?v=9';
 import { collection, doc, onSnapshot, writeBatch, deleteField } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 let opened = false;
 watchMember((user, profile, admin) => {
@@ -990,7 +991,7 @@ async function firstRun(){
   if(useOld){ try{ localStorage.setItem(KEY + '_moved', localStorage.getItem(KEY)); localStorage.removeItem(KEY) }catch(e){} }
 }
 </script>
-<script type="module" src="chatdock.js?v=13"></script>
-<script type="module" src="profile.js?v=7"></script>
+<script type="module" src="chatdock.js?v=14"></script>
+<script type="module" src="profile.js?v=8"></script>
 </body>
 </html>

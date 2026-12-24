@@ -187,6 +187,7 @@ export function errMsg(e){
     'admin/login_required': '다시 로그인해 주세요.',
     'admin/not_configured': '연결 서버 설정이 필요해요.',
     'admin/cannot_delete_self': '내 계정은 여기서 지울 수 없어요.',
+    'admin/owner_protected': '최고 관리자 계정은 본인만 바꿀 수 있어요.',
     'admin/EMAIL_EXISTS': '이미 다른 계정이 쓰는 아이디(이메일)예요.',
     'admin/bad_login_id': '아이디는 영어 소문자·숫자 4~20자로 정해 주세요.',
     'admin/bad_password': '비밀번호는 8자 이상이어야 해요.'

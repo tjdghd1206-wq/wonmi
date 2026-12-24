@@ -1,7 +1,7 @@
 // 다른 페이지 맨 위 분홍 띠의 "이름 님 ▾" 계정 메뉴 (메인 홈페이지의 프로필 메뉴와 같은 모양)
 // 쓰는 법: 넣을 자리에 <div data-profile></div>, 페이지 끝에 <script type="module" src="profile.js?v=1"></script>
-import { watchMember, logOut, STATUS_LABEL, loginIdOf, naverIdOf } from './fb.js?v=8';
-import { roleOf } from './board.js?v=17';
+import { watchMember, logOut, STATUS_LABEL, loginIdOf, naverIdOf } from './fb.js?v=9';
+import { roleOf } from './board.js?v=18';
 
 const css = `
 .pf{position:relative;display:inline-block}

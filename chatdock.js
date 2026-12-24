@@ -1,8 +1,8 @@
 // 원미지역아동센터 – 메신저 알림 (홈페이지 모든 페이지 공통)
 // 선생님·관리자에게만: 오른쪽 아래 💬 버튼(안 읽은 대화 수), 새 메시지가 오면 버튼 위에 알림 팝업 + 알림음.
 // 버튼이나 팝업을 누르면 메신저가 작은 창으로 따로 떠요 (홈페이지를 보면서 대화할 수 있게).
-import { db, watchMember } from './fb.js?v=8';
-import { roleOf } from './board.js?v=17';
+import { db, watchMember } from './fb.js?v=9';
+import { roleOf } from './board.js?v=18';
 import { collection, query, where, onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 /* ---------- 알림음: 파일 없이 브라우저에서 바로 만드는 '딩동' ---------- */

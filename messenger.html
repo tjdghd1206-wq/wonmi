@@ -282,9 +282,9 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, db, watchMember, errMsg } from './fb.js?v=8';
-import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=17';
-import { chime, chimeOnce, claimOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=13';
+import { auth, db, watchMember, errMsg } from './fb.js?v=9';
+import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=18';
+import { chime, chimeOnce, claimOnce, isOnline, isAway, manualAway, setManualAway } from './chatdock.js?v=14';
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp, writeBatch, Timestamp, getCountFromServer, Bytes, arrayUnion, arrayRemove
@@ -372,7 +372,7 @@ function drawRooms(){
   ul.innerHTML = shown.length ? shown.map(r => {
     const n = unread[r.id] || 0, other = r.members.find(u => u !== me) || me;
     const last = r.last ? (r.last.sys ? r.last.text : (r.dm || r.last.uid === me ? '' : r.last.name + ': ') + r.last.text) : '아직 메시지가 없어요';
-    return `<li data-id="${r.id}" class="${cur && cur.id === r.id ? 'on' : ''}">${avatar(other, roomTitle(r), !r.dm)}
+    return `<li data-id="${esc(r.id)}" class="${cur && cur.id === r.id ? 'on' : ''}">${avatar(other, roomTitle(r), !r.dm)}
       <span class="rt"><b>${esc(roomTitle(r))}${r.dm ? '' : `<small>${r.members.length}</small>`}</b><span>${esc(last)}</span></span>
       <span class="rm"><time>${shortWhen(r.updatedAt)}</time>${n ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : ''}</span></li>`;
   }).join('') : '<li class="empty">아직 대화가 없어요<br><b>사람</b> 탭에서 이름을 누르거나 <b>+ 새 대화</b>로 시작해 보세요</li>';
@@ -495,7 +495,7 @@ function drawMsgs(toBottom){
     const cont = prev && prev.uid === m.uid && ms(m.at) - ms(prev.at) < 3 * 60000;
     const ur = cur.members.filter(u => u !== m.uid && ms(cur.reads?.[u]) < ms(m.at)).length;
     const body = m.file ? fileHTML(m) : `<div class="bub">${richText(m.text)}</div>`;
-    html += `<div class="m${mine ? ' me' : ''}" data-mid="${m.id}">
+    html += `<div class="m${mine ? ' me' : ''}" data-mid="${esc(m.id)}">
       ${mine ? '' : (cont ? '<span class="av ghostav"></span>' : avatar(m.uid, m.name))}
       <div class="col">${!mine && !cont && !cur.dm ? `<div class="nm">${esc(m.name)}</div>` : ''}${body}</div>
       <div class="meta">${ur ? `<span class="ur">${ur}</span>` : ''}<span>${hm(d)}</span>${mine ? '<button class="del" title="메시지 지우기">지우기</button>' : ''}</div>
@@ -675,7 +675,7 @@ function drawPlist(){
   $('onN').textContent = on.length ? on.length : '';
   if(tab !== 'people') return;
   const LABEL = { on: '온라인', away: '자리비움' };
-  const row = (p, k) => `<li data-uid="${p.uid}" class="${k === 'off' ? 'off' : ''}"><span class="pav">${avatar(p.uid, p.name)}<i class="dot ${k}"></i></span>
+  const row = (p, k) => `<li data-uid="${esc(p.uid)}" class="${k === 'off' ? 'off' : ''}"><span class="pav">${avatar(p.uid, p.name)}<i class="dot ${k}"></i></span>
     <span class="rt"><b>${esc(p.name)}<small>${esc(p.type || '')}</small></b><span class="st ${k}">${LABEL[k] || lastSeen(pres[p.uid])}</span></span>
     <button class="chatgo" type="button">대화</button></li>`;
   $('plist').innerHTML = !others.length
@@ -701,7 +701,7 @@ async function openPick(mode){
 function drawPeople(){
   const q = $('pQ').value.trim(), skip = new Set(pickMode === 'invite' ? cur.members : [me]);
   const list = staff.filter(p => !skip.has(p.uid) && (!q || p.name.includes(q)));
-  $('people').innerHTML = list.length ? list.map(p => `<li><label><input type="checkbox" value="${p.uid}">${avatar(p.uid, p.name)}<b>${esc(p.name)}</b><small>${esc(p.type)}</small></label></li>`).join('')
+  $('people').innerHTML = list.length ? list.map(p => `<li><label><input type="checkbox" value="${esc(p.uid)}">${avatar(p.uid, p.name)}<b>${esc(p.name)}</b><small>${esc(p.type)}</small></label></li>`).join('')
     : `<li class="empty">${staff.length <= 1 ? '아직 대화할 선생님이 없어요.<br>회원 관리에서 선생님을 승인하면 여기에 나와요.' : '찾는 사람이 없어요'}</li>`;
   pickChanged();
 }

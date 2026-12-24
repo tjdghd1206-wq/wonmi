@@ -297,8 +297,8 @@
 
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, ADMIN_TYPES, STATUS_LABEL, GRADES, serverTimestamp,
-         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=8';
-import { storageUsage, QUOTA, fmtSize, roleOf, backfillBlobOwners } from './board.js?v=17';
+         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=9';
+import { storageUsage, QUOTA, fmtSize, roleOf, backfillBlobOwners } from './board.js?v=18';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -801,7 +801,7 @@ async function loadUsage(){
 showView(location.hash.slice(1));   // 처음 열 때 #kids 면 아동 관리로
 
 </script>
-<script type="module" src="chatdock.js?v=13"></script>
-<script type="module" src="profile.js?v=7"></script>
+<script type="module" src="chatdock.js?v=14"></script>
+<script type="module" src="profile.js?v=8"></script>
 </body>
 </html>

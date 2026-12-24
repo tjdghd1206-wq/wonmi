@@ -2,7 +2,7 @@
 // 사진·파일은 Firebase 데이터베이스(Firestore)에 원래 파일 형태(바이트)로 잘게 나눠 저장해요. (카드 등록 없는 무료 요금제용)
 // 누가 무엇을 볼 수 있는지는 보안 규칙(firestore.rules)이 지켜요.
 
-import { auth, db } from './fb.js?v=8';
+import { auth, db } from './fb.js?v=9';
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
   query, orderBy, limit, startAfter, serverTimestamp, Bytes, getCountFromServer, increment
@@ -46,7 +46,7 @@ export async function countPosts(board){
   const s = await getCountFromServer(collection(db, BOARDS[board].col));
   return s.data().count;
 }
-// 조회수: 공개 게시판만, 같은 브라우저에서 하루 한 번만 1 올려요 (보안 규칙도 '1 올리기'만 허락해요)
+// 조회수: 공개 게시판만, 같은 브라우저에서 하루 한 번만 1 올려요 (보안 규칙도 승인된 회원의 '1 올리기'만 허락해요)
 export async function bumpView(board, id){
   if(!BOARDS[board].public) return false;
   const key = `wonmi:view:${board}:${id}`, today = new Date().toISOString().slice(0, 10);
@@ -181,6 +181,8 @@ export async function storageUsage(){
 
 /* ---------- 표시용 도구 ---------- */
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+/* 목록용 작은 사진: 진짜 사진 데이터일 때만 써요 (다른 글자가 섞여 있으면 빈 칸) */
+export const safeCover = c => typeof c === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(c) ? c : '';
 export function fmtDate(ts, withTime){
   const d = ts && ts.toDate ? ts.toDate() : (ts ? new Date(ts) : new Date());
   const p = n => String(n).padStart(2, '0');
@@ -188,6 +190,7 @@ export function fmtDate(ts, withTime){
 }
 export const isNew = ts => ts && ts.toDate && (Date.now() - ts.toDate().getTime()) < 3 * 86400000;
 export function fmtSize(b){
+  b = Number(b) || 0;   // 저장된 값이 숫자가 아니어도 화면에 그대로 들어가지 않게
   return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : b >= 1024 ? Math.round(b / 1024) + 'KB' : b + 'B';
 }
 export function fileIcon(name){

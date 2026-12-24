@@ -53,9 +53,10 @@ service cloud.firestore {
         && request.resource.data.authorUid == resource.data.authorUid
         && (resource.data.authorUid == request.auth.uid || isAdmin());
     }
-    // 조회수: 로그인 안 한 사람도 views 를 정확히 1만 올릴 수 있어요 (다른 칸은 못 바꿔요)
+    // 조회수: 승인된 회원만 views 를 정확히 1만 올릴 수 있어요 (다른 칸은 못 바꿔요)
     function viewBump() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+      return isApproved()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
         && request.resource.data.views == resource.data.get('views', 0) + 1;
     }
     function canDeletePost() {
@@ -260,8 +261,10 @@ service cloud.firestore {
     // 가입한 전화번호 표시 (전화번호 하나에 계정 하나). 이미 있는 번호는 덮어쓸 수 없어요.
     match /phones/{p} {
       allow read: if isAdmin();
+      // 본인 가입 신청서(users)에 적힌 번호와 같아야 해요 (번호만 따로 맡아 둘 수 없어요)
       allow create: if (signedIn() && p.matches('01[0-9]{8,9}')
-          && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone == p)
         || isAdmin();
       allow update: if isAdmin();
       // 지우기: 관리자, 또는 회원 탈퇴할 때 본인 번호 표시
@@ -309,7 +312,14 @@ service cloud.firestore {
             && request.resource.data.name is string
             && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20);
 
-      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);   // 관리자, 또는 회원 탈퇴
+      // 지우기: 관리자, 또는 회원 탈퇴 (탈퇴할 때는 본인 전화번호 표시도 함께 지워야 해요)
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid && phoneReleased());
+    }
+    function phoneReleased() {
+      let p = resource.data.get('phone', '');
+      return p == ''
+        || !existsAfter(/databases/$(database)/documents/phones/$(p))
+        || getAfter(/databases/$(database)/documents/phones/$(p)).data.uid != request.auth.uid;
     }
   }
 }

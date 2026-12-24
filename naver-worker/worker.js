@@ -113,6 +113,19 @@ async function adminAction(sa, body) {
   }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw fail(d.error?.message || 'auth_error', 400); return d; });
 
   const uid = String(body.uid || '');
+
+  // 3) 최고 관리자 계정 보호: 비밀번호·아이디는 본인만 바꾸고, 다른 관리자는 손댈 수 없어요
+  const ownerEmails = emails.map(e => String(e || '').toLowerCase());
+  const isOwnerEmail = e => ownerEmails.includes(String(e || '').trim().toLowerCase());
+  if (['delete', 'setLoginId', 'label', 'setPassword'].includes(body.op) && uid) {
+    if (!ownerEmails.length) throw fail('owner_check_failed', 503);   // 최고 관리자 목록을 못 읽었으면 바꾸지 않아요
+    const target = (await idt(':lookup', { localId: [uid] })).users?.[0];
+    const self = owner && uid === lu.localId;
+    if (target && isOwnerEmail(target.email) && !self) throw fail('owner_protected', 403);
+    // 다른 계정에 최고 관리자의 이메일을 붙이는 것도 막아요
+    if (((body.op === 'setLoginId' && isOwnerEmail(body.loginId)) || (body.op === 'label' && isOwnerEmail(body.email))) && !self) throw fail('owner_protected', 403);
+  }
+
   switch (body.op) {
     case 'list': {   // 로그인 계정 목록 (가입 정보가 없는 계정을 찾을 때)
       const d = await idt(':batchGet?maxResults=1000');
