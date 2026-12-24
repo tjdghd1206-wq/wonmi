@@ -24,6 +24,12 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.type in ['센터장', '선생님']);
     }
 
+    // 최고 관리자의 회원 정보 보호: 이메일이 config/admins 목록에 있는 회원은 본인(과 최고 관리자)만 바꾸거나 지울 수 있어요
+    function ownerEmail(e) { return e in get(/databases/$(database)/documents/config/admins).data.emails; }
+    function canManageMember(uid) {
+      return isAdmin() && (request.auth.uid == uid || !ownerEmail(resource.data.get('email', '')) || isOwner());
+    }
+
     function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
 
@@ -283,6 +289,8 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
         && request.resource.data.email is string && request.resource.data.email.size() <= 100
+        // 최고 관리자의 이메일은 그 이메일로 로그인한 사람만 적을 수 있어요
+        && (!ownerEmail(request.resource.data.email) || request.auth.token.get('email', '') == request.resource.data.email)
         && (
           // 아이디 가입: 로그인 주소가 '아이디@id.wonmi-center.firebaseapp.com' 이어야 해요
           (request.resource.data.via == 'id' && request.resource.data.loginId is string
@@ -306,14 +314,16 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
 
       // 본인은 이름만 바꿀 수 있어요. 회원 구분·승인 상태는 관리자만.
-      allow update: if isAdmin()
+      // (다른 회원에게 최고 관리자의 이메일을 붙이는 것도 막아요)
+      allow update: if (canManageMember(uid)
+            && (!ownerEmail(request.resource.data.get('email', '')) || ownerEmail(resource.data.get('email', ''))))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
             && request.resource.data.name is string
             && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20);
 
       // 지우기: 관리자, 또는 회원 탈퇴 (탈퇴할 때는 본인 전화번호 표시도 함께 지워야 해요)
-      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid && phoneReleased());
+      allow delete: if canManageMember(uid) || (signedIn() && request.auth.uid == uid && phoneReleased());
     }
     function phoneReleased() {
       let p = resource.data.get('phone', '');

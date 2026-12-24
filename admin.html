@@ -342,7 +342,10 @@ $('gLogout').onclick = () => logOut();
 $('gVerify').onclick = async () => { try{ await resendVerify(); toast('인증 메일을 보냈어요') }catch(err){ toast(errMsg(err)) } };
 
 async function load(){
-  try{ rows = await listMembers(); render(); fillNaverEmails() }
+  try{
+    const [list, adm] = await Promise.all([listMembers(), getDoc(doc(db, 'config', 'admins'))]);
+    rows = list; ownerEmails = adm.data()?.emails || []; render(); fillNaverEmails();
+  }
   catch(err){ $('list').innerHTML = `<tr><td colspan="6" class="empty">${esc(errMsg(err))}</td></tr>` }
 }
 /* 네이버 회원인데 이메일이 비어 있으면: 네이버 로그인 계정에 적힌 이메일(연결 서버가 네이버에서 받아 적어 둔 것)로 채워요 */
@@ -468,19 +471,22 @@ function loginLabel(r){
   if(r.via === 'id' || r.loginId) return `<span class="ln">${esc(r.loginId)}</span>`;
   return `<span class="ln">${esc(r.email)}</span>`;
 }
+/* 최고 관리자는 본인만 바꿀 수 있어요 (보안 규칙과 연결 서버도 막아요) */
+let ownerEmails = [];
+const locked = r => ownerEmails.includes(r.email) && r.uid !== auth.currentUser.uid;
 /* 회원 구분 고르기: 아직 안 정했으면 가입할 때 고른 구분(어떤 분이세요?)을 미리 골라 둬요 */
 const suggestOf = r => !r.type && TYPES.includes(r.wish) ? r.wish : '';
 function typeSelect(r){
   const sug = suggestOf(r), cur = r.type || sug;
-  return `<select class="in${r.type ? '' : sug ? ' sug' : ' need'}" data-type="${r.uid}"${sug ? ' title="가입할 때 고른 구분이에요. 맞으면 승인만 누르세요"' : ''}>`
+  return `<select class="in${r.type ? '' : sug ? ' sug' : ' need'}" data-type="${r.uid}"${locked(r) ? ' disabled' : ''}${sug ? ' title="가입할 때 고른 구분이에요. 맞으면 승인만 누르세요"' : ''}>`
     + (cur ? '' : '<option value="" selected>— 구분 선택 —</option>')
     + TYPES.map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}>${x}${x === sug ? ' (본인 선택)' : ''}</option>`).join('') + '</select>';
 }
-/* 홈페이지 관리 권한: 센터장·선생님에게만 줄 수 있어요. 내 권한은 다른 관리자가 바꿔요 (실수로 잠기지 않게) */
+/* 홈페이지 관리 권한: 센터장·선생님에게만 줄 수 있어요. 내 권한과 최고 관리자의 권한은 못 바꿔요 (실수로 잠기지 않게) */
 function adminBox(r){
   if(!ADMIN_TYPES.includes(r.type)) return '';
-  const mine = r.uid === auth.currentUser.uid;
-  return `<label class="adm${r.admin ? ' on' : ''}"${mine ? ' title="내 권한은 다른 관리자가 바꿀 수 있어요"' : ''}><input type="checkbox" data-adm="${r.uid}"${r.admin ? ' checked' : ''}${mine ? ' disabled' : ''}> 홈페이지 관리</label>`;
+  const mine = r.uid === auth.currentUser.uid, lock = locked(r);
+  return `<label class="adm${r.admin ? ' on' : ''}"${mine ? ' title="내 권한은 여기서 바꿀 수 없어요"' : lock ? ' title="최고 관리자의 권한은 바꿀 수 없어요"' : ''}><input type="checkbox" data-adm="${r.uid}"${r.admin ? ' checked' : ''}${mine || lock ? ' disabled' : ''}> 홈페이지 관리</label>`;
 }
 /* 자녀: 아동 명단과 이어진 아이들, 아직 안 이었으면 가입 때 적은 이름 */
 const kidName = id => (kids.find(k => k.id === id) || {}).name;
@@ -505,11 +511,11 @@ function render(){
       <td>${typeSelect(r)}${adminBox(r)}</td>
       <td><span class="st ${r.status}">${STATUS_LABEL[r.status] || r.status}</span></td>
       <td class="em">${fmtDate(r.createdAt)}</td>
-      <td><div class="acts">
+      <td><div class="acts">${locked(r) ? '<span class="em">최고 관리자</span>' : `
         ${r.status !== 'approved' ? `<button class="btn ok" data-ok="${r.uid}">승인</button>` : ''}
         ${r.status === 'pending' ? `<button class="btn no" data-no="${r.uid}">거절</button>` : ''}
         <button class="btn ed" data-ed="${r.uid}">수정</button>
-        <button class="btn del" data-del="${r.uid}">삭제</button>
+        <button class="btn del" data-del="${r.uid}">삭제</button>`}
       </div></td>
     </tr>`).join('')
     : `<tr><td colspan="6" class="empty">${filter === 'pending' ? '승인을 기다리는 회원이 없어요' : '해당하는 회원이 없어요'}</td></tr>`;
