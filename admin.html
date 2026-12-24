@@ -474,15 +474,15 @@ function loginLabel(r){
 /* 최고 관리자는 본인만 바꿀 수 있어요 (보안 규칙과 연결 서버도 막아요) */
 let ownerEmails = [];
 const locked = r => ownerEmails.includes(r.email) && r.uid !== auth.currentUser.uid;
-/* 센터장 구분은 최고 관리자만 줄 수 있어요: 다른 관리자에게는 선택지가 안 보여요 (보안 규칙도 막아요) */
+/* 센터장 구분은 최고 관리자만 줄 수 있어요: 다른 관리자에게는 선택지가 안 보여요. 센터장은 한 명만이라, 이미 있으면 그분 구분을 먼저 바꿔야 해요 (보안 규칙도 막아요) */
 const amTop = () => { const u = auth.currentUser; return (u.emailVerified && ownerEmails.includes((u.email || '').toLowerCase())) || ownerEmails.includes(rows.find(r => r.uid === u.uid)?.email) };
 /* 회원 구분 고르기: 아직 안 정했으면 가입할 때 고른 구분(어떤 분이세요?)을 미리 골라 둬요 */
 const suggestOf = r => !r.type && TYPES.includes(r.wish) ? r.wish : '';
 function typeSelect(r){
-  const sug = suggestOf(r), cur = r.type || sug, top = amTop();
+  const sug = suggestOf(r), cur = r.type || sug, top = amTop(), boss = rows.find(x => x.type === '센터장' && x.uid !== r.uid);
   return `<select class="in${r.type ? '' : sug ? ' sug' : ' need'}" data-type="${r.uid}"${locked(r) ? ' disabled' : ''}${sug ? ' title="가입할 때 고른 구분이에요. 맞으면 승인만 누르세요"' : ''}>`
     + (cur ? '' : '<option value="" selected>— 구분 선택 —</option>')
-    + TYPES.filter(x => x !== '센터장' || x === cur || top).map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}>${x}${x === sug ? ' (본인 선택)' : ''}</option>`).join('') + '</select>';
+    + TYPES.filter(x => x !== '센터장' || x === cur || top).map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}${x === '센터장' && x !== cur && boss ? ' disabled' : ''}>${x}${x === sug ? ' (본인 선택)' : ''}${x === '센터장' && x !== cur && boss ? ` (지금 ${esc(boss.name)}님)` : ''}</option>`).join('') + '</select>';
 }
 /* 홈페이지 관리 권한: 센터장·선생님에게만 줄 수 있어요. 내 권한과 최고 관리자의 권한은 못 바꿔요 (실수로 잠기지 않게) */
 function adminBox(r){
@@ -641,7 +641,12 @@ $('list').addEventListener('change', async e => {
   if(!s.value) return;
   if(r.uid === auth.currentUser.uid && r.admin && !ADMIN_TYPES.includes(s.value)){ s.value = r.type; return toast('내 구분을 바꾸면 관리 권한이 없어져요. 다른 관리자에게 부탁해 주세요') }
   const data = { type: s.value }; if(r.admin && !ADMIN_TYPES.includes(s.value)) data.admin = false;
-  try{ await setMember(r.uid, data); Object.assign(r, data); s.classList.remove('need', 'sug'); render(); toast(r.status === 'approved' ? `${r.name}님을 ${s.value}(으)로 바꿨어요` : `${r.name}님 구분: ${s.value} · 이제 승인을 눌러 주세요`) }
+  try{
+    if(s.value === '센터장' && r.type !== '센터장'){   // 한 명만: 누가 센터장인지도 함께 적어요
+      const bt = writeBatch(db);
+      bt.update(doc(db, 'users', r.uid), data); bt.set(doc(db, 'config', 'director'), { uid: r.uid }); await bt.commit();
+    }else await setMember(r.uid, data);
+    Object.assign(r, data); s.classList.remove('need', 'sug'); render(); toast(r.status === 'approved' ? `${r.name}님을 ${s.value}(으)로 바꿨어요` : `${r.name}님 구분: ${s.value} · 이제 승인을 눌러 주세요`) }
   catch(err){ toast(errMsg(err)); s.value = r.type }
 });
 /* ---------- 아동 명단 ---------- */

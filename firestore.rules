@@ -32,9 +32,16 @@ service cloud.firestore {
 
     // 최고 관리자인지: isOwner 이거나, 네이버로 로그인해도 회원 정보의 이메일이 목록에 있는 관리자
     function isTopAdmin() { return isOwner() || (isAdmin() && ownerEmail(myProfile().get('email', ''))); }
-    // 센터장 구분은 최고 관리자만 새로 줄 수 있어요 (이미 센터장인 회원의 다른 정보는 관리자도 고칠 수 있어요)
-    function directorOk() {
-      return request.resource.data.get('type', '') != '센터장' || resource.data.get('type', '') == '센터장' || isTopAdmin();
+    // 센터장 구분은 최고 관리자만, 한 명에게만 줄 수 있어요: config/director 에 누가 센터장인지 함께 적어야 해요
+    // (이미 센터장인 회원의 다른 정보는 관리자도 고칠 수 있어요)
+    function directorOk(uid) {
+      return request.resource.data.get('type', '') != '센터장' || resource.data.get('type', '') == '센터장'
+        || (isTopAdmin() && getAfter(/databases/$(database)/documents/config/director).data.uid == uid);
+    }
+    // 자리가 비었는지: 적혀 있던 회원이 없어졌거나 이제 센터장이 아닐 때
+    function directorLeft(uid) {
+      return !existsAfter(/databases/$(database)/documents/users/$(uid))
+        || getAfter(/databases/$(database)/documents/users/$(uid)).data.get('type', '') != '센터장';
     }
 
     function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
@@ -265,6 +272,14 @@ service cloud.firestore {
     }
 
     // 관리자 목록: 관리자만 읽을 수 있고, 수정은 Firebase 콘솔에서만
+    // 지금 센터장이 누구인지 (한 명만): 앞 센터장이 자리에서 내려온 뒤에만 다른 회원으로 바꿀 수 있어요
+    match /config/director {
+      allow read: if isAdmin();
+      allow create, update: if isTopAdmin()
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid is string
+        && getAfter(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.type == '센터장'
+        && (resource == null || resource.data.uid == request.resource.data.uid || directorLeft(resource.data.uid));
+    }
     match /config/admins {
       allow read: if isAdmin();
       allow write: if false;
@@ -322,7 +337,7 @@ service cloud.firestore {
 
       // 본인은 이름만 바꿀 수 있어요. 회원 구분·승인 상태는 관리자만.
       // (다른 회원에게 최고 관리자의 이메일을 붙이는 것도 막아요)
-      allow update: if (canManageMember(uid) && directorOk()
+      allow update: if (canManageMember(uid) && directorOk(uid)
             && (!ownerEmail(request.resource.data.get('email', '')) || ownerEmail(resource.data.get('email', ''))))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
