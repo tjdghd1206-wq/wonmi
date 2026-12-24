@@ -474,13 +474,15 @@ function loginLabel(r){
 /* 최고 관리자는 본인만 바꿀 수 있어요 (보안 규칙과 연결 서버도 막아요) */
 let ownerEmails = [];
 const locked = r => ownerEmails.includes(r.email) && r.uid !== auth.currentUser.uid;
+/* 센터장 구분은 최고 관리자만 줄 수 있어요 (보안 규칙도 막아요) */
+const amTop = () => { const u = auth.currentUser; return (u.emailVerified && ownerEmails.includes((u.email || '').toLowerCase())) || ownerEmails.includes(rows.find(r => r.uid === u.uid)?.email) };
 /* 회원 구분 고르기: 아직 안 정했으면 가입할 때 고른 구분(어떤 분이세요?)을 미리 골라 둬요 */
 const suggestOf = r => !r.type && TYPES.includes(r.wish) ? r.wish : '';
 function typeSelect(r){
-  const sug = suggestOf(r), cur = r.type || sug;
+  const sug = suggestOf(r), cur = r.type || sug, top = amTop();
   return `<select class="in${r.type ? '' : sug ? ' sug' : ' need'}" data-type="${r.uid}"${locked(r) ? ' disabled' : ''}${sug ? ' title="가입할 때 고른 구분이에요. 맞으면 승인만 누르세요"' : ''}>`
     + (cur ? '' : '<option value="" selected>— 구분 선택 —</option>')
-    + TYPES.map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}>${x}${x === sug ? ' (본인 선택)' : ''}</option>`).join('') + '</select>';
+    + TYPES.map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}${x === '센터장' && x !== cur && !top ? ' disabled' : ''}>${x}${x === sug ? ' (본인 선택)' : ''}${x === '센터장' && x !== cur && !top ? ' (최고 관리자만)' : ''}</option>`).join('') + '</select>';
 }
 /* 홈페이지 관리 권한: 센터장·선생님에게만 줄 수 있어요. 내 권한과 최고 관리자의 권한은 못 바꿔요 (실수로 잠기지 않게) */
 function adminBox(r){

@@ -30,6 +30,13 @@ service cloud.firestore {
       return isAdmin() && (request.auth.uid == uid || !ownerEmail(resource.data.get('email', '')) || isOwner());
     }
 
+    // 최고 관리자인지: isOwner 이거나, 네이버로 로그인해도 회원 정보의 이메일이 목록에 있는 관리자
+    function isTopAdmin() { return isOwner() || (isAdmin() && ownerEmail(myProfile().get('email', ''))); }
+    // 센터장 구분은 최고 관리자만 새로 줄 수 있어요 (이미 센터장인 회원의 다른 정보는 관리자도 고칠 수 있어요)
+    function directorOk() {
+      return request.resource.data.get('type', '') != '센터장' || resource.data.get('type', '') == '센터장' || isTopAdmin();
+    }
+
     function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
 
@@ -315,7 +322,7 @@ service cloud.firestore {
 
       // 본인은 이름만 바꿀 수 있어요. 회원 구분·승인 상태는 관리자만.
       // (다른 회원에게 최고 관리자의 이메일을 붙이는 것도 막아요)
-      allow update: if (canManageMember(uid)
+      allow update: if (canManageMember(uid) && directorOk()
             && (!ownerEmail(request.resource.data.get('email', '')) || ownerEmail(resource.data.get('email', ''))))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
