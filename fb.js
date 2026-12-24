@@ -36,9 +36,11 @@ export const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','
 export function watchMember(cb){
   return onAuthStateChanged(auth, async user => {
     if(!user) return cb(null, null, false);
-    let profile = null, admin = false;
-    try{ const s = await getDoc(doc(db, 'users', user.uid)); profile = s.exists() ? s.data() : null }catch(e){ console.warn(e) }
-    admin = await isAdmin();
+    // 회원 정보와 관리자 확인을 동시에 (차례로 하면 그만큼 늦어져요)
+    const [profile, admin] = await Promise.all([
+      getDoc(doc(db, 'users', user.uid)).then(s => s.exists() ? s.data() : null).catch(e => { console.warn(e); return null }),
+      isAdmin()
+    ]);
     cb(user, profile, admin);
   });
 }
@@ -98,10 +100,22 @@ export const NAVER_CLIENT_ID  = '8vnbPe4VqrHnyN6fo2Yn';   // 공개돼도 되는
 export const NAVER_WORKER_URL = 'https://wonmi-naver.tjdghd1206.workers.dev/';
 export const naverReady = () => !!NAVER_WORKER_URL;
 
+/* 로그인 요청 번호: 네이버에서 다른 탭으로 돌아와도 맞춰 볼 수 있게 이 브라우저에 10분 동안만 적어 둬요 (한 번 쓰면 지워요) */
+const ST_KEY = 'wm_naver_states', ST_MS = 10 * 60000;
+function readStates(){
+  try{ return JSON.parse(localStorage.getItem(ST_KEY) || '[]').filter(x => x && typeof x.s === 'string' && Date.now() - x.t < ST_MS && x.t <= Date.now()) }catch(e){ return [] }
+}
+function saveStates(a){ try{ a.length ? localStorage.setItem(ST_KEY, JSON.stringify(a.slice(-5))) : localStorage.removeItem(ST_KEY) }catch(e){} }
+function useState(s){
+  const a = readStates(), ok = !!s && a.some(x => x.s === s);
+  saveStates(a.filter(x => x.s !== s));
+  return ok;
+}
+
 /* 네이버 로그인 화면으로 이동 */
 export function naverStart(){
   const state = crypto.getRandomValues(new Uint32Array(4)).join('-');
-  sessionStorage.setItem('wm_naver_state', state);
+  saveStates([...readStates(), { s: state, t: Date.now() }]);
   const cb = location.origin + location.pathname.replace(/\/[^/]*$/, '/index.html');
   // 교환권(code) 방식: 네이버가 한 번용 교환권만 주고, 연결 서버가 우리 Client Secret으로 바꿔요 (토큰이 주소창에 남지 않아요)
   location.href = 'https://nid.naver.com/oauth2.0/authorize?response_type=code'
@@ -115,17 +129,14 @@ export async function naverFinish(){
   const h = new URLSearchParams(location.search);
   if(!h.has('code') && !h.has('error')) return null;
   history.replaceState(null, '', location.pathname + location.hash);   // 주소창의 교환권 지우기
-  const saved = sessionStorage.getItem('wm_naver_state'); sessionStorage.removeItem('wm_naver_state');
+  const okState = useState(h.get('state'));
   if(h.has('error')) return { error: h.get('error') === 'access_denied' ? '네이버 로그인을 취소했어요.' : '네이버 로그인에 실패했어요.' };
-  if(!saved || saved !== h.get('state')) return { error: '로그인 요청이 맞지 않아요. 다시 시도해 주세요.' };
+  if(!okState) return { error: '로그인을 시작한 지 오래됐거나 다른 브라우저에서 돌아왔어요. 다시 시도해 주세요.' };
   try{
     const r = await fetch(NAVER_WORKER_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ code: h.get('code'), state: h.get('state') }) });
     const d = await r.json();
     if(!r.ok || !d.token) return { error: '네이버 회원 확인에 실패했어요. 잠시 후 다시 시도해 주세요.' };
     const cred = await signInWithCustomToken(auth, d.token);
-    // 네이버 이메일(보통 아이디@naver.com)을 계정에 기억해 두고, 화면에 아이디로 보여 줘요
-    const keep = d.email || d.name || '';
-    if(keep && cred.user.displayName !== keep){ try{ await updateProfile(cred.user, { displayName: keep }) }catch(e){} }
     const s = await getDoc(doc(db, 'users', cred.user.uid));
     return { uid: cred.user.uid, name: d.name, email: d.email, isNew: !s.exists() };
   }catch(e){ return { error: '네이버 로그인 중 문제가 생겼어요. (' + (e.code || e.message) + ')' } }
@@ -139,7 +150,7 @@ export async function naverJoin(info){
 export const isNaverUser = () => !!auth.currentUser && auth.currentUser.uid.startsWith('naver_');
 /* 네이버 아이디: 네이버 이메일(아이디@naver.com)에서 앞부분. 다른 이메일이면 그대로 */
 export function naverIdOf(profile){
-  const e = (profile && profile.email) || (auth.currentUser && auth.currentUser.displayName) || '';
+  const e = (profile && profile.email) || (auth.currentUser && (auth.currentUser.email || auth.currentUser.displayName)) || '';
   return /@naver\.com$/i.test(e) ? e.split('@')[0] : e;
 }
 

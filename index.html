@@ -643,12 +643,25 @@
     .diary .yy{display:none}
   }
   /* 새로고침 직후 로그인 상태를 확인하는 동안(보통 1초 안) 로그인·계정 자리를 비워 둬요: 로그인 버튼이 잠깐 보였다 사라지지 않게 */
-  .auth-wait [data-auth]{visibility:hidden}
+  .auth-wait [data-auth],.nv-busy [data-auth]{visibility:hidden}
+  /* 네이버에서 돌아와 로그인을 마무리하는 동안 */
+  .nvwait{display:none;position:fixed;inset:0;z-index:400;background:rgba(255,246,245,.82);align-items:center;justify-content:center;padding:20px}
+  .nv-busy .nvwait{display:flex}
+  .nvwait div{background:#fff;border:1px solid #EFE3E0;border-radius:12px;padding:26px 34px;text-align:center;font-weight:700;color:#3A3236}
+  .nvwait i{display:block;width:28px;height:28px;margin:0 auto 14px;border:3px solid #EFE3E0;border-top-color:#03C75A;border-radius:50%;animation:nvspin .8s linear infinite}
+  .nvwait small{display:block;margin-top:6px;font-weight:400;color:#8A7F84}
+  @keyframes nvspin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ .nvwait i{animation-duration:3s} }
 </style>
-<script>setTimeout(() => document.documentElement.classList.remove("auth-wait"), 4000)</script>
+<script>setTimeout(() => document.documentElement.classList.remove("auth-wait"), 4000);
+if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("nv-busy"); setTimeout(() => document.documentElement.classList.remove("nv-busy"), 15000) }</script>
+<link rel="preconnect" href="https://wonmi-naver.tjdghd1206.workers.dev" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="stylesheet" href="theme.css?v=7">
 </head>
 <body>
+<div class="nvwait" role="status"><div><i aria-hidden="true"></i>네이버 로그인 중이에요…<small>잠시만 기다려 주세요</small></div></div>
 
 <div class="ubar"><div class="wrap"><span><span class="uh">학기 중 평일 13:00 ~ 19:00 · 방학 중 평일 09:00 ~ 19:00 · </span>상담 <a href="tel:0326148439">032-614-8439</a></span><span class="ubar-r"><a class="uloc" href="center.html#location">오시는 길</a><span data-auth="out" class="uauth"><a href="#" onclick="openSignup();return false">회원가입</a><a href="#" onclick="openAuth();return false">로그인</a></span><div class="hdd hide" data-auth="in">
         <button class="mebtn" onclick="ddToggle(this)" aria-haspopup="true" aria-expanded="false" aria-label="내 계정"><span class="uinit"></span><span class="car" aria-hidden="true">▾</span></button>
@@ -893,9 +906,9 @@ function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' 
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin,
-         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=9';
-import { listPosts, downloadBlob, esc as bEsc, safeCover, fmtDate as bDate, isNew as bNew } from './board.js?v=18';
-import { db } from './fb.js?v=9';
+         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=10';
+import { listPosts, downloadBlob, esc as bEsc, safeCover, fmtDate as bDate, isNew as bNew } from './board.js?v=19';
+import { db } from './fb.js?v=10';
 import { doc as fsDoc, getDoc as fsGet } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 /* 그림일기: 대문 사진 3장 + 사진마다 한 줄 글. 관리자 페이지에서 바꾼 게 있으면 그걸로, 없으면 기본 그림 */
@@ -1083,6 +1096,7 @@ function renderAuth(){
 }
 /* ---------- 네이버 로그인 · 가입 ---------- */
 let naverInfo = null, naverBusy = false, signingUp = false;
+let memberReady, memberShown = new Promise(ok => { memberReady = ok });
 document.querySelectorAll('.nv-only').forEach(el => el.classList.toggle('hide', !naverReady()));
 function naverGo(){
   if(!/^https?:$/.test(location.protocol)) return msg('nMsg', '네이버 로그인은 웹 주소로 연 페이지에서만 작동해요.');
@@ -1120,7 +1134,10 @@ async function doJoin(e){
 }
 if(naverReady()){
   naverBusy = /[?&](code|error)=/.test(location.search);
-  naverFinish().then(r => {
+  naverFinish().then(async r => {
+    // 로그인됐으면 이름이 화면에 나온 뒤에 안내를 걷어요
+    if(r && !r.error) await Promise.race([memberShown, new Promise(ok => setTimeout(ok, 3000))]);
+    document.documentElement.classList.remove('nv-busy');
     naverBusy = false;
     if(!r) return;
     if(r.error){ openM('fSignup'); msg('nMsg', r.error); return }
@@ -1132,7 +1149,7 @@ if(naverReady()){
 
 let wantMe = new URLSearchParams(location.search).has('me');
 watchMember((user, profile, admin) => {
-  me = { user, profile, admin }; renderAuth(); loadHomeGallery((!!profile && profile.status === 'approved') || admin);
+  me = { user, profile, admin }; renderAuth(); if(user) memberReady(); loadHomeGallery((!!profile && profile.status === 'approved') || admin);
   // 다른 페이지 프로필 메뉴의 '내 정보'에서 왔을 때 (index.html?me=1)
   if(wantMe){ location.replace('me.html'); return }   // 예전 주소(index.html?me=1)로 오면 내 정보 페이지로
   // 로그인은 됐는데 회원 정보가 없는 경우: 네이버 첫 가입, 또는 이메일 가입 중 저장이 끝나지 않은 계정
@@ -1255,9 +1272,9 @@ document.querySelector('.feed-tabs').addEventListener('click', e => {
 loadPublic();
 if(new URLSearchParams(location.search).has('login')){ history.replaceState(null, '', location.pathname); openM('fLogin') }
 </script>
-<script type="module" src="chatdock.js?v=14"></script>
+<script type="module" src="chatdock.js?v=15"></script>
 <script src="noimgsave.js?v=2"></script>
-<script type="module" src="search.js?v=4"></script>
-<script type="module" src="calendar.js?v=2"></script>
+<script type="module" src="search.js?v=5"></script>
+<script type="module" src="calendar.js?v=3"></script>
 </body>
 </html>

@@ -397,9 +397,9 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, watchMember } from './fb.js?v=9';
+import { auth, watchMember } from './fb.js?v=10';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         countPosts, bumpView, uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, safeCover, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=18';
+         countPosts, bumpView, uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, safeCover, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=19';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -854,9 +854,9 @@ document.querySelectorAll('.dmenu>li>button').forEach(x=>x.onclick=()=>x.parentE
 document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click',()=>drawer(false)));
 addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 </script>
-<script type="module" src="chatdock.js?v=14"></script>
-<script type="module" src="profile.js?v=8"></script>
+<script type="module" src="chatdock.js?v=15"></script>
+<script type="module" src="profile.js?v=9"></script>
 <script src="noimgsave.js?v=2"></script>
-<script type="module" src="search.js?v=4"></script>
+<script type="module" src="search.js?v=5"></script>
 </body>
 </html>

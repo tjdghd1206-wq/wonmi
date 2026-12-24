@@ -40,6 +40,11 @@ export default {
       catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
 
+    // 구글 사용 허가는 네이버 확인을 기다리는 동안 미리 받아 둬요 (한 번 받으면 서버가 기억해서 다시 써요)
+    let sa;
+    try { sa = JSON.parse(env.FIREBASE_SA); } catch { return json({ error: 'not_configured' }, 500); }
+    const warm = body.code ? googleAccessToken(sa).catch(() => {}) : null;
+
     // 0) 네이버 접근 토큰 얻기
     //    새 방식(권장): 홈페이지가 받은 한 번용 교환권(code)을 우리 Client Secret으로 네이버에서 토큰으로 바꿔요.
     //    → 다른 사이트용으로 발급된 토큰은 여기서 쓸 수 없어요.
@@ -68,13 +73,11 @@ export default {
     const nv = p.response;
 
     // 2) Firebase 커스텀 토큰 만들기 (uid = naver_ + 네이버 고유번호)
-    let sa;
-    try { sa = JSON.parse(env.FIREBASE_SA); } catch { return json({ error: 'not_configured' }, 500); }
     const uid = 'naver_' + String(nv.id).replace(/[^A-Za-z0-9_-]/g, '');
     const token = await firebaseCustomToken(sa, uid);
 
     // 3) Firebase 콘솔 '식별자' 칸에 누군지 보이게: 로그인 계정에 네이버 이메일·이름 적기 (실패해도 로그인은 계속)
-    try { await labelNaverUser(sa, uid, (nv.email || '').toLowerCase(), nv.name || nv.nickname || ''); } catch (e) {}
+    try { await warm; await labelNaverUser(sa, uid, (nv.email || '').toLowerCase(), nv.name || nv.nickname || ''); } catch (e) {}
 
     return json({ token, name: nv.name || nv.nickname || '', email: nv.email || '' });
   }
@@ -178,8 +181,15 @@ async function labelNaverUser(sa, uid, email, name) {
   if (!r.ok && /EMAIL_EXISTS|DUPLICATE_EMAIL/.test(r.msg)) await call(op, info);
 }
 
-/* 서비스 계정으로 Google API 사용 허가(액세스 토큰) 받기 */
+/* 서비스 계정으로 Google API 사용 허가(액세스 토큰) 받기: 1시간짜리라 50분 동안은 받은 것을 다시 써요 */
+let tokenCache = null;   // { value, until }
 async function googleAccessToken(sa) {
+  if (tokenCache && Date.now() < tokenCache.until) return tokenCache.value;
+  const value = await newAccessToken(sa);
+  tokenCache = { value, until: Date.now() + 50 * 60000 };
+  return value;
+}
+async function newAccessToken(sa) {
   const now = Math.floor(Date.now() / 1000);
   const jwt = await signJwt(sa, {
     iss: sa.client_email, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
