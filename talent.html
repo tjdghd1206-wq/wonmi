@@ -300,6 +300,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   .lseg button{border:0;background:#fff;padding:10px 14px;font:inherit;font-size:15px;font-weight:700;color:var(--muted);cursor:pointer}
   .lseg button + button{border-left:1px solid #DDD0CC}
   .lseg button[aria-pressed=true]{background:#FFF6F5;color:#D9414E}
+  #reasons .in.bad{border-color:#D9414E;background:#FFF6F5}
   .askb{display:flex;gap:10px;margin-top:20px} .askb .btn{flex:1}
   .item .pr,.money{color:#D9414E}
   .item{text-align:center}
@@ -473,6 +474,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
         <h3>자주 쓰는 사유</h3>
         <p class="help">아동 카드나 한꺼번에 적용할 때 고를 수 있는 항목이에요. 차감은 음수(-)로 적어요.</p>
         <ul class="reasons" id="reasons"></ul>
+        <div class="err" id="rsErr" role="alert" style="margin:6px 0 0"></div>
         <button class="btn btn-l" onclick="addReason()" style="margin-top:8px">+ 사유 추가</button>
         <button class="btn btn-p" onclick="saveReasons()" style="margin-top:8px">저장</button>
       </div>
@@ -886,6 +888,7 @@ function openItemForm(id){
 $('itemForm').onsubmit = async e => {
   e.preventDefault();
   if(ifMode === 'p' && !ifPic) return $('ifErr').textContent = '사진을 골라 주세요. 사진이 없으면 이모지를 골라도 돼요.';
+  if(!$('ifName').value.trim()){ $('ifErr').textContent = '상품 이름을 적어 주세요.'; return $('ifName').focus() }
   const id = editItem, src = ifMode === 'p' ? ifPic : '';
   const v = {emoji:$('ifEmoji').value.trim()||'🎁', name:$('ifName').value.trim(), price:Math.max(1,Number($('ifPrice').value))};
   const old = id && D.items.find(x=>x.id===id), oldPic = old?.pic || '';
@@ -985,11 +988,21 @@ $('fKid').onchange = renderLog; $('fMonth').onchange = renderLog;
 /* ====== 설정 ====== */
 let draftReasons = [];
 function renderReasons(){
-  $('reasons').innerHTML = draftReasons.map((r,i)=>`<li><input class="in" value="${esc(r.label)}" oninput="draftReasons[${i}].label=this.value"><input class="in amt" type="number" value="${Number(r.amt) || 0}" oninput="draftReasons[${i}].amt=Number(this.value)"><button class="xbtn" onclick="draftReasons.splice(${i},1);renderReasons()">삭제</button></li>`).join('');
+  $('reasons').innerHTML = draftReasons.map((r,i)=>`<li><input class="in" value="${esc(r.label)}" oninput="draftReasons[${i}].label=this.value"><input class="in amt" type="number" value="${Number(r.amt) || 0}" oninput="draftReasons[${i}].amt=Number(this.value)"><button class="xbtn" onclick="draftReasons.splice(${i},1);renderReasons();$('rsErr').textContent=''">삭제</button></li>`).join('');
 }
-function addReason(){ draftReasons.push({label:'', amt:10}); renderReasons() }
+function addReason(){ draftReasons.push({label:'', amt:10}); renderReasons(); $('reasons').lastElementChild.querySelector('input').focus() }
+$('reasons').addEventListener('input', e => { e.target.classList.remove('bad'); $('rsErr').textContent = '' });
 function saveReasons(){
-  D.reasons = draftReasons.filter(r=>r.label.trim() && r.amt).map(r=>({label:r.label.trim(), amt:r.amt}));
+  // 이름이 비었거나 점수가 0이면 저장하지 않고 어느 칸인지 알려 줘요
+  const i = draftReasons.findIndex(r => !r.label.trim() || !r.amt);
+  $('rsErr').textContent = '';
+  $('reasons').querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
+  if(i >= 0){
+    const noName = !draftReasons[i].label.trim(), box = $('reasons').children[i].querySelectorAll('input')[noName ? 0 : 1];
+    $('rsErr').textContent = noName ? '사유 이름을 적어 주세요. 필요 없는 줄은 삭제를 눌러 주세요.' : `'${draftReasons[i].label.trim()}'의 점수를 0이 아닌 숫자로 적어 주세요.`;
+    $('toast').classList.remove('on'); box.classList.add('bad'); box.focus(); return;
+  }
+  D.reasons = draftReasons.map(r=>({label:r.label.trim(), amt:r.amt}));
   save(); render(); toast('사유를 저장했어요', false);
 }
 function backup(){ download(`달란트백업_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({ ...D, pics: Object.fromEntries(D.items.filter(picOf).map(it => [it.pic, PICS[it.pic]])) }), 'application/json') }
