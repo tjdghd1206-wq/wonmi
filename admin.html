@@ -135,9 +135,13 @@
   .mem .nm b{font-size:16px} .mem .nm{white-space:normal;min-width:72px}
   .mem .lid{white-space:normal;word-break:break-all;min-width:150px}
   .mem .memo{white-space:normal;min-width:120px;max-width:260px;color:var(--muted);font-size:14px}
+  .mem .hinfo{white-space:normal;min-width:120px;max-width:220px} .mem .hinfo b{color:#C22F3C;font-weight:700}
+  .mem .tel{color:inherit;text-decoration:none} .mem .tel:hover{text-decoration:underline}
+  .care{border:1px solid #F2C5C8;border-radius:6px;background:#FFFAF9;padding:12px 14px 14px;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .care legend{color:#D9414E;font-weight:700;font-size:14px;padding:0 6px} .care .in{display:block;width:100%;height:auto;min-height:41px;padding:9px 12px;margin-top:4px} .care .wide{grid-column:1/-1} .care textarea{resize:vertical;font:inherit}
   .mem .none{color:#B5ABAF;font-size:14px}
   @media (max-width:760px){
-    .mem td{padding:5px 4px} .mem .memo{max-width:none} .mem .nm b{font-size:18px}
+    .mem td{padding:5px 4px} .mem .memo,.mem .hinfo{max-width:none} .mem .nm b{font-size:18px}
     .mem td[data-l]{display:flex;gap:12px} .mem td[data-l]::before{content:attr(data-l);flex:0 0 68px;color:var(--muted);font-size:14px}
   }
   @media (max-width:900px){ .hgrid{grid-template-columns:minmax(0,1fr)} }
@@ -282,13 +286,18 @@
         <label class="em">성별<select class="in" id="kfGender" style="width:100%;margin-top:4px"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
         <label class="em">상태<select class="in" id="kfStatus" style="width:100%;margin-top:4px"><option>재원</option><option>퇴소</option></select></label>
       </div>
-      <label class="em" style="display:block;margin-top:12px">메모 (선택 · 200자까지)<input class="in" id="kfMemo" maxlength="200" style="width:100%;margin-top:4px" placeholder="예: 알레르기, 하원 시간 등"></label>
-      <p class="em" style="margin-top:8px">아동 명단은 <b>선생님·관리자</b>가 볼 수 있어요. 등록·수정은 관리자만 할 수 있어요.</p>
+      <fieldset class="care adm"><legend>관리자만 보는 정보</legend>
+        <label class="em">보호자<input class="in" id="kfGuard" maxlength="20" placeholder="예: 어머니"></label>
+        <label class="em">보호자 연락처 (비상 연락처)<input class="in" id="kfPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="010-0000-0000"></label>
+        <label class="em wide">알레르기·건강 주의사항<textarea class="in" id="kfHealth" maxlength="300" rows="2" placeholder="예: 땅콩 알레르기, 먹는 약, 응급 때 할 일"></textarea></label>
+      </fieldset>
+      <label class="em" style="display:block;margin-top:12px">메모 (선택 · 200자까지)<input class="in" id="kfMemo" maxlength="200" style="width:100%;margin-top:4px" placeholder="예: 하원 시간 등"></label>
+      <p class="em" style="margin-top:8px">이름부터 상태까지와 메모는 <b>선생님·관리자</b>가 볼 수 있어요. 건강 정보는 보호자의 별도 동의를 받은 뒤에 적어 주세요.</p>
       <div class="acts" style="margin-top:12px"><button type="button" class="btn del" id="kfCancel">취소</button><button class="btn dk" id="kfSave" style="padding:10px 20px">저장</button></div>
     </form>
     <div class="panel mscroll"><table>
-      <thead><tr><th>이름</th><th>학년</th><th>나이</th><th>성별</th><th>생년월일</th><th>상태</th><th>메모</th><th class="adm"></th></tr></thead>
-      <tbody id="kList"><tr><td colspan="8" class="empty">불러오는 중…</td></tr></tbody>
+      <thead><tr><th>이름</th><th>학년</th><th>나이</th><th>성별</th><th>생년월일</th><th>상태</th><th class="adm">보호자 연락처</th><th class="adm">건강 주의사항</th><th>메모</th><th class="adm"></th></tr></thead>
+      <tbody id="kList"><tr><td colspan="10" class="empty">불러오는 중…</td></tr></tbody>
     </table></div>
   </main>
   <main class="wrap hide" id="membersView">
@@ -427,7 +436,7 @@ function enter(who){   // 들어올 수 있는 계정: 메뉴를 보여 주고 �
 function toast(t){ $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>$('toast').classList.remove('on'), 2500) }
 function gate(text, loggedIn){
   try{ localStorage.removeItem('wm_adm') }catch(e){}
-  $('tFrame')?.remove(); talentHost.dim(false); RO = false; document.body.classList.remove('ro');
+  $('tFrame')?.remove(); talentHost.dim(false); stopCare(); RO = false; document.body.classList.remove('ro');
   $('app').classList.add('hide'); $('gate').classList.remove('hide','loading');
   $('gMsg').innerHTML = text; $('gForm').classList.toggle('hide', loggedIn); $('gOut').classList.toggle('hide', !loggedIn);
 }
@@ -447,7 +456,7 @@ watchMember(async (user, profile, admin) => {
       : `<b>${esc(user.email)}</b><br>관리자는 <b>이메일 인증</b>을 마쳐야 해요.<br>메일함의 인증 링크를 누른 뒤 이 페이지를 새로고침해 주세요.`, true);
   }
   enter('a');
-  load(); loadUsage(); watchKids();
+  load(); loadUsage(); watchKids(); watchCare();
   purgeOldTrash().catch(e => console.warn('휴지통', e)).then(() => { if(location.hash === '#trash') loadTrash() });
   backfillBlobOwners().then(n => { if(n > 0) console.info(`예전 사진·파일 조각 ${n}개에 올린 사람을 적었어요`) }).catch(e => console.warn(e));
 });
@@ -803,6 +812,14 @@ $('list').addEventListener('change', async e => {
 /* ---------- 아동 명단 ---------- */
 let kids = [], kidsUnsub = null, editId = null, kidsErr = '';
 GRADES.forEach(g => { $('kGrade').insertAdjacentHTML('beforeend', `<option>${g}</option>`); $('kfGrade').insertAdjacentHTML('beforeend', `<option>${g}</option>`) });
+/* 보호자 연락처·건강 주의사항: 관리자만 읽을 수 있게 명단(children)과 따로 childCare/{아동 id} 에 저장해요 */
+let care = {}, careUnsub = null;
+function watchCare(){
+  if(careUnsub || RO) return;
+  careUnsub = onSnapshot(collection(db, 'childCare'), snap => { care = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); renderKids() },
+    err => { console.warn('보호자·건강 정보', err); careUnsub = null });
+}
+function stopCare(){ if(careUnsub) careUnsub(); careUnsub = null; care = {} }
 function watchKids(){
   if(kidsUnsub) return;
   kidsUnsub = onSnapshot(collection(db, 'children'), snap => {
@@ -818,7 +835,7 @@ function watchKids(){
   });
 }
 function renderKids(){
-  if(kidsErr){ $('kList').innerHTML = `<tr><td colspan="8" class="empty" style="color:#B3182F">${kidsErr}</td></tr>`; return }
+  if(kidsErr){ $('kList').innerHTML = `<tr><td colspan="10" class="empty" style="color:#B3182F">${kidsErr}</td></tr>`; return }
   const q = $('kq').value.trim(), g = $('kGrade').value, out = $('kShowOut').checked;
   const list = kids.filter(k => (out || k.status !== '퇴소') && (!g || k.grade === g) && (!q || k.name.includes(q)))
     .sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) || a.name.localeCompare(b.name, 'ko'));
@@ -830,10 +847,12 @@ function renderKids(){
       <td data-l="성별">${esc(k.gender) || NONE}</td>
       <td data-l="생년월일">${esc((k.birth || '').replaceAll('-', '.')) || NONE}</td>
       <td data-l="상태"><span class="st ${k.status === '퇴소' ? 'rejected' : 'approved'}">${esc(k.status)}</span></td>
+      <td class="adm" data-l="연락처"><span>${care[k.id]?.phone ? `<a class="tel" href="tel:${esc(care[k.id].phone)}">${esc(fmtPhone(care[k.id].phone))}</a>` : NONE}${care[k.id]?.guard ? `<br><small class="em">${esc(care[k.id].guard)}</small>` : ''}</span></td>
+      <td class="adm hinfo" data-l="건강"><span>${care[k.id]?.health ? `<b>${esc(care[k.id].health)}</b>` : NONE}</span></td>
       <td${k.memo ? ' data-l="메모"' : ''} class="memo"><span>${esc(k.memo || '')}</span></td>
       <td class="adm"><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button><button class="btn del" data-kdel="${k.id}">삭제</button></div></td>
     </tr>`).join('')
-    : `<tr><td colspan="8" class="empty">${kids.length ? '해당하는 아동이 없어요' : '아직 등록된 아동이 없어요. <b>+ 아동 등록</b>으로 시작해 주세요.'}</td></tr>`;
+    : `<tr><td colspan="10" class="empty">${kids.length ? '해당하는 아동이 없어요' : '아직 등록된 아동이 없어요. <b>+ 아동 등록</b>으로 시작해 주세요.'}</td></tr>`;
 }
 $('kq').oninput = renderKids; $('kGrade').onchange = renderKids; $('kShowOut').onchange = renderKids;
 function openKidForm(k){
@@ -841,6 +860,7 @@ function openKidForm(k){
   $('kfTitle').textContent = k ? `${k.name} 정보 수정` : '아동 등록';
   $('kfName').value = k ? k.name : ''; $('kfGrade').value = k ? k.grade : GRADES[0];
   $('kfBirth').value = k?.birth || ''; $('kfGender').value = k?.gender || ''; $('kfStatus').value = k?.status || '재원'; $('kfMemo').value = k?.memo || '';
+  const c = (k && care[k.id]) || {}; $('kfGuard').value = c.guard || ''; $('kfPhone').value = fmtPhone(c.phone || ''); $('kfHealth').value = c.health || '';
   $('kForm').classList.remove('hide'); $('kfName').focus();
 }
 $('kAdd').onclick = () => openKidForm(null);
@@ -849,10 +869,15 @@ $('kForm').onsubmit = async e => {
   e.preventDefault();
   const data = { name: $('kfName').value.trim(), grade: $('kfGrade').value, birth: $('kfBirth').value, gender: $('kfGender').value, status: $('kfStatus').value, memo: $('kfMemo').value.trim() };
   if(!data.name) return toast('이름을 입력해 주세요');
+  const phone = $('kfPhone').value.replace(/\D/g, ''), info = { guard: $('kfGuard').value.trim(), phone, health: $('kfHealth').value.trim() };
+  if($('kfPhone').value.trim() && !/^0\d{8,10}$/.test(phone)){ toast('보호자 연락처를 다시 확인해 주세요'); return $('kfPhone').focus() }
+  // 명단과 관리자만 보는 정보를 한 번에 저장해요. 모두 비우면 그 문서는 지워요
+  const putCare = (b, id) => { const ref = doc(db, 'childCare', id); if(info.guard || info.phone || info.health) b.set(ref, { ...info, updatedAt: serverTimestamp() }); else if(care[id]) b.delete(ref) };
+  const batch = writeBatch(db);
   $('kfSave').disabled = true;
   try{
-    if(editId){ await updateDoc(doc(db, 'children', editId), { ...data, updatedAt: serverTimestamp() }); toast(`${data.name} 정보를 저장했어요`); $('kForm').classList.add('hide'); editId = null }
-    else{ await addDoc(collection(db, 'children'), { ...data, createdAt: serverTimestamp() }); toast(`${data.name} 아동을 등록했어요 (계속 입력할 수 있어요)`); $('kfName').value = ''; $('kfBirth').value = ''; $('kfGender').value = ''; $('kfMemo').value = ''; $('kfName').focus() }
+    if(editId){ batch.update(doc(db, 'children', editId), { ...data, updatedAt: serverTimestamp() }); putCare(batch, editId); await batch.commit(); toast(`${data.name} 정보를 저장했어요`); $('kForm').classList.add('hide'); editId = null }
+    else{ const ref = doc(collection(db, 'children')); batch.set(ref, { ...data, createdAt: serverTimestamp() }); putCare(batch, ref.id); await batch.commit(); toast(`${data.name} 아동을 등록했어요 (계속 입력할 수 있어요)`); $('kfName').value = ''; $('kfBirth').value = ''; $('kfGender').value = ''; $('kfMemo').value = ''; $('kfGuard').value = ''; $('kfPhone').value = ''; $('kfHealth').value = ''; $('kfName').focus() }
   }catch(err){ toast(err.code === 'permission-denied' ? '권한이 없어요 · Firebase 보안 규칙을 새로 게시해 주세요' : errMsg(err)) }
   finally{ $('kfSave').disabled = false }
 };
@@ -861,7 +886,7 @@ $('kList').addEventListener('click', async e => {
   const k = kids.find(x => x.id === (b.dataset.kedit || b.dataset.kdel)); if(!k) return;
   if(b.dataset.kedit) return openKidForm(k);
   if(!confirm(`${k.name} 아동을 삭제할까요?\n달란트와 지급·사용 내역도 함께 지워지고 되돌릴 수 없어요.\n센터를 그만둔 경우에는 삭제 대신 '퇴소'로 바꾸면 달란트 기록이 남아요.`)) return;
-  try{ await deleteDoc(doc(db, 'children', k.id)); toast('삭제했어요') }catch(err){ toast(errMsg(err)) }
+  try{ const b = writeBatch(db); b.delete(doc(db, 'children', k.id)); b.delete(doc(db, 'childCare', k.id)); await b.commit(); toast('삭제했어요') }catch(err){ toast(errMsg(err)) }
 });
 
 /* ---------- 붙여넣기로 일괄 등록 (안심톡·엑셀 표) ---------- */
