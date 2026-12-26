@@ -1,8 +1,8 @@
 // 메인 홈페이지 달력: 일정 보기 (공개 범위에 따라) · 선생님·관리자는 등록·수정·삭제
 // 일정 저장: events/{id} { title, start:'YYYY-MM-DD', end:'YYYY-MM-DD', time, memo, color, vis:'public'|'member'|'staff', by, byName }
-import { db, watchMember } from './fb.js?v=11';
+import { db, watchMember, listMembers } from './fb.js?v=11';
 import { roleOf, esc } from './board.js?v=20';
-import { collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { collection, query, where, onSnapshot, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const COLORS = { pink:'#F2606A', orange:'#F08A24', green:'#2FA36B', blue:'#2F8FCB', purple:'#8A55C9' };
 const VIS = { public:'모두 공개', member:'회원만', staff:'선생님만' };
@@ -74,8 +74,32 @@ let role = { approved:false, staff:false, admin:false }, me = null;
 const byVis = { public:[], member:[], staff:[] };
 let events = [];
 
+/* 생일: 아동 명단의 재원 아동 + 승인된 회원. 회원은 관리자에게 모두, 선생님에게는 선생님·센터장만 보여요 (보안 규칙과 같아요). 이름과 월·일만 쓰고, 저장하지는 않아요 */
+let bdays = [], bdayFor = '';
+const STAFF = ['센터장', '관리자', '선생님'];
+const leap = y => new Date(y, 1, 29).getMonth() === 1;
+const bdayEvents = y => bdays.filter(b => b.year <= y).map(b => { const k = `${y}-${b.md === '02-29' && !leap(y) ? '02-28' : b.md}`; return { id: `bday-${b.id}`, title: `🎂 ${b.name} 생일`, start: k, end: k, color: b.kid ? 'green' : 'orange', vis: 'staff', bday: true, kid: b.kid, staff: b.staff } });
+const shown = () => events.concat(bdayEvents(cy));
+async function loadBdays(){
+  const who = !me || !role.staff ? '' : me.uid + (role.admin ? ':admin' : ':staff');
+  if(who === bdayFor) return;
+  bdayFor = who; bdays = [];
+  if(!who) return;
+  const pick = (list, kid) => list.filter(m => m.name && /^\d{4}-\d{2}-\d{2}$/.test(m.birth || '')).map(m => ({ id: (kid ? 'k-' : 'm-') + m.uid, name: m.name, year: +m.birth.slice(0, 4), md: m.birth.slice(5), kid, staff: !kid && STAFF.includes(m.type) }));
+  const res = await Promise.allSettled([
+    getDocs(query(collection(db, 'children'), where('status', '==', '재원'))).then(s => pick(s.docs.map(d => ({ uid: d.id, ...d.data() })), true)),
+    (role.admin ? listMembers()
+      : getDocs(query(collection(db, 'users'), where('status', '==', 'approved'), where('type', 'in', STAFF))).then(s => s.docs.map(d => ({ uid: d.id, ...d.data() })))
+    ).then(l => pick(l.filter(m => m.status === 'approved'), false))
+  ]);
+  if(who !== bdayFor) return;   // 그사이 로그아웃했으면 버려요
+  res.forEach(r => r.reason && console.warn('생일을 불러오지 못했어요', r.reason));
+  bdays = res.flatMap(r => r.value || []);
+  render();
+}
+
 /* 그날 걸친 일정 (여러 날 일정 포함), 시간순 */
-const onDay = k => events.filter(e => e.start <= k && (e.end || e.start) >= k).sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title, 'ko'));
+const onDay = k => shown().filter(e => e.start <= k && (e.end || e.start) >= k).sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title, 'ko'));
 const md = k => `${+k.slice(5, 7)}/${+k.slice(8, 10)}`;
 const range = e => e.end && e.end !== e.start ? `${md(e.start)}~${md(e.end)}` : md(e.start);
 const item = (e, label, noTime) => `<li class="it" data-ev="${esc(e.id)}" tabindex="0" role="button"><i style="background:${COLORS[e.color] || COLORS.pink}"></i><b>${esc(label)}</b><span>${esc(e.title)}</span>${e.time && !noTime ? `<small>${esc(e.time)}</small>` : ''}${VIS_ICON[e.vis] ? `<small title="${VIS[e.vis]}">${VIS_ICON[e.vis]}</small>` : ''}</li>`;
@@ -100,7 +124,7 @@ function render(){
     li = `<li class="cv-day">${md(pick)} 일정</li>` + (list.length ? list.map(e => item(e, e.time || '종일', true)).join('') : '<li class="none">일정이 없어요</li>');
   } else {
     const ms = key(cy, cm, 1), me2 = key(cy, cm, last);
-    const list = events.filter(e => e.start <= me2 && (e.end || e.start) >= ms).sort((a, b) => a.start.localeCompare(b.start) || (a.time || '').localeCompare(b.time || ''));
+    const list = shown().filter(e => e.start <= me2 && (e.end || e.start) >= ms).sort((a, b) => a.start.localeCompare(b.start) || (a.time || '').localeCompare(b.time || ''));
     li = list.map(e => item(e, range(e))).join('');
   }
   $('calEv').innerHTML = li;
@@ -114,7 +138,7 @@ const calBox = $('cal').closest('.box');
 calBox.insertAdjacentHTML('beforeend', '<button type="button" class="cv-add hide" id="cvAdd">+ 일정 등록</button>');
 $('cvAdd').onclick = () => openForm(null, pick || todayKey);
 const onPick = t => {
-  const ev = t.closest('[data-ev]'); if(ev) return openView(events.find(e => e.id === ev.dataset.ev));
+  const ev = t.closest('[data-ev]'); if(ev) return openView(shown().find(e => e.id === ev.dataset.ev));
   const d = t.closest('[data-day]'); if(d){ pick = pick === d.dataset.day ? null : d.dataset.day; render() }
 };
 calBox.addEventListener('click', e => onPick(e.target));
@@ -130,6 +154,7 @@ const open = html => { $('cvBody').innerHTML = html; M.classList.add('on') };
 
 function openView(e){
   if(!e) return;
+  if(e.bday) return open(`<h3 id="cvT">${esc(e.title)}</h3><div class="cv-info"><div><span>날짜</span>${esc(md(e.start))}</div></div><p class="cv-help">${e.kid || e.staff ? '로그인한 선생님과 관리자' : '관리자'}에게만 보여요. 날짜는 관리 페이지의 ${e.kid ? '아동 명단' : '회원'}에서 고쳐요.</p>`);
   const when = e.end && e.end !== e.start ? `${e.start} ~ ${e.end}` : e.start;
   open(`<h3 id="cvT"><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${COLORS[e.color] || COLORS.pink};margin-right:7px;vertical-align:2px"></i>${esc(e.title)}</h3>
     <div class="cv-info"><div><span>날짜</span>${esc(when)}</div><div><span>시간</span>${esc(e.time || '종일')}</div>${role.staff ? `<div><span>공개</span>${VIS_ICON[e.vis] || '🌐'} ${VIS[e.vis]}</div><div><span>등록</span>${esc(e.byName || '')}</div>` : ''}</div>
@@ -195,6 +220,7 @@ watchMember((user, profile, admin) => {
   role = roleOf(profile, admin);
   me = user ? { uid: user.uid, name: profile?.name || '' } : null;
   listen('public', true); listen('member', !!user && role.approved); listen('staff', !!user && role.staff);
+  loadBdays();
   render();
 });
 render();
