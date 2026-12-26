@@ -2,6 +2,7 @@
 // 일정 저장: events/{id} { title, start:'YYYY-MM-DD', end:'YYYY-MM-DD', time, memo, color, vis:'public'|'member'|'staff', by, byName }
 import { db, watchMember, listMembers } from './fb.js?v=11';
 import { askBox } from './ask.js?v=1';
+import { holidays, holidaysOn, isSunday } from './holiday.js?v=1';
 import { roleOf, esc } from './board.js?v=20';
 import { collection, query, where, onSnapshot, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -15,6 +16,12 @@ const css = `
 .cal .d.cv-pick{outline:2px solid var(--pink);outline-offset:-2px}
 .cal .d .dots{position:absolute;left:0;right:0;top:auto;bottom:3px;height:5px;line-height:0;display:flex;justify-content:center;align-items:center;gap:2px}
 .cal .d .dots i{width:5px;height:5px;border-radius:50%}
+.cal .d.hol{color:#D9414E!important}
+.cal .d.today.hol{color:#fff!important}
+.cal .d .off{display:block;font-style:normal;font-weight:700;font-size:10px;line-height:12px}
+.cal-ev li.hd{cursor:default;color:#D9414E}
+.cal-ev li.hd:hover{background:none!important}
+.cal-ev li.hd small{color:#D9414E;font-weight:700}
 .cal .today .dots i{box-shadow:0 0 0 1px #fff}
 .cal .ev{background:none;font-weight:700}
 .cal .ev::after{display:none}
@@ -107,16 +114,21 @@ const md = k => `${+k.slice(5, 7)}/${+k.slice(8, 10)}`;
 const range = e => e.end && e.end !== e.start ? `${md(e.start)}~${md(e.end)}` : md(e.start);
 const item = (e, label, noTime) => `<li class="it" data-ev="${esc(e.id)}" tabindex="0" role="button"><i style="background:${COLORS[e.color] || COLORS.pink}"></i><b>${esc(label)}</b><span>${esc(e.title)}</span>${e.time && !noTime ? `<small>${esc(e.time)}</small>` : ''}${VIS_ICON[e.vis] ? `<small title="${VIS[e.vis]}">${VIS_ICON[e.vis]}</small>` : ''}</li>`;
 
+/* 쉬는 날: 공휴일은 자동, 임시공휴일·센터 휴무는 제목에 '휴무'나 '임시공휴일'을 넣어 일정을 등록하면 돼요. 일요일은 늘 쉬니 '휴무'라고 따로 적지 않아요 */
+const OFF = /휴무|휴원|임시공휴일/;
+const holItem = (h, label, off) => `<li class="it hd"><i style="background:#D9414E"></i><b>${esc(label)}</b><span>${esc(h.name)}</span>${off ? '<small>휴무</small>' : ''}</li>`;
+const openDay = h => { for(const d = new Date(h.start + 'T00:00:00Z'); d.toISOString().slice(0, 10) <= h.end; d.setUTCDate(d.getUTCDate() + 1)) if(d.getUTCDay()) return true; return false };   // 일요일 말고 쉬는 날이 있는지
+
 function render(){
   $('calTitle').textContent = `${cy}년 ${cm + 1}월`;
   const first = new Date(cy, cm, 1).getDay(), last = new Date(cy, cm + 1, 0).getDate();
   let h = ['일','월','화','수','목','금','토'].map(w => `<div class="w">${w}</div>`).join('');
   for(let i = 0; i < first; i++) h += '<div></div>';
   for(let d = 1; d <= last; d++){
-    const k = key(cy, cm, d), dow = (first + d - 1) % 7, list = onDay(k);
-    let c = 'd' + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + (list.length ? ' ev' : '') + (k === todayKey ? ' today' : '') + (k === pick ? ' cv-pick' : '');
+    const k = key(cy, cm, d), dow = (first + d - 1) % 7, list = onDay(k), hol = holidaysOn(k), red = hol.length > 0 || list.some(e => OFF.test(e.title)), off = red && dow !== 0;
+    let c = 'd' + (red ? ' hol' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + (list.length ? ' ev' : '') + (k === todayKey ? ' today' : '') + (k === pick ? ' cv-pick' : '');
     const dots = list.slice(0, 3).map(e => `<i style="background:${COLORS[e.color] || COLORS.pink}"></i>`).join('');
-    h += `<div class="${c}" data-day="${k}" role="button" tabindex="0" aria-label="${cm + 1}월 ${d}일${list.length ? ` 일정 ${list.length}개` : ''}" title="${esc(list.map(e => e.title).join(', '))}">${d}${dots ? `<span class="dots">${dots}</span>` : ''}</div>`;
+    h += `<div class="${c}" data-day="${k}" role="button" tabindex="0" aria-label="${cm + 1}월 ${d}일${hol.map(h => ' ' + esc(h.name)).join('')}${off ? ' 휴무' : ''}${list.length ? ` 일정 ${list.length}개` : ''}" title="${esc([...hol.map(h => h.name), ...list.map(e => e.title)].join(', '))}">${d}${off ? '<em class="off">휴무</em>' : ''}${dots ? `<span class="dots">${dots}</span>` : ''}</div>`;
   }
   $('cal').innerHTML = h;
 
@@ -124,11 +136,12 @@ function render(){
   let li;
   if(pick){
     const list = onDay(pick);
-    li = `<li class="cv-day">${md(pick)} 일정</li>` + (list.length ? list.map(e => item(e, e.time || '종일', true)).join('') : '<li class="none">일정이 없어요</li>');
+    li = `<li class="cv-day">${md(pick)} 일정</li>` + (holidaysOn(pick).map(h => holItem(h, '공휴일', !isSunday(pick))).join('') + list.map(e => item(e, e.time || '종일', true)).join('') || '<li class="none">일정이 없어요</li>');
   } else {
     const ms = key(cy, cm, 1), me2 = key(cy, cm, last);
     const list = shown().filter(e => e.start <= me2 && (e.end || e.start) >= ms).sort((a, b) => a.start.localeCompare(b.start) || (a.time || '').localeCompare(b.time || ''));
-    li = list.map(e => item(e, range(e))).join('');
+    const hs = holidays(cy).filter(h => h.start <= me2 && h.end >= ms && openDay(h)).map(h => ({ ...h, hol:true }));
+    li = [...hs, ...list].sort((a, b) => a.start.localeCompare(b.start)).map(e => e.hol ? holItem(e, range(e), true) : item(e, range(e))).join('');
   }
   $('calEv').innerHTML = li;
   const add = $('cvAdd');
