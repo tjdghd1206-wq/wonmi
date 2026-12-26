@@ -284,7 +284,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   .selbox{border-color:#D9414E;background:rgba(217,65,78,.08);border-radius:2px}
   /* 여러 명을 고르면 화면 아래에 늘 떠 있는 막대 */
   .bulk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 24px);margin:0;justify-content:center;gap:10px;padding:12px 16px}
-  #bulk{background:#3A3236;border:0;border-radius:10px;box-shadow:0 10px 30px rgba(58,50,54,.4)}   /* 흰 배경에 묻히지 않게 진한 색 */
+  #bulk{background:rgba(58,50,54,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0;border-radius:10px;box-shadow:0 6px 20px rgba(58,50,54,.2)}   /* 흰 배경에 묻히지 않으면서 뒤가 은은하게 비치게 */
   #bulk b{color:#fff;font-size:17px;margin:0 4px}
   #bulk .in{border-color:#fff;background-color:#fff}
   #bulk .btn-l{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
