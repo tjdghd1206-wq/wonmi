@@ -290,17 +290,17 @@
         <label class="em">생년월일<input class="in" id="kfBirth" type="date" min="1900-01-01" max="9999-12-31" style="width:100%;margin-top:4px"></label>
         <label class="em">상태<select class="in" id="kfStatus" style="width:100%;margin-top:4px"><option>재원</option><option>퇴소</option></select></label>
       </div>
-      <fieldset class="care adm"><legend>관리자만 보는 정보</legend>
+      <fieldset class="care adm"><legend>보호자·건강 정보</legend>
         <label class="em">보호자<input class="in" id="kfGuard" maxlength="20" placeholder="예: 어머니"></label>
         <label class="em">보호자 연락처 (비상 연락처)<input class="in" id="kfPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="010-0000-0000"></label>
         <label class="em wide">알레르기·건강 주의사항<textarea class="in" id="kfHealth" maxlength="300" rows="2" placeholder="예: 땅콩 알레르기, 먹는 약, 응급 때 할 일"></textarea></label>
       </fieldset>
       <label class="em" style="display:block;margin-top:12px">메모 (선택 · 200자까지)<input class="in" id="kfMemo" maxlength="200" style="width:100%;margin-top:4px" placeholder="예: 하원 시간 등"></label>
-      <p class="em" style="margin-top:8px">이름부터 상태까지와 메모는 <b>선생님·관리자</b>가 볼 수 있어요. 건강 정보는 보호자의 별도 동의를 받은 뒤에 적어 주세요.</p>
+      <p class="em" style="margin-top:8px">여기 적은 내용은 <b>선생님·관리자</b>가 모두 볼 수 있고, 관리자만 고칠 수 있어요. 건강 정보는 보호자의 별도 동의를 받은 뒤에 적어 주세요.</p>
       <div class="acts" style="margin-top:12px"><button type="button" class="btn del" id="kfCancel">취소</button><button class="btn dk" id="kfSave" style="padding:10px 20px">저장</button></div>
     </form>
     <div class="panel mscroll"><table>
-      <thead><tr><th>이름</th><th>학년</th><th>나이</th><th>성별</th><th>생년월일</th><th>상태</th><th class="adm">보호자 연락처</th><th class="adm">건강 주의사항</th><th>메모</th><th class="adm"></th></tr></thead>
+      <thead><tr><th>이름</th><th>학년</th><th>나이</th><th>성별</th><th>생년월일</th><th>상태</th><th>보호자 연락처</th><th>건강 주의사항</th><th>메모</th><th class="adm"></th></tr></thead>
       <tbody id="kList"><tr><td colspan="10" class="empty">불러오는 중…</td></tr></tbody>
     </table></div>
   </main>
@@ -449,7 +449,7 @@ let RO = false;   // 선생님: 아동 명단을 보기만 해요 (등록·수�
 watchMember(async (user, profile, admin) => {
   if(!user) return gate('선생님·관리자 계정으로 로그인해 주세요<br><small>선생님은 아동 명단을 볼 수 있어요</small>', false);
   if(!admin && roleOf(profile, admin).staff){
-    enter('s'); watchKids();
+    enter('s'); watchKids(); watchCare();
     return;
   }
   if(!admin){
@@ -816,10 +816,10 @@ $('list').addEventListener('change', async e => {
 /* ---------- 아동 명단 ---------- */
 let kids = [], kidsUnsub = null, editId = null, kidsErr = '';
 GRADES.forEach(g => { $('kGrade').insertAdjacentHTML('beforeend', `<option>${g}</option>`); $('kfGrade').insertAdjacentHTML('beforeend', `<option>${g}</option>`) });
-/* 보호자 연락처·건강 주의사항: 관리자만 읽을 수 있게 명단(children)과 따로 childCare/{아동 id} 에 저장해요 */
+/* 보호자 연락처·건강 주의사항: 선생님은 보기만, 관리자는 고치기까지. 퇴소하면 바로 지우려고 명단(children)과 따로 childCare/{아동 id} 에 저장해요 */
 let care = {}, careUnsub = null;
 function watchCare(){
-  if(careUnsub || RO) return;
+  if(careUnsub) return;
   careUnsub = onSnapshot(collection(db, 'childCare'), snap => { care = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); renderKids() },
     err => { console.warn('보호자·건강 정보', err); careUnsub = null });
 }
@@ -851,8 +851,8 @@ function renderKids(){
       <td data-l="성별">${esc(k.gender) || NONE}</td>
       <td data-l="생년월일">${esc((k.birth || '').replaceAll('-', '.')) || NONE}</td>
       <td data-l="상태"><span class="st ${k.status === '퇴소' ? 'rejected' : 'approved'}">${esc(k.status)}</span>${k.leftAt ? `<small class="em">&nbsp;${esc(k.leftAt.replaceAll('-', '.'))}</small>` : ''}</td>
-      <td class="adm" data-l="연락처"><span>${care[k.id]?.phone ? `<a class="tel" href="tel:${esc(care[k.id].phone)}">${esc(fmtPhone(care[k.id].phone))}</a>` : NONE}${care[k.id]?.guard ? `<br><small class="em">${esc(care[k.id].guard)}</small>` : ''}</span></td>
-      <td class="adm hinfo" data-l="건강"><span>${care[k.id]?.health ? `<b>${esc(care[k.id].health)}</b>` : NONE}</span></td>
+      <td data-l="연락처"><span>${care[k.id]?.phone ? `<a class="tel" href="tel:${esc(care[k.id].phone)}">${esc(fmtPhone(care[k.id].phone))}</a>` : NONE}${care[k.id]?.guard ? `<br><small class="em">${esc(care[k.id].guard)}</small>` : ''}</span></td>
+      <td class="hinfo" data-l="건강"><span>${care[k.id]?.health ? `<b>${esc(care[k.id].health)}</b>` : NONE}</span></td>
       <td${k.memo ? ' data-l="메모"' : ''} class="memo"><span>${esc(k.memo || '')}</span></td>
       <td class="adm"><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button>${k.status === '퇴소' ? `<button class="btn no" data-kback="${k.id}" style="color:var(--purple);border-color:var(--line)">다시 재원</button><button class="btn del" data-kdel="${k.id}">삭제</button>` : `<button class="btn del" data-kout="${k.id}">퇴소</button>`}</div></td>
     </tr>`).join('')
@@ -879,7 +879,7 @@ $('kForm').onsubmit = async e => {
   if(!data.name) return toast('이름을 입력해 주세요');
   const phone = $('kfPhone').value.replace(/\D/g, ''), info = { guard: $('kfGuard').value.trim(), phone, health: $('kfHealth').value.trim() };
   if($('kfPhone').value.trim() && !/^0\d{8,10}$/.test(phone)){ toast('보호자 연락처를 다시 확인해 주세요'); return $('kfPhone').focus() }
-  // 명단과 관리자만 보는 정보를 한 번에 저장해요. 모두 비우면 그 문서는 지워요
+  // 명단과 보호자·건강 정보를 한 번에 저장해요. 모두 비우면 그 문서는 지워요
   const putCare = (b, id) => { const ref = doc(db, 'childCare', id); if(info.guard || info.phone || info.health) b.set(ref, { ...info, updatedAt: serverTimestamp() }); else if(care[id]) b.delete(ref) };
   // 퇴소하면 보호자·건강 정보는 바로 지워요 (개인정보처리방침)
   if(data.status === '퇴소'){

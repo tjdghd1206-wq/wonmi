@@ -288,9 +288,10 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource.data.status == '퇴소';   // 먼저 퇴소로 바꾼 아동만
     }
 
-    // 보호자 연락처·건강 주의사항: 관리자만 보고 고쳐요 (선생님은 읽을 수도 없어요)
+    // 보호자 연락처·건강 주의사항: 선생님은 보기만, 적고 고치고 지우는 건 관리자만
     match /childCare/{id} {
-      allow read, delete: if isAdmin();
+      allow read: if isStaff();
+      allow delete: if isAdmin();
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['guard', 'phone', 'health', 'updatedAt'])
         && request.resource.data.guard is string && request.resource.data.guard.size() <= 20
