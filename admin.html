@@ -104,6 +104,7 @@
   .gbox .big{width:100%;padding:13px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-weight:700}
   .gbox .nvb{width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:10px;background:#03C75A;color:#fff;border:0;border-radius:6px;font:inherit;font-weight:700;font-size:16px;cursor:pointer} .gbox .nvb:hover{background:#02B350} .gbox .nvb b{font-family:Arial,sans-serif;font-weight:900;font-size:18px;line-height:1}
   .gbox .nvor{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:14px 0 12px} .gbox .nvor::before,.gbox .nvor::after{content:"";flex:1;height:1px;background:#EFE3E0}
+  .gbox a.big{display:block;margin:4px 0 10px} .gbox #gLogout{width:100%} .gbox #gVfy{margin:18px 0 0;font-size:12.5px;line-height:1.7} .gbox #gVerify{border:0;background:none;padding:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
   .gate.loading .gbox{display:none} .gate .loader{display:none;color:var(--muted);font-size:14px} .gate.loading .loader{display:block}
   .err{color:var(--pink);font-weight:700;font-size:13px;min-height:20px;margin-bottom:6px}
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 20px;opacity:0;transition:.2s;pointer-events:none}
@@ -228,8 +229,8 @@
       <div class="err" id="gErr"></div>
       <button class="big">로그인</button>
     </form>
-    <div id="gOut" class="hide"><button class="ghost" id="gVerify" style="margin-bottom:8px">인증 메일 다시 받기</button><br><button class="ghost" id="gLogout">다른 계정으로 로그인</button></div>
-    <p style="margin:16px 0 0"><a href="index.html" style="color:var(--purple);font-weight:700">← 홈페이지로</a></p>
+    <div id="gOut" class="hide"><a class="big" id="gGo" href="index.html">홈페이지로 가기</a><button type="button" class="ghost" id="gLogout">다른 계정으로 로그인</button><p class="hide" id="gVfy">최고 관리자인데 이 화면이 보이나요?<br><button type="button" id="gVerify">이메일 인증 메일 받기</button></p></div>
+    <p id="gHome" style="margin:16px 0 0"><a href="index.html" style="color:var(--purple);font-weight:700">← 홈페이지로</a></p>
   </div>
 </div>
 
@@ -435,7 +436,7 @@ function showTalent(v){
 
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, ADMIN_TYPES, STATUS_LABEL, GRADES, serverTimestamp,
-         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN, naverReady, naverStart } from './fb.js?v=11';
+         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN, naverReady, naverStart, isNaverUser } from './fb.js?v=11';
 import { storageUsage, QUOTA, fmtSize, fmtDate as postDate, roleOf, backfillBlobOwners, BOARDS, TRASH_DAYS, listTrash, restorePost, purgePost, purgeOldTrash } from './board.js?v=21';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
@@ -457,7 +458,20 @@ function gate(text, loggedIn){
   try{ localStorage.removeItem('wm_adm') }catch(e){}
   $('tFrame')?.remove(); talentHost.dim(false); stopCare(); RO = false; document.body.classList.remove('ro');
   $('app').classList.add('hide'); $('gate').classList.remove('hide','loading');
-  $('gMsg').innerHTML = text; $('gForm').classList.toggle('hide', loggedIn); $('gOut').classList.toggle('hide', !loggedIn);
+  $('gMsg').innerHTML = text; $('gForm').classList.toggle('hide', loggedIn); $('gOut').classList.toggle('hide', !loggedIn); $('gHome').classList.toggle('hide', loggedIn);
+}
+/* 로그인은 했지만 관리 페이지에 들어올 수 없는 계정: 왜 못 들어오는지와 바로 할 일을 보여 줘요 */
+function gateNo(user, p){
+  const st = !p ? 'none' : p.status;
+  const T = {
+    none: '가입 신청이 아직 끝나지 않았어요.<br>남은 내용을 적어 주시면 센터에서 확인해 드려요.',
+    pending: '센터에서 가입 신청을 확인하고 있어요.<br>승인되면 홈페이지를 이용하실 수 있어요.',
+    rejected: '가입 신청이 승인되지 않았어요.<br>궁금한 점은 센터(032-614-8439)로 문의해 주세요.'
+  };
+  gate(`${p?.name ? `<b>${esc(p.name)}</b> 님,<br>` : ''}${T[st] || '관리 페이지는 선생님과 관리자만 볼 수 있어요.'}`, true);
+  $('gGo').textContent = st === 'none' ? '가입 마무리하기' : '홈페이지로 가기';   // 첫 화면이 가입 창을 열어 줘요
+  // 이메일 인증은 이메일로 가입한 최고 관리자에게만 필요해요
+  $('gVfy').classList.toggle('hide', user.emailVerified || !user.email || user.email.endsWith('@' + ID_DOMAIN) || isNaverUser());
 }
 
 let RO = false;   // 선생님: 아동 명단을 보기만 해요 (등록·수정·삭제와 회원 관리는 관리자만)
@@ -467,13 +481,7 @@ watchMember(async (user, profile, admin) => {
     enter('s'); watchKids(); watchCare();
     return;
   }
-  if(!admin){
-    const ok = user.emailVerified || (user.email || '').endsWith('@' + ID_DOMAIN) || !user.email;
-    $('gVerify').classList.toggle('hide', ok);
-    return gate(ok
-      ? `<b>${esc(profile?.name || loginIdOf(user.email) || '이 계정')}</b><br>이 계정은 관리자가 아니에요.`
-      : `<b>${esc(user.email)}</b><br>관리자는 <b>이메일 인증</b>을 마쳐야 해요.<br>메일함의 인증 링크를 누른 뒤 이 페이지를 새로고침해 주세요.`, true);
-  }
+  if(!admin) return gateNo(user, profile);
   enter('a');
   load(); loadUsage(); watchKids(); watchCare();
   purgeOldTrash().catch(e => console.warn('휴지통', e)).then(() => { if(location.hash === '#trash') loadTrash() });
