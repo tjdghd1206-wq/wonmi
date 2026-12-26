@@ -1204,7 +1204,8 @@ function tvGo(view, id){
 async function tvAwake(){ try{ tvLock = await navigator.wakeLock?.request('screen') }catch(e){} }   // TV가 저절로 꺼지지 않게
 async function openTv(){
   closeM();
-  try{ await document.documentElement.requestFullscreen() }catch(e){}   // 전체 화면이 안 되는 기기에서는 창 크기로
+  // 전체 화면이 안 되거나 1.5초 동안 답이 없는 기기에서는 창 크기로 열어요
+  try{ await Promise.race([document.documentElement.requestFullscreen(), new Promise(r => setTimeout(r, 1500))]) }catch(e){}
   if(!unlocked || $('tv').open) return;
   host.full?.(true); $('tv').showModal(); tvGo('home'); tvAwake();
   clearInterval(tvTick); tvTick = setInterval(renderTv, 60000);   // 자정이 지나 달이 바뀌어도 맞게
