@@ -1,6 +1,7 @@
 // 메인 홈페이지 달력: 일정 보기 (공개 범위에 따라) · 선생님·관리자는 등록·수정·삭제
 // 일정 저장: events/{id} { title, start:'YYYY-MM-DD', end:'YYYY-MM-DD', time, memo, color, vis:'public'|'member'|'staff', by, byName }
 import { db, watchMember, listMembers } from './fb.js?v=11';
+import { askBox } from './ask.js?v=1';
 import { roleOf, esc } from './board.js?v=20';
 import { collection, query, where, onSnapshot, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -163,8 +164,8 @@ function openView(e){
   if(role.staff){
     $('cvEdit').onclick = () => openForm(e);
     $('cvDel').onclick = async () => {
-      if(!confirm(`'${e.title}' 일정을 삭제할까요?`)) return;
-      try{ await deleteDoc(doc(db, 'events', e.id)); close() }catch(err){ alert('삭제하지 못했어요. ' + (err.code || err.message)) }
+      if(!await askBox({ kind:'del', t:`'${e.title}' 일정을 삭제할까요?`, ok:'삭제' })) return;
+      try{ await deleteDoc(doc(db, 'events', e.id)); close() }catch(err){ askBox({ kind:'info', t:'삭제하지 못했어요', m:err.code || err.message }) }
     };
   }
 }

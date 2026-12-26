@@ -928,10 +928,10 @@ $('itemForm').onsubmit = async e => {
   save(); if(oldPic && oldPic !== pic) dropPic(oldPic);
   closeM(); render();
 };
-function delItem(id){
+async function delItem(id){
   if(!isAdm()) return;
   const it = D.items.find(x=>x.id===id); if(!it) return;
-  if(!confirm(`'${it.name}' 상품을 삭제할까요?\n이미 교환한 기록과 아이들 달란트는 그대로 남아요.`)) return;
+  if(!await askBox({ kind:'del', t:`'${it.name}' 상품을 삭제할까요?`, m:'교환한 기록과 달란트는 그대로 남아요.', ok:'삭제' })) return;
   D.items = D.items.filter(x=>x.id!==id); save(); dropPic(it.pic); render(); toast('상품을 삭제했어요', false);
 }
 function openBuy(id){
@@ -979,9 +979,10 @@ function renderLog(){
     return `<tr><td>${logDate(t.at)}</td><td>${k?esc(k.name):'(삭제됨)'}</td><td>${esc(t.reason)}</td><td class="num ${t.amt>0?'pos':'neg'}">${sign(t.amt)}</td><td class="num"><button class="xbtn" onclick="delTx(${jsArg(t.id)})">취소</button></td></tr>`;
   }).join('') + (rows.length > logMax ? `<tr><td colspan="5" style="text-align:center"><button class="btn btn-l" onclick="logMax += 500; renderLog()">이전 기록 더 보기 (${fmt(rows.length - logMax)}개 남음)</button></td></tr>` : '') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:40px">내역이 없어요</td></tr>';
 }
-function delTx(id){ const t = D.tx.find(t=>t.id===id); if(!t) return;
+async function delTx(id){ const t = D.tx.find(t=>t.id===id); if(!t) return;
   const k = kidById(t.kidId);
-  if(!confirm(`${k ? k.name + ' ' : ''}${t.reason} ${sign(t.amt)}\n이 기록을 취소할까요?`)) return; markCancel(t, 'log'); D.tx = D.tx.filter(t=>t.id!==id); save(); render() }
+  if(!await askBox({ kind:'warn', t:'이 기록을 취소할까요?', m:`${k ? k.name + ' ' : ''}${t.reason} ${sign(t.amt)}`, ok:'기록 취소', no:'닫기' })) return;
+  if(!D.tx.some(x => x.id === id)) return toast('이미 취소된 기록이에요', false); markCancel(t, 'log'); D.tx = D.tx.filter(t=>t.id!==id); save(); render() }
 function download(name, text, type){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
@@ -1020,23 +1021,24 @@ function backup(){ download(`달란트백업_${new Date().toISOString().slice(0,
 function restore(input){
   const f = input.files[0]; if(!f) return;
   const r = new FileReader();
-  r.onload = () => {
+  r.onload = async () => {
     try{
       const d = JSON.parse(r.result);
       if(!Array.isArray(d.kids) || !Array.isArray(d.tx)) throw 0;
-      if(!confirm(`백업 파일을 불러올까요?\n아동 ${d.kids.length}명, 기록 ${d.tx.length}개\n지금 기록은 이 파일 내용으로 바뀌어요.`)) return;
+      if(!await askBox({ kind:'warn', t:'백업 파일을 불러올까요?', m:`아동 ${d.kids.length}명, 기록 ${d.tx.length}개\n지금 기록은 이 파일 내용으로 바뀌어요.`, ok:'불러오기' })) return;
       const pics = d.pics || {}; delete d.pics;
       D = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), d); fillDefaults(); save();
       // 백업에 든 상품 사진: 지금 없는 것만 다시 올려요
       for(const it of D.items) if(it.pic && !PICS[it.pic] && typeof pics[it.pic] === 'string' && pics[it.pic].length < 900000){ PICS[it.pic] = pics[it.pic]; window.picSave?.(it.pic, pics[it.pic]).catch(e => { console.warn(e); toast('상품 사진 일부를 올리지 못했어요', false) }) }
       render(); toast('백업을 불러왔어요', false);
-    }catch(e){ alert('올바른 백업 파일이 아니에요.') }
-    input.value = '';
+    }catch(e){ askBox({ kind:'info', t:'올바른 백업 파일이 아니에요', m:'받아 둔 백업 파일을 다시 골라 주세요.' }) }
+    finally{ input.value = '' }
   };
   r.readAsText(f);
 }
-function resetAll(){
-  if(prompt('모든 선생님이 함께 쓰는 공용 기록이 지워져요. 정말 지우려면 "삭제"라고 입력하세요') !== '삭제') return;
+async function resetAll(){
+  const w = await askBox({ kind:'del', t:'모든 기록을 지울까요?', m:'모든 선생님이 함께 쓰는 기록이 지워지고 되돌릴 수 없어요. 지우려면 "삭제"라고 적어 주세요.', ok:'모두 지우기', input:{ match:'삭제', hint:'삭제' } });
+  if(w?.trim() !== '삭제') return;
   Object.keys(PICS).forEach(dropPic);
   window.cancelClear?.();
   D = JSON.parse(JSON.stringify(DEFAULT)); delete D.pin; fillDefaults(); sel.clear(); save(); render(); toast('모든 기록을 지웠어요', false);
@@ -1097,11 +1099,13 @@ function settleCSV(){
   download(`달란트정산_${new Date().toISOString().slice(0,10)}.csv`, '﻿'+lines.join('\r\n'), 'text/csv;charset=utf-8');
 }
 function settlePrint(){ $('printDate').textContent = `정산일 ${new Date().toLocaleDateString('ko-KR')} · 1달란트 = 1원`; window.print() }
-function settleDone(){
-  const rows = settleRows().filter(r=>r.bal !== 0 || r.amt > 0);
+async function settleDone(){
+  const pick = () => settleRows().filter(r=>r.bal !== 0 || r.amt > 0), key = l => l.map(r => [r.kid.id, r.bal, r.amt].join()).sort().join('|');
+  const rows = pick();
   if(!rows.length) return toast('정산할 달란트가 없어요', false);
   const total = rows.reduce((t,r)=>t+r.amt,0);
-  if(!confirm(`${rows.length}명, 총 ${fmt(total)}원으로 정산을 마칠까요?\n\n모든 아이의 달란트가 0이 되고, 내역에 정산 기록이 남아요.\n(먼저 엑셀이나 인쇄로 정산표를 저장해 두세요)`)) return;
+  if(!await askBox({ kind:'warn', t:`${rows.length}명, 총 ${fmt(total)}원으로 정산을 마칠까요?`, m:'모든 아이의 달란트가 0이 되고, 내역에 정산 기록이 남아요.\n(먼저 엑셀이나 인쇄로 정산표를 저장해 두세요)', ok:'정산 마치기' })) return;
+  if(key(pick()) !== key(rows)) return toast('그 사이에 달란트가 바뀌었어요. 금액을 다시 확인해 주세요', false);
   const year = new Date().getFullYear();
   const txs = rows.filter(r=>r.bal !== 0).map(r => addTx(r.kid.id, -r.bal, `${year} 연말 정산 (${fmt(r.amt)}원)`));
   D.settlements.push({at:Date.now(), total, count:rows.length, rows:rows.map(r=>({name:r.kid.name, grade:r.kid.grade, bal:r.bal, amt:r.amt}))});
@@ -1112,6 +1116,7 @@ function settleDone(){
 }
 
 /* ====== 모달 ====== */
+window.askDim = on => host.dim?.(on || !!document.querySelector('.modal.on'), 'rgba(46,36,64,.5)');   // 알림창이 뜨면 관리 페이지 메뉴도 함께 어둡게
 function openM(id){ document.querySelectorAll('.modal').forEach(m=>m.classList.toggle('on', m.id===id)) }
 function closeM(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); curKid = null }
 document.querySelectorAll('.modal').forEach(m => {
@@ -1223,6 +1228,7 @@ function showGate(html, quiet){
 }
 showGate('회원 정보를 확인하고 있어요…', true);
 </script>
+<script type="module" src="ask.js?v=1"></script>
 <script type="module">
 import { watchMember, db } from './fb.js?v=11';
 import { collection, doc, onSnapshot, writeBatch, deleteField, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
@@ -1328,7 +1334,7 @@ function startCloud(){
 async function firstRun(){
   if(firstDone) return; firstDone = true;
   const has = OLD_LOCAL.kids.length || OLD_LOCAL.tx.length;
-  const useOld = has && confirm(`이 기기에 예전 달란트 기록이 있어요.\n(아동 ${OLD_LOCAL.kids.length}명, 기록 ${OLD_LOCAL.tx.length}건)\n\n이 기록을 센터 공용 기록으로 옮길까요?\n[취소]를 누르면 빈 상태로 시작해요.`);
+  const useOld = has && await askBox({ t:'예전 달란트 기록을 옮길까요?', m:`이 기기에 아동 ${OLD_LOCAL.kids.length}명, 기록 ${OLD_LOCAL.tx.length}건이 있어요. 센터 공용 기록으로 옮길 수 있어요.`, ok:'옮기기', no:'빈 상태로 시작', must:true });
   D = useOld ? Object.assign(JSON.parse(JSON.stringify(DEFAULT)), OLD_LOCAL) : JSON.parse(JSON.stringify(DEFAULT));
   delete D.pin; fillDefaults();
   synced = { meta:{}, tx:new Map() };   // 전부 새로 올리기

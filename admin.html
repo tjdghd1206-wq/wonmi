@@ -544,7 +544,7 @@ $('tList').onclick = async e => {
   const b = e.target.closest('button[data-t]'), t = b && trash.find(x => x.id === b.closest('tr').dataset.id);
   if(!t) return;
   const purge = b.dataset.t === 'purge';
-  if(purge && !confirm(`'${t.post.title}' 글을 완전히 삭제할까요?\n사진·파일도 함께 지워지고 되돌릴 수 없어요.`)) return;
+  if(purge && !await askBox({ kind:'del', t:`'${t.post.title}' 글을 완전히 삭제할까요?`, m:'사진·파일도 함께 지워지고 되돌릴 수 없어요.', ok:'완전히 삭제' })) return;
   b.closest('tr').querySelectorAll('button').forEach(x => x.disabled = true);
   try{ await (purge ? purgePost(t) : restorePost(t)); toast(purge ? '완전히 삭제했어요' : '글을 되살렸어요') }
   catch(err){ console.warn(err); toast(purge ? '삭제하지 못했어요' : '되살리지 못했어요') }
@@ -728,7 +728,7 @@ $('list').addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.odel){
     const u = orphans.find(x => x.uid === b.dataset.odel);
-    if(!confirm(`로그인 계정 「${u.uid.startsWith('naver_') ? '네이버 계정' : loginIdOf(u.email)}」을(를) 삭제할까요?\n되돌릴 수 없어요.`)) return;
+    if(!await askBox({ kind:'del', t:'로그인 계정을 삭제할까요?', m:`${u.uid.startsWith('naver_') ? '네이버 계정' : loginIdOf(u.email)}\n되돌릴 수 없어요.`, ok:'삭제' })) return;
     try{ await adminCall('delete', { uid: u.uid }); orphans = orphans.filter(x => x !== u); toast('삭제했어요'); render() }catch(err){ toast(errMsg(err)) }
     return;
   }
@@ -739,12 +739,12 @@ $('list').addEventListener('click', async e => {
     if(b.dataset.ok && !r.type){ const s = document.querySelector(`select[data-type="${uid}"]`); s.focus(); s.classList.add('shake'); setTimeout(() => s.classList.remove('shake'), 500); return toast('회원 구분을 먼저 골라 주세요') }
     if(b.dataset.ok){ await setMember(uid, { status:'approved', reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email }); r.status = 'approved'; toast(`${r.name}님을 승인했어요`) }
     if(b.dataset.no){
-      if(!confirm(`${r.name}님을 ${r.status === 'approved' ? '승인 취소' : '거절'}할까요?`)) return;
+      if(!await askBox(r.status === 'approved' ? { kind:'warn', t:`${r.name}님의 승인을 취소할까요?`, ok:'승인 취소', no:'닫기' } : { kind:'warn', t:`${r.name}님의 가입을 거절할까요?`, ok:'거절' })) return;
       await setMember(uid, { status:'rejected', reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email }); r.status = 'rejected'; toast('처리했어요');
     }
     if(b.dataset.del){
       if(uid === auth.currentUser.uid) return toast('내 계정은 여기서 지울 수 없어요');
-      if(!confirm(`${r.name}님을 삭제할까요?\n회원 정보와 로그인 계정이 함께 지워지고, 되돌릴 수 없어요.\n(같은 전화번호로 다시 가입할 수 있게 돼요)`)) return;
+      if(!await askBox({ kind:'del', t:`${r.name}님을 삭제할까요?`, m:'회원 정보와 로그인 계정이 함께 지워지고, 되돌릴 수 없어요.\n(같은 전화번호로 다시 가입할 수 있게 돼요)', ok:'삭제' })) return;
       await deleteMemberFully(uid, r.phone); rows = rows.filter(x => x.uid !== uid); if(orphans) orphans = orphans.filter(x => x.uid !== uid); toast('삭제했어요');
     }
     render();
@@ -810,7 +810,7 @@ $('list').addEventListener('change', async e => {
   const c = e.target.closest('input[data-adm]');
   if(c){
     const r = rows.find(x => x.uid === c.dataset.adm), on = c.checked;
-    if(on && !confirm(`${r.name}님에게 관리자 권한을 줄까요?\n회원 승인·삭제, 아동 명단, 대문 사진을 바꿀 수 있게 돼요.`)){ c.checked = false; return }
+    if(on && !await askBox({ kind:'warn', t:`${r.name}님에게 관리자 권한을 줄까요?`, m:'회원 승인·삭제, 아동 명단, 대문 사진을 바꿀 수 있게 돼요.', ok:'권한 주기' })){ c.checked = false; return }
     try{ await setMember(r.uid, { admin: on }); r.admin = on; c.closest('label').classList.toggle('on', on); toast(on ? `${r.name}님에게 관리자 권한을 줬어요` : `${r.name}님의 관리자 권한을 거뒀어요`) }
     catch(err){ c.checked = !on; toast(errMsg(err)) }
     return;
@@ -882,12 +882,18 @@ $('kq').oninput = renderKids; $('kGrade').onchange = renderKids; $('kShowOut').o
 // 퇴소한 날짜: 퇴소로 바꾼 날을 적고, 다시 재원이면 비워요
 const todayStr = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-') };
 const leftOf = (k, status) => status === '퇴소' ? (k?.status === '퇴소' && k.leftAt) || todayStr() : '';
-const CARE_GONE = '\n보호자 연락처와 건강 주의사항은 바로 지워지고 되돌릴 수 없어요.';
+const CARE_GONE = '보호자 연락처와 건강 주의사항은 바로 지워지고 되돌릴 수 없어요.';
 // 팝업: 바깥을 눌러도 안 닫혀요. Esc는 고친 게 있으면 한 번 물어봐요
 let kfWas = '';
 const kfNow = () => [...document.querySelectorAll('#kForm .in, #kfGender')].map(e => e.value).join('\n');
 function closeKid(){ editId = null; if($('kDlg').open) $('kDlg').close() }
-$('kDlg').addEventListener('cancel', e => { if($('kfSave').disabled || (kfNow() !== kfWas && !confirm('저장하지 않고 닫을까요?'))) e.preventDefault() });
+$('kDlg').addEventListener('cancel', async e => {
+  if(e.target !== $('kDlg')) return;
+  if($('kfSave').disabled) return e.preventDefault();
+  if(kfNow() === kfWas) return;
+  e.preventDefault();
+  if(await askBox({ kind:'warn', t:'저장하지 않고 닫을까요?', m:'고친 내용이 사라져요.', ok:'닫기', no:'계속 쓰기' })) closeKid();
+});
 for(const d of ['kDlg', 'eDlg']) $(d).addEventListener('close', () => document.body.append($('toast')));   // 알림이 창과 함께 사라지지 않게
 function openKidForm(k){
   editId = k ? k.id : null;
@@ -910,7 +916,8 @@ $('kForm').onsubmit = async e => {
   const putCare = (b, id) => { const ref = doc(db, 'childCare', id); if(info.guard || info.phone || info.health) b.set(ref, { ...info, updatedAt: serverTimestamp() }); else if(care[id]) b.delete(ref) };
   // 퇴소하면 보호자·건강 정보는 바로 지워요 (개인정보처리방침)
   if(data.status === '퇴소'){
-    if((care[editId] || info.guard || info.phone || info.health) && !confirm(`${data.name} 아동은 퇴소 상태예요.${CARE_GONE}\n저장할까요?`)) return;
+    if((care[editId] || info.guard || info.phone || info.health) && !await askBox({ kind:'warn', t:`${data.name} 아동을 퇴소로 저장할까요?`, m:CARE_GONE, ok:'저장' })) return;
+    if(!$('kDlg').open) return;   // 묻는 사이에 창이 닫혔으면 그만
     info.guard = info.phone = info.health = '';
   }
   data.leftAt = leftOf(kids.find(x => x.id === editId), data.status);
@@ -929,12 +936,12 @@ $('kList').addEventListener('click', async e => {
   // 재원 → 퇴소 → 삭제 차례로만 지울 수 있어요
   if(b.dataset.kout || b.dataset.kback){
     const out = !!b.dataset.kout;
-    if(!confirm(out ? `${k.name} 아동을 퇴소로 바꿀까요?\n목록에서 빠지지만 달란트 기록은 남고, 언제든 다시 재원으로 바꿀 수 있어요.${care[k.id] ? CARE_GONE : ''}` : `${k.name} 아동을 다시 재원으로 바꿀까요?`)) return;
+    if(!await askBox(out ? { kind:'warn', t:`${k.name} 아동을 퇴소로 바꿀까요?`, m:`목록에서 빠지지만 달란트 기록은 남고, 언제든 다시 재원으로 바꿀 수 있어요.${care[k.id] ? '\n' + CARE_GONE : ''}`, ok:'퇴소' } : { t:`${k.name} 아동을 다시 재원으로 바꿀까요?`, ok:'다시 재원' })) return;
     try{ const w = writeBatch(db); w.update(doc(db, 'children', k.id), { status: out ? '퇴소' : '재원', leftAt: leftOf(k, out ? '퇴소' : '재원'), updatedAt: serverTimestamp() }); if(out) w.delete(doc(db, 'childCare', k.id)); await w.commit(); toast(out ? "퇴소로 바꿨어요 · '퇴소 아동도 보기'를 켜면 보여요" : '다시 재원으로 바꿨어요') }catch(err){ toast(errMsg(err)) }
     return;
   }
   if(k.status !== '퇴소') return toast('먼저 퇴소로 바꿔 주세요');
-  if(!confirm(`퇴소한 ${k.name} 아동을 완전히 삭제할까요?\n달란트와 지급·사용 내역도 함께 지워지고 되돌릴 수 없어요.`)) return;
+  if(!await askBox({ kind:'del', t:`퇴소한 ${k.name} 아동을 완전히 삭제할까요?`, m:'달란트와 지급·사용 내역도 함께 지워지고 되돌릴 수 없어요.', ok:'완전히 삭제' })) return;
   try{ const w = writeBatch(db); w.delete(doc(db, 'children', k.id)); w.delete(doc(db, 'childCare', k.id)); await w.commit(); toast('삭제했어요') }catch(err){ toast(errMsg(err)) }
 });
 
@@ -1017,7 +1024,7 @@ $('kiSave').onclick = async () => {
   const list = kiList.filter(r => r.on && r.name);
   if(!list.length) return toast('등록할 아동을 골라 주세요');
   const guess = list.filter(r => r.guess).length;
-  if(guess && !confirm(`학년을 확인하지 않은 아동이 ${guess}명 있어요 (1학년으로 들어가요).\n그대로 등록할까요? 나중에 '수정'에서 바꿀 수 있어요.`)) return;
+  if(guess && !await askBox({ kind:'warn', t:'그대로 등록할까요?', m:`학년을 확인하지 않은 아동이 ${guess}명 있어요. 1학년으로 들어가고, 나중에 '수정'에서 바꿀 수 있어요.`, ok:'등록' })) return;
   $('kiSave').disabled = true;
   try{
     for(let i = 0; i < list.length; i += 400){   // 한 번에 400명씩 저장
@@ -1048,6 +1055,7 @@ async function loadUsage(){
 showView(location.hash.slice(1));   // 처음 열 때 주소 끝(#kids 등)에 맞는 화면으로
 
 </script>
+<script type="module" src="ask.js?v=1"></script>
 <script type="module" src="chatdock.js?v=15"></script>
 <script type="module" src="profile.js?v=12"></script>
 </body>

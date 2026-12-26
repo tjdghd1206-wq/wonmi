@@ -281,6 +281,7 @@
 <div class="viewer hide" id="viewer"><div class="vb"><a id="vDown" download>저장</a><button id="vClose">닫기</button></div><img id="vImg" alt=""></div>
 <div class="toast" id="toast"></div>
 
+<script type="module" src="ask.js?v=1"></script>
 <script type="module">
 import { auth, db, watchMember, errMsg } from './fb.js?v=11';
 import { downloadBlob, prepareImage, roleOf, esc, richText, fmtSize, fileIcon, MAX_FILE } from './board.js?v=20';
@@ -543,10 +544,12 @@ $('msgs').onclick = async e => {
   const del = e.target.closest('.del');
   if(del){
     const id = del.closest('.m').dataset.mid, m = msgsCache.find(x => x.id === id);
-    if(!m || !confirm('이 메시지를 지울까요? 대화방 모두에게서 지워져요.')) return;
+    if(!m) return;
+    const rid = cur.id;
+    if(!await askBox({ kind:'del', t:'이 메시지를 지울까요?', m:'대화방 모두에게서 지워져요.', ok:'지우기' })) return;
     try{
       if(m.file) await removeFile(m.file);
-      await deleteDoc(doc(db, 'rooms', cur.id, 'msgs', id));
+      await deleteDoc(doc(db, 'rooms', rid, 'msgs', id));
     }catch(err){ toast(errMsg(err)) }
   }
 };
@@ -739,29 +742,29 @@ $('pOk').onclick = async () => {
 /* ---------- 방 메뉴 ---------- */
 $('mBtn').onclick = e => { e.stopPropagation(); $('mm').classList.toggle('hide') };
 document.addEventListener('click', e => { if(!e.target.closest('.menu')) $('mm').classList.add('hide') });
-$('mMembers').onclick = () => { $('mm').classList.add('hide'); alert('대화 상대\n\n' + cur.members.map(u => '· ' + (cur.names?.[u] || '?') + (u === me ? ' (나)' : '')).join('\n')) };
+$('mMembers').onclick = () => { $('mm').classList.add('hide'); askBox({ kind:'info', t:`대화 상대 ${cur.members.length}명`, m:cur.members.map(u => (cur.names?.[u] || '?') + (u === me ? ' (나)' : '')).join('\n') }) };
 $('mInvite').onclick = () => openPick('invite');
 $('mRename').onclick = async () => {
   $('mm').classList.add('hide');
-  const n = prompt('새 방 이름 (비워 두면 참여자 이름으로 보여요)', cur.name || ''); if(n === null) return;
-  try{ await updateDoc(doc(db, 'rooms', cur.id), { name: n.trim().slice(0, 40) }) }catch(err){ toast(errMsg(err)) }
+  const rid = cur.id, n = await askBox({ kind:'edit', t:'새 방 이름', m:'비워 두면 참여자 이름으로 보여요.', ok:'저장', input:{ value:cur.name || '', max:40 } }); if(n === null) return;
+  try{ await updateDoc(doc(db, 'rooms', rid), { name: n.trim().slice(0, 40) }) }catch(err){ toast(errMsg(err)) }
 };
 $('mLeave').onclick = async () => {
   $('mm').classList.add('hide');
+  const id = cur.id;
   if(cur.dm){
     // 1:1 대화방: 내 목록에서 지우고, 지금까지의 대화는 나에게만 안 보여요. 상대가 다시 보내면 새로 시작돼요.
-    if(!confirm(`${roomTitle(cur)}님과의 대화방에서 나갈까요?\n내 목록에서 사라지고 지금까지의 대화는 다시 볼 수 없어요.\n(상대에게는 그대로 남고, 새 메시지가 오면 다시 열려요)`)) return;
+    if(!await askBox({ kind:'warn', t:`${roomTitle(cur)}님과의 대화방에서 나갈까요?`, m:'내 목록에서 사라지고 지금까지의 대화는 다시 볼 수 없어요.\n(상대에게는 그대로 남고, 새 메시지가 오면 다시 열려요)', ok:'나가기' })) return;
     try{
-      const id = cur.id;
       await updateDoc(doc(db, 'rooms', id), { ['left.' + me]: serverTimestamp(), ['reads.' + me]: serverTimestamp() });
       $('back').click(); cur = null; drawRooms(); toast('대화방에서 나갔어요');
     }catch(err){ toast(errMsg(err)) }
     return;
   }
-  if(!confirm('이 대화방에서 나갈까요? 나가면 대화 내용을 더 볼 수 없어요.')) return;
+  if(!await askBox({ kind:'warn', t:'이 대화방에서 나갈까요?', m:'나가면 대화 내용을 더 볼 수 없어요.', ok:'나가기' }) || cur?.id !== id) return;
   try{
     await postMsg({ text: `${myName}님이 나갔어요`, sys: true }, `${myName}님이 나갔어요`);
-    await updateDoc(doc(db, 'rooms', cur.id), { members: arrayRemove(me) });
+    await updateDoc(doc(db, 'rooms', id), { members: arrayRemove(me) });
     $('back').click();
   }catch(err){ toast(errMsg(err)) }
 };

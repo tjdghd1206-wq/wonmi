@@ -264,7 +264,7 @@ function say(id, t, ok){ const el = $(id); el.textContent = t; el.classList.togg
 /* 회원 탈퇴: 본인 확인 → 회원 정보(이름·휴대폰 표시·접속 기록) 지우기 → 로그인 계정 지우기 */
 async function withdraw(){
   const user = auth.currentUser; if(!user || me.admin) return;
-  if(!confirm('정말 탈퇴할까요? 되돌릴 수 없어요.')) return;
+  if(!await askBox({ kind:'warn', t:'정말 탈퇴할까요?', m:'회원 정보가 지워지고 되돌릴 수 없어요.', ok:'탈퇴' })) return;
   $('wdGo').disabled = true; say('wMsg', '탈퇴하는 중…', true);
   try{
     // 1) 본인 확인 먼저 (회원 정보를 지운 뒤에 계정 삭제가 막히면 반쯤 남으니까요)
@@ -293,6 +293,7 @@ async function withdraw(){
 
 watchMember((user, profile, admin) => { if(leaving) return; me = { user, profile, admin }; draw() });
 </script>
+<script type="module" src="ask.js?v=1"></script>
 <script type="module" src="profile.js?v=12"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=5"></script>
