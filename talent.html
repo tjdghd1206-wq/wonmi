@@ -706,7 +706,7 @@ const sign = n => (n>0?'+':'') + fmt(n);
 
 /* ====== 아동 현황 ====== */
 const sel = new Set();
-const LEVELS = [['초','초등학생'],['중','중학생'],['고','고등학생']];
+const LEVELS = [['초','초등부'],['중','중등부'],['고','고등부']];
 function renderKids(){
   const q = $('q').value.trim();
   let list = D.kids.filter(k => !q || k.name.includes(q));
