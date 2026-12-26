@@ -1163,8 +1163,17 @@ function renderAuth(){
 let naverInfo = null, naverBusy = false, signingUp = false;
 let memberReady, memberShown = new Promise(ok => { memberReady = ok });
 document.querySelectorAll('.nv-only').forEach(el => el.classList.toggle('hide', !naverReady()));
+/* 관리 페이지에서 네이버 로그인을 눌렀으면 돌아갈 주소 (한 번 읽으면 지워요. 10분이 지났으면 없던 일로) */
+function naverBack(){
+  try{
+    const b = JSON.parse(sessionStorage.getItem('wm_nv_back') || 'null'); sessionStorage.removeItem('wm_nv_back');
+    if(b && Date.now() - b.t < 600e3) return 'admin.html' + (/^#[a-z]+$/.test(b.h) ? b.h : '');
+  }catch(e){}
+  return '';
+}
 function naverGo(){
   if(!/^https?:$/.test(location.protocol)) return msg('nMsg', '네이버 로그인은 웹 주소로 연 페이지에서만 작동해요.');
+  naverBack();   // 관리 페이지에서 누르고 그만둔 기록이 있으면 지워요
   naverStart();
 }
 function openJoin(){
@@ -1215,6 +1224,11 @@ async function doJoin(e){
 if(naverReady()){
   naverBusy = /[?&](code|error)=/.test(location.search);
   naverFinish().then(async r => {
+    const back = r ? naverBack() : '';
+    if(back && !r.isNew){   // 처음 온 네이버 계정이면 여기 남아서 가입부터 해요
+      if(r.error) try{ sessionStorage.setItem('wm_nv_err', r.error) }catch(e){}
+      return location.replace(back);
+    }
     // 로그인됐으면 이름이 화면에 나온 뒤에 안내를 걷어요
     if(r && !r.error) await Promise.race([memberShown, new Promise(ok => setTimeout(ok, 3000))]);
     document.documentElement.classList.remove('nv-busy');
