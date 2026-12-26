@@ -64,7 +64,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   /* toolbar */
   .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:18px}
   .bar .grow{flex:1}
-  .in{border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;outline:none;min-width:0}
+  .in{border:2px solid var(--line);border-radius:10px;box-sizing:border-box;height:44px;padding:0 12px;background:#fff;outline:none;min-width:0}
   .in:focus{border-color:var(--pink)}
   .btn{border:0;border-radius:10px;padding:10px 18px;font-weight:700;transition:.15s;white-space:nowrap}
   .btn-p{background:var(--pink);color:#fff}
@@ -254,7 +254,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
 <link rel="stylesheet" href="theme.css?v=7">
-<link rel="stylesheet" href="admin-ui.css?v=2">
+<link rel="stylesheet" href="admin-ui.css?v=3">
 <style>
   /* 위쪽 메뉴는 관리 페이지(admin.html)에 있어요 */
   @media screen{ #app{height:100vh;overflow-y:auto;scrollbar-gutter:stable both-edges} }

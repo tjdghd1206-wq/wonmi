@@ -18,6 +18,10 @@ nav.tabs:not(.gtabs) :is(button,a).on{color:#D9414E;border-bottom-color:#D9414E}
 /* 입력 칸 */
 .in{border:1px solid #DDD0CC;border-radius:4px}
 .in:focus{border-color:#3A3236}
+/* 같은 줄의 칸과 버튼은 높이가 같게: 화면 44px, 표 안 38px (팝업 창 38px은 각 페이지에) */
+:is(.bar,.panel) :is(input,select).in,:is(.bar,.panel) :is(.btn,.ghost){box-sizing:border-box;height:44px;padding-top:0!important;padding-bottom:0!important}
+:is(.bar,.panel) :is(a,label):is(.btn,.ghost){display:inline-flex;align-items:center;justify-content:center}
+td :is(input,select).in,td .btn{height:38px!important}
 /* 버튼: 빨강(주요) · 진한 회색(보조) · 흰색 테두리 */
 .btn{border-radius:6px}
 .btn-p{background:#D9414E} .btn-p:hover{background:#C1323F}
