@@ -830,8 +830,8 @@ $('list').addEventListener('change', async e => {
 });
 /* ---------- 아동 명단 ---------- */
 let kids = [], kidsUnsub = null, editId = null, kidsErr = '';
-// 저장은 짧게(초2), 화면에는 풀네임(초등학교 2학년)으로 보여 줘요
-const gradeName = g => /^[초중고]\d$/.test(g || '') ? `${({ 초:'초등학교', 중:'중학교', 고:'고등학교' })[g[0]]} ${g[1]}학년` : g || '';
+// 저장은 짧게(초2), 화면에는 풀네임(초등학생 2학년)으로 보여 줘요
+const gradeName = g => /^[초중고]\d$/.test(g || '') ? `${({ 초:'초등학생', 중:'중학생', 고:'고등학생' })[g[0]]} ${g[1]}학년` : g || '';
 for(const id of ['kGrade', 'kfGrade']) $(id).insertAdjacentHTML('beforeend', GRADES.map(g => `<option value="${g}">${gradeName(g)}</option>`).join(''));
 // 성별 체크: 처음엔 둘 다 비어 있고, 한번 고르면 남 ↔ 여로만 바뀌어요
 function setGender(id, v){ $(id).value = v || ''; $(id).parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === $(id).value)) }
