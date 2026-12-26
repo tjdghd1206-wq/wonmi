@@ -217,9 +217,9 @@
     <a href="#kids">명단<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></a>
     <a href="#talent">달란트</a>
     <a href="#market">달란트 시장</a>
-    <a href="#settle">연말 정산</a>
+    <a href="#settle" class="adm">연말 정산</a>
     <a href="#log">지급·사용 내역</a>
-    <a href="#settings">설정</a>
+    <a href="#settings" class="adm">설정</a>
     <span id="syncState" class="hide" role="status"></span>
   </div></nav>
   <div class="abody">
@@ -310,6 +310,7 @@
    (메뉴 모양만요. 아이들·회원 정보는 로그인을 확인한 뒤에 서버가 보내 줘요) */
 const TALENT_TABS = { talent:'kids', market:'market', settle:'settle', log:'log', settings:'settings' };
 const el = id => document.getElementById(id);
+const ADM_TABS = ['settle', 'settings'];   // 선생님에게는 안 보이는 메뉴
 function menuMark(v){
   const kid = v === 'kids' || v in TALENT_TABS;
   document.querySelectorAll('.gtabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
@@ -318,6 +319,7 @@ function menuMark(v){
   el('syncState').classList.toggle('hide', !(v in TALENT_TABS));
 }
 window.talentHost = {
+  ready(){ el('tFrame')?.contentWindow.showTab(talentTab) },   // 권한을 확인한 뒤에 보던 메뉴로
   sync(s){ el('syncState').textContent = s === 'saving' ? '저장 중…' : s === 'err' ? '저장 안 됨' : '저장됨'; el('syncState').classList.toggle('err', s === 'err') },
   dim(on, color){ if(color) el('tDim').style.background = color; el('tDim').style.height = el('kidsSub').getBoundingClientRect().bottom + 'px'; el('tDim').classList.toggle('hide', !on) },
   full(on){ el('tFrame')?.classList.toggle('full', on) }
@@ -355,7 +357,7 @@ function showTalent(v){
   if(who){
     if(who === 's') document.body.classList.add('ro');
     el('gate').classList.add('hide'); el('app').classList.remove('hide');
-    const v = location.hash.slice(1) || 'talent';
+    let v = location.hash.slice(1) || 'talent'; if(who === 's' && ADM_TABS.includes(v)) v = 'talent';
     talentFrame(); menuMark(v); showTalent(v);
   }
 }
@@ -476,6 +478,7 @@ $('q').oninput = render; $('fType').onchange = render; $('fSort').onchange = ren
 const VIEWS = { members: ['membersView', '회원'], kids: ['kidsView', '명단'], hero: ['heroView', '대문 사진'], trash: ['trashView', '휴지통'] };
 function showView(v){
   if(!(v in TALENT_TABS) && (RO ? v !== 'kids' : !VIEWS[v])) v = 'talent';
+  if(RO && ADM_TABS.includes(v)) v = 'talent';
   menuMark(v); showTalent(v);
   if(v in TALENT_TABS){ document.title = `${document.querySelector(`#kidsSub a[href="#${v}"]`).textContent} · 관리 페이지 · 원미지역아동센터`; return }
   for(const [k, [id]] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== v);

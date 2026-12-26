@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="ro">
 <head>
 <meta charset="UTF-8">
 <base target="_top">
@@ -259,6 +259,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   /* 위쪽 메뉴는 관리 페이지(admin.html)에 있어요 */
   @media screen{ #app{height:100vh;overflow-y:auto;scrollbar-gutter:stable both-edges} }
   .ubar,#app>header,nav.tabs{display:none!important}
+  html.ro .adm{display:none!important}   /* 관리자에게만 보이는 버튼 */
   .lock{background:#fff}
   html.quiet .lockbox{visibility:hidden}   /* 불러오는 동안에는 안내 상자 없이 */
 </style>
@@ -390,7 +391,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
 
   <!-- 시장 -->
   <section data-view="market" class="hide">
-    <div class="bar"><span class="grow" style="color:var(--muted);font-size:14px">아이들이 모은 달란트로 교환할 수 있는 상품이에요</span><button class="btn btn-v" onclick="openItemForm()">+ 상품 추가</button></div>
+    <div class="bar"><span class="grow" style="color:var(--muted);font-size:14px">아이들이 모은 달란트로 교환할 수 있는 상품이에요</span><button class="btn btn-v adm" onclick="openItemForm()">+ 상품 추가</button></div>
     <div class="items" id="items"></div>
   </section>
 
@@ -580,6 +581,9 @@ const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3','
 
 /* ====== 입장 (선생님·관리자 권한이 확인되면 바로 열려요) ====== */
 let unlocked = false;
+/* 선생님: 달란트 지급·교환·내역만. 연말 정산, 설정, 상품 추가·수정·삭제는 관리자만 (<html class="ro"> 이면 선생님) */
+const isAdm = () => !document.documentElement.classList.contains('ro');
+const ADM_TABS = ['settle', 'settings'];
 const host = (self !== top && parent.talentHost) || {};   // 관리 페이지와 이어 주는 것: 저장 표시, 창 뒤 어둡게, 전체 화면
 function showLock(){
   unlocked = true;
@@ -590,7 +594,7 @@ function showLock(){
 /* ====== 탭 ====== */
 function showTab(tab){
   const btns = [...document.querySelectorAll('.tabs button')];
-  if(!btns.some(x => x.dataset.tab === tab)) tab = 'kids';
+  if(!btns.some(x => x.dataset.tab === tab) || (ADM_TABS.includes(tab) && !isAdm())) tab = 'kids';
   if(!btns.some(x => x.dataset.tab === tab && x.classList.contains('on'))) $('app').scrollTop = 0;
   btns.forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   document.querySelectorAll('[data-view]').forEach(v => v.classList.toggle('hide', v.dataset.view !== tab));
@@ -789,7 +793,7 @@ const dropPic = id => { if(id && window.picDelete) window.picDelete(id).catch(e 
 function renderItems(){
   $('items').innerHTML = D.items.length ? D.items.map(it=>`
     <div class="item"><div class="em">${itemArt(it)}</div><h4>${esc(it.name)}</h4><div class="pr"><span class="coin">달</span>${fmt(it.price)}</div>
-    <div class="row"><button class="btn btn-p" onclick="openBuy(${jsArg(it.id)})">교환</button></div><div class="row2b"><button onclick="openItemForm(${jsArg(it.id)})">수정</button><button onclick="delItem(${jsArg(it.id)})">삭제</button></div></div>`).join('')
+    <div class="row"><button class="btn btn-p" onclick="openBuy(${jsArg(it.id)})">교환</button></div><div class="row2b adm"><button onclick="openItemForm(${jsArg(it.id)})">수정</button><button onclick="delItem(${jsArg(it.id)})">삭제</button></div></div>`).join('')
     : '<div class="empty" style="grid-column:1/-1">상품을 추가해 주세요</div>';
 }
 const EMOJIS = [...'🎁🍫🍬🍭🍪🍩🍦🧃🍜🍗🍕🎂✏📒📚🎨🖍📎🧸🎈⚽🎲🧩🎮🎧💍🎀👕🧢🎒'].map(x => ['✏','🖍','☂'].includes(x) ? x + '\uFE0F' : x);
@@ -826,6 +830,7 @@ $('ifFile').onchange = async e => {
   try{ ifPic = await shrinkPic(f); drawItemForm() }catch(err){ $('ifErr').textContent = '이 사진은 열 수 없어요. JPG나 PNG 사진으로 골라 주세요.' }
 };
 function openItemForm(id){
+  if(!isAdm()) return;
   editItem = id||null; const it = id && D.items.find(x=>x.id===id);
   $('ifTitle').textContent = it ? '상품 수정' : '상품 추가';
   $('ifEmoji').value = it ? it.emoji : '🎁'; $('ifName').value = it ? it.name : ''; $('ifPrice').value = it ? it.price : '';
@@ -852,6 +857,7 @@ $('itemForm').onsubmit = async e => {
   closeM(); render();
 };
 function delItem(id){
+  if(!isAdm()) return;
   const it = D.items.find(x=>x.id===id); if(!it) return;
   if(!confirm(`'${it.name}' 상품을 삭제할까요?\n이미 교환한 기록과 아이들 달란트는 그대로 남아요.`)) return;
   D.items = D.items.filter(x=>x.id!==id); save(); dropPic(it.pic); render(); toast('상품을 삭제했어요', false);
@@ -1124,6 +1130,7 @@ let opened = false;
 window.picSave = (id, src) => setDoc(doc(db, 'talent', id), { src });
 window.picDelete = id => deleteDoc(doc(db, 'talent', id));
 watchMember((user, profile, admin) => {
+  document.documentElement.classList.toggle('ro', !admin);
   const teacher = (profile && profile.status === 'approved' && profile.type === '선생님') || admin;
   if(!teacher){
     opened = false;
@@ -1194,7 +1201,7 @@ function startCloud(){
     fillDefaults(); synced = state(); window.cloudReady = true;
     if(migrateReasons()) save();   // 예전 기본 배점(100)을 10으로 한 번 바꿔 저장   // 달란트 기록을 다 불러왔어요 (명단 자동 추가는 이 뒤에만)
     if(!snap.metadata.hasPendingWrites) syncMark('ok');
-    if(!ready){ ready = true; showLock() }
+    if(!ready){ ready = true; showLock(); host.ready?.() }
     else if(unlocked){ render(); if(curKid) renderDetail() }
     syncRoster();   // 명단에서 바뀐 이름·학년 맞추기
   }, err => { console.warn(err); showGate('<b>달란트 기록을 불러오지 못했어요.</b><br>승인된 선생님 계정인지 확인하고 새로고침해 주세요.') });
