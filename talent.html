@@ -284,19 +284,27 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   .selbox{border-color:#D9414E;background:rgba(217,65,78,.08);border-radius:2px}
   /* 여러 명을 고르면 화면 아래에 늘 떠 있는 막대 */
   .bulk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 24px);margin:0;justify-content:center;gap:10px;padding:12px 16px}
-  /* 어두운 유리 느낌 막대: 칸은 모두 높이 38px, 모서리 8px, 글자 15px, 같은 바탕색 */
-  #bulk{background:rgba(58,50,54,.72);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:0;border-radius:12px;box-shadow:0 10px 28px rgba(58,50,54,.22);padding:8px;gap:8px;color:#fff}
-  #bulk b{color:#fff;font-size:15px;font-weight:700;white-space:nowrap;margin:0;padding:0 8px 0 10px}
-  #bulk select,#bulk button,#bulk .stp,#bulk input{box-sizing:border-box;height:38px;margin:0;border:0;border-radius:8px;font:inherit;font-size:15px;font-weight:700;color:#fff;background-color:transparent}
-  #bulk select,#bulk .stp,#bulk .clr{background-color:rgba(255,255,255,.17)}
-  #bulk select{padding:0 10px;max-width:180px;cursor:pointer} #bulk select option{color:#3A3236;background:#fff}
+  /* 주기 막대와 확인 창: 같은 연분홍 바탕, 모서리 12px, 칸은 흰색·8px, 빨강은 실행 버튼에만 */
+  #bulk,#mAsk .mbox{border:1px solid #E8969C!important;border-radius:12px;color:#3A3236;box-shadow:0 12px 32px rgba(150,50,60,.2)}
+  #bulk{background:rgba(255,226,225,.84);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);padding:8px;gap:8px}
+  #bulk b{color:#3A3236;font-size:15px;font-weight:700;white-space:nowrap;margin:0;padding:0 8px 0 10px}
+  #bulk select,#bulk button,#bulk .stp,#bulk input{box-sizing:border-box;height:38px;margin:0;border:0;border-radius:8px;font:inherit;font-size:15px;font-weight:700;color:#3A3236;background-color:transparent}
+  #bulk select,#bulk .stp,#bulk .clr{background-color:#fff;border:1px solid #EFCFCD}
+  #bulk select{padding:0 10px;max-width:180px;cursor:pointer}
   #bulk .stp{display:flex;align-items:center}
-  #bulk button{padding:0 16px;cursor:pointer;white-space:nowrap} #bulk .stp button{width:36px;padding:0}
-  #bulk .stp input{width:48px;padding:0;text-align:center;-moz-appearance:textfield;appearance:textfield}
+  #bulk button{padding:0 16px;cursor:pointer;white-space:nowrap} #bulk .stp button{width:36px;height:36px;padding:0;color:#D9414E}
+  #bulk .stp input{width:48px;height:36px;padding:0;text-align:center;-moz-appearance:textfield;appearance:textfield}
   #bulk .stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  #bulk select:hover,#bulk .clr:hover,#bulk .stp button:hover{background-color:rgba(255,255,255,.27)}
-  #bulk #bulkGo{background-color:#D9414E} #bulk #bulkGo:hover{background-color:#C53541}
-  #bulk :focus-visible{outline:2px solid #fff;outline-offset:1px}
+  #bulk select:hover,#bulk .clr:hover,#bulk .stp button:hover{background-color:#FFF3F2}
+  #bulk #bulkGo{background-color:#D9414E;color:#fff} #bulk #bulkGo:hover{background-color:#C53541}
+  #bulk :focus-visible,#mAsk :focus-visible{outline:2px solid #3A3236;outline-offset:1px}
+  #mAsk .mbox{background:#FFF0EF;padding:20px}
+  #mAsk h3{font-size:21px;color:#3A3236}
+  #mAsk #askWho{margin:14px 0 0;padding:11px 14px 0;background:#fff;border:1px solid #EFCFCD;border-bottom:0;border-radius:8px 8px 0 0;font-size:16px}
+  #mAsk #askWhat{margin:0;padding:2px 14px 11px;background:#fff;border:1px solid #EFCFCD;border-top:0;border-radius:0 0 8px 8px;font-size:15px}
+  #mAsk #askWhat .neg{color:#3A3236}
+  #mAsk .askb{margin-top:14px;gap:8px} #mAsk .btn{height:42px;min-height:0;padding:0 16px;border-radius:8px;font-size:15px;font-weight:700}
+  #mAsk .btn-l{background:#fff;border:1px solid #EFCFCD;color:#3A3236} #mAsk .btn-l:hover{background:#FFF8F7}
   #bulk:not(.hide) ~ #kids{padding-bottom:95px}
   body:has(#bulk:not(.hide)) .toast{bottom:90px}
   @media(max-width:600px){ .bulk{width:calc(100vw - 24px);bottom:12px} #bulk select{flex:1 0 96px} #bulkGo{flex:1} #bulk:not(.hide) ~ #kids{padding-bottom:140px} body:has(#bulk:not(.hide)) .toast{bottom:130px} }
