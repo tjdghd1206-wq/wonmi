@@ -391,6 +391,18 @@
   .who span{display:block;padding:8px 12px;border:2px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s}
   .who input:checked+span{border-color:var(--pink);background:var(--rose);color:var(--pink)}
   .who input:focus-visible+span{outline:2px solid var(--pink);outline-offset:2px}
+  /* 로그인·가입 창: 칸을 낮추고, 가입 신청 버튼은 창 아래에 늘 보이게 */
+  #auth .mbox{max-height:calc(100dvh - 24px)} #auth.modal{padding:12px}
+  #auth .fld input,#auth .seg span{height:44px;border-width:1px;border-radius:8px;font-size:16px} #auth .seg span{display:grid;place-items:center;padding:0;font-size:15px}
+  #auth .btn-naver{border-radius:8px;padding:0;height:46px}
+  #auth .mbox:has(#fSignup:not(.hide),#fJoin:not(.hide)){max-width:480px}
+  #auth .mbox:has(#fSignup:not(.hide),#fJoin:not(.hide)) .mtop{padding-top:14px} #auth .mbox:has(#fSignup:not(.hide),#fJoin:not(.hide)) .mtop img{height:40px}
+  #fSignup,#fJoin{padding-top:6px;padding-bottom:16px} :is(#fSignup,#fJoin) .fld{margin-bottom:9px} :is(#fSignup,#fJoin) .fld label{margin-bottom:3px} :is(#fSignup,#fJoin) .chk{margin:2px 0 4px;font-size:13px;line-height:1.5}
+  :is(#fSignup,#fJoin) .who label{flex:1 0 auto;margin:0} :is(#fSignup,#fJoin) .who span{padding:6px 7px;border-width:1px;font-size:13px;text-align:center}
+  #jEmail{background:#FAF7F6;color:var(--muted)}
+  .row2.wide:has(>.hide){grid-template-columns:1fr}
+  .mgo{position:sticky;bottom:0;z-index:2;background:#fff;padding:8px 0} .mgo .msg:empty{display:none}
+  @media (max-width:480px){ .row2.wide{grid-template-columns:1fr;gap:0} #fSignup,#fJoin{padding-left:20px;padding-right:20px} }
   .pick{display:block;position:relative;margin:0 0 12px}
   .pick span{display:block;padding:12px 14px;border:2px dashed var(--line);border-radius:12px;font-size:14.5px;color:var(--muted);cursor:pointer;transition:.15s}
   .pick input:checked+span{border:2px solid var(--pink);background:var(--rose);color:var(--ink)}
@@ -865,11 +877,11 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
     <!-- 회원가입 -->
     <form id="fSignup" class="hide" onsubmit="return doSignup(event)">
       <h3 class="mtitle" style="padding:0">회원가입</h3>
-      <p class="mdesc" style="padding:0 0 14px">가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.</p>
+      <p class="mdesc" style="padding:0 0 10px">가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.</p>
       <div class="nv-only hide">
         <button type="button" class="btn-naver" onclick="naverGo()"><span class="n">N</span> 네이버로 간편 가입</button>
         <div class="msg" id="nMsg"></div>
-        <div class="or" style="margin:6px 0 14px">또는 아이디로 가입</div>
+        <div class="or" style="margin:4px 0 8px">또는 아이디로 가입</div>
       </div>
       <div class="row2">
         <div class="fld"><label for="sName">이름</label><input id="sName" autocomplete="name" required maxlength="20"></div>
@@ -880,13 +892,14 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
         <div class="fld"><label for="sPw">비밀번호 <small class="hint">8자 이상</small></label><input id="sPw" type="password" autocomplete="new-password" required minlength="8"></div>
         <div class="fld"><label for="sPw2">비밀번호 확인</label><input id="sPw2" type="password" autocomplete="new-password" required></div>
       </div>
-      <div class="fld"><label for="sPhone">휴대폰 번호 <small class="hint">번호 하나에 계정 하나</small></label><input id="sPhone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="010-0000-0000" maxlength="13" data-phone></div>
-      <div class="fld"><label for="sEmail">이메일 <small class="hint">선택 · 센터 연락용</small></label><input id="sEmail" type="email" autocomplete="email" placeholder="example@naver.com"></div>
+      <div class="row2 wide">
+        <div class="fld"><label for="sPhone">휴대폰 번호 <small class="hint">번호 하나에 계정 하나</small></label><input id="sPhone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="010-0000-0000" maxlength="13" data-phone></div>
+        <div class="fld"><label for="sEmail">이메일 <small class="hint">선택 · 센터 연락용</small></label><input id="sEmail" type="email" autocomplete="email" placeholder="example@naver.com"></div>
+      </div>
       <div class="fld"><label>어떤 분이세요? <small class="hint">센터에서 승인할 때 참고해요</small></label><div class="who" data-who="s"><label><input type="radio" name="sWish" value="학부모"><span>👨‍👩‍👧 학부모</span></label><label><input type="radio" name="sWish" value="선생님"><span>🧑‍🏫 선생님</span></label><label><input type="radio" name="sWish" value="자원봉사자"><span>🤝 봉사</span></label><label><input type="radio" name="sWish" value="후원자"><span>💝 후원</span></label><label><input type="radio" name="sWish" value="지역주민"><span>🏘️ 기타</span></label></div></div>
       <div class="fld hide" id="sChildBox"><label for="sChild">자녀 이름 <small class="hint">여럿이면 쉼표로 · 센터 아동 명단과 이어 드려요</small></label><input id="sChild" maxlength="40" placeholder="예: 김하늘, 김바다"></div>
-      <label class="chk"><input type="checkbox" id="sAgree"> 만 14세 이상이며, 개인정보(이름, 휴대폰 번호, 성별, 이메일, 자녀 이름) 수집·이용에 동의합니다 (필수) <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:underline">내용 보기</a></label>
-      <div class="msg" id="sMsg"></div>
-      <button class="btn btn-main" type="submit" id="sBtn">가입 신청</button>
+      <label class="chk"><input type="checkbox" id="sAgree"> <span>만 14세 이상이며, 개인정보(이름, 휴대폰 번호, 성별, 이메일, 자녀 이름) 수집·이용에 동의합니다 (필수) <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:underline">내용 보기</a></span></label>
+      <div class="mgo"><div class="msg" id="sMsg"></div><button class="btn btn-main" type="submit" id="sBtn">가입 신청</button></div>
       <div class="mfoot"><a href="#" onclick="showStep('fLogin');return false">← 로그인으로 돌아가기</a></div>
     </form>
 
@@ -898,13 +911,15 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
         <div class="fld"><label for="jName">이름</label><input id="jName" autocomplete="name" required maxlength="20"></div>
         <div class="fld"><label>성별</label><div class="seg"><label><input type="radio" name="jGender" value="남"><span>남</span></label><label><input type="radio" name="jGender" value="여"><span>여</span></label></div></div>
       </div>
-      <div class="fld"><label for="jPhone">휴대폰 번호 <small class="hint">번호 하나에 계정 하나</small></label><input id="jPhone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="010-0000-0000" maxlength="13" data-phone></div>
-      <div class="fld hide" id="jBirthBox"><label for="jBirth">생년월일</label><input id="jBirth" type="date" min="1900-01-01" max="9999-12-31"></div>
+      <div class="row2 wide">
+        <div class="fld"><label for="jPhone">휴대폰 번호 <small class="hint">번호 하나에 계정 하나</small></label><input id="jPhone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="010-0000-0000" maxlength="13" data-phone></div>
+        <div class="fld hide" id="jBirthBox"><label for="jBirth">생년월일</label><input id="jBirth" type="date" min="1900-01-01" max="9999-12-31"></div>
+      </div>
+      <div class="fld hide" id="jEmailBox"><label for="jEmail">이메일 <small class="hint">네이버에서 받은 주소예요</small></label><input id="jEmail" type="email" readonly></div>
       <div class="fld"><label>어떤 분이세요? <small class="hint">센터에서 승인할 때 참고해요</small></label><div class="who" data-who="j"><label><input type="radio" name="jWish" value="학부모"><span>👨‍👩‍👧 학부모</span></label><label><input type="radio" name="jWish" value="선생님"><span>🧑‍🏫 선생님</span></label><label><input type="radio" name="jWish" value="자원봉사자"><span>🤝 봉사</span></label><label><input type="radio" name="jWish" value="후원자"><span>💝 후원</span></label><label><input type="radio" name="jWish" value="지역주민"><span>🏘️ 기타</span></label></div></div>
       <div class="fld hide" id="jChildBox"><label for="jChild">자녀 이름 <small class="hint">여럿이면 쉼표로 · 센터 아동 명단과 이어 드려요</small></label><input id="jChild" maxlength="40" placeholder="예: 김하늘, 김바다"></div>
       <label class="chk"><input type="checkbox" id="jAgree"> <span>만 14세 이상이며, 개인정보(이름, 휴대폰 번호, 성별, <span id="jAgBirth">생년월일, </span>이메일, 자녀 이름) 수집·이용에 동의합니다 (필수) <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:underline">내용 보기</a></span></label>
-      <div class="msg" id="jMsg"></div>
-      <button class="btn btn-main" type="submit" id="jBtn">가입 신청</button>
+      <div class="mgo"><div class="msg" id="jMsg"></div><button class="btn btn-main" type="submit" id="jBtn">가입 신청</button></div>
       <div class="mfoot"><a href="#" onclick="logout();return false">취소하고 로그아웃</a></div>
     </form>
 
@@ -1055,7 +1070,7 @@ async function doSignup(e){
   if(pw !== $id('sPw2').value) return msg('sMsg','비밀번호가 서로 달라요.');
   if(!PHONE_RE.test(phone)) return msg('sMsg','휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)');
   if(email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return msg('sMsg','이메일 주소를 다시 확인해 주세요. (안 적어도 돼요)');
-  if(!$id('sAgree').checked) return msg('sMsg','만 14세 이상 확인과 개인정보 수집·이용에 동의해 주세요.');
+  if(!$id('sAgree').checked) return $id('sAgree').parentElement.scrollIntoView({ block:'center' }), msg('sMsg','만 14세 이상 확인과 개인정보 수집·이용에 동의해 주세요.');
   $id('sBtn').disabled = true; signingUp = true; msg('sMsg','가입 신청 중이에요…', true);
   try{
     await signUp({ name, loginId, email, password: pw, phone, gender: radio('sGender'), wish: radio('sWish'), childName: radio('sWish') === '학부모' ? $id('sChild').value.trim() : '' });
@@ -1156,7 +1171,9 @@ function openJoin(){
     : `<b>${esc(loginIdOf(me.user?.email))}</b> 계정의 가입 신청이 끝나지 않았어요.<br>아래 내용을 적으면 신청이 접수되고, <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.`;
   $id('jName').value = (nv ? naverInfo?.name : me.user?.displayName) || '';
   // 네이버가 알려 준 정보 미리 채우기 (본인이 고칠 수 있어요)
-  $id('jBirthBox').classList.toggle('hide', !nv); $id('jAgBirth').classList.toggle('hide', !nv);
+  $id('jBirthBox').classList.toggle('hide', !nv); $id('jAgBirth').classList.toggle('hide', !nv); 
+  const mail = nv ? naverInfo?.email || me.user?.email || '' : '';   // 네이버가 확인해 준 주소라 고칠 수 없게 보여 주기만 해요
+  $id('jEmail').value = mail; $id('jEmailBox').classList.toggle('hide', !mail);
   $id('jBirth').required = nv; $id('jBirth').max = new Date().toISOString().slice(0, 10);
   if(nv && naverInfo){
     if(naverInfo.phone) $id('jPhone').value = fmtPhone(naverInfo.phone);
@@ -1176,11 +1193,11 @@ async function doJoin(e){
     if(d14 > `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`) return msg('jMsg','홈페이지 회원 가입은 만 14세 이상만 할 수 있어요.');
   }
   const info = { name, phone, birth, gender: radio('jGender'), wish: radio('jWish'), childName: radio('jWish') === '학부모' ? $id('jChild').value.trim() : '' };
-  if(!$id('jAgree').checked) return msg('jMsg','만 14세 이상 확인과 개인정보 수집·이용에 동의해 주세요.');
+  if(!$id('jAgree').checked) return $id('jAgree').parentElement.scrollIntoView({ block:'center' }), msg('jMsg','만 14세 이상 확인과 개인정보 수집·이용에 동의해 주세요.');
   $id('jBtn').disabled = true;
   try{
     const nv = isNaverUser();
-    const status = nv ? await naverJoin({ ...info, email: (naverInfo && naverInfo.email) || me.user?.email || '' }) : await finishEmailJoin(info);
+    const status = nv ? await naverJoin({ ...info, email: $id('jEmail').value.trim() }) : await finishEmailJoin(info);
     me = await refreshMember(); renderAuth();
     $id('doneTitle').textContent = status === 'pending' ? '가입 신청이 접수됐어요' : '가입이 완료됐어요';
     const next = nv ? '<br><br><small>다음부터는 <b>로그인 → 네이버로 로그인</b>을 누르면 바로 들어와요.</small>' : '';
