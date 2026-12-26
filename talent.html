@@ -292,6 +292,10 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   #askWhat{margin:6px 0 0;font-size:16px}
   #askWhat b{font-size:22px}
   #askWhat .pos{color:#D9414E} #askWhat .neg{color:#5F6B7A}
+  .lseg{display:flex;border:1px solid #DDD0CC;border-radius:6px;overflow:hidden}
+  .lseg button{border:0;background:#fff;padding:10px 14px;font:inherit;font-size:15px;font-weight:700;color:var(--muted);cursor:pointer}
+  .lseg button + button{border-left:1px solid #DDD0CC}
+  .lseg button[aria-pressed=true]{background:#FFF6F5;color:#D9414E}
   .askb{display:flex;gap:10px;margin-top:20px} .askb .btn{flex:1}
   .item .pr,.money{color:#D9414E}
   .item{text-align:center}
@@ -446,13 +450,14 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   <!-- 내역 -->
   <section data-view="log" class="hide">
     <div class="bar">
+      <div class="lseg adm" id="logSeg"><button type="button" data-l="tx" aria-pressed="true">지급·사용 내역</button><button type="button" data-l="cancel" aria-pressed="false">취소한 기록</button></div>
       <select class="in" id="fKid"></select>
-      <input class="in" id="fMonth" type="month" max="9999-12">
+      <select class="in" id="fMonth" autocomplete="off" aria-label="기간"><option value="">전체 기간</option></select>
       <span class="grow"></span>
-      <button class="btn btn-l" onclick="downloadCSV()">엑셀(CSV)로 받기</button>
+      <button class="btn btn-l" id="csvBtn" onclick="downloadCSV()">엑셀(CSV)로 받기</button>
     </div>
     <div class="panel tscroll"><table>
-      <thead><tr><th>날짜</th><th>아동</th><th>사유</th><th class="num">달란트</th><th></th></tr></thead>
+      <thead id="logHead"><tr><th>날짜</th><th>아동</th><th>사유</th><th class="num">달란트</th><th></th></tr></thead>
       <tbody id="logBody"></tbody>
     </table></div>
   </section>
@@ -653,6 +658,7 @@ function askEnd(yes){
 }
 function undo(){
   if(!lastTx.length) return;
+  D.tx.forEach(t => { if(lastTx.includes(t.id)) markCancel(t, 'undo') });
   D.tx = D.tx.filter(t => !lastTx.includes(t.id)); lastTx = [];
   if(lastUndoExtra){ lastUndoExtra(); lastUndoExtra = null }
   save(); render(); if(curKid) renderDetail();
@@ -918,17 +924,46 @@ function logRows(){
   const kid = $('fKid').value, m = $('fMonth').value;
   return D.tx.filter(t => (!kid || t.kidId===kid) && (!m || ym(t.at)===m)).slice().reverse();
 }
+/* 취소한 기록 (관리자만 봐요): 지운 기록의 원래 내용과 취소한 사람·시각 */
+let CANCELS = [], logMode = 'tx';
+const willCancel = new Map();   // 이번 저장에서 취소로 남길 기록: id → {t, how}
+const markCancel = (t, how) => willCancel.set(t.id, { t, how });
+const TX_HEAD = $('logHead').innerHTML;
+$('logSeg').onclick = e => { const b = e.target.closest('button'); if(b){ logMode = b.dataset.l; renderLog() } };
+function cancelRows(){
+  const kid = $('fKid').value, m = $('fMonth').value;
+  return CANCELS.filter(c => (!kid || c.kidId === kid) && (!m || ym(c.cat) === m)).sort((a, b) => b.cat - a.cat);
+}
 function renderLog(){
+  const can = logMode === 'cancel' && isAdm();
+  $('logSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'cancel') === can));
+  $('csvBtn').classList.toggle('hide', can);
+  $('logHead').innerHTML = can ? '<tr><th>취소한 때</th><th>취소한 사람</th><th>아동</th><th>원래 기록</th><th class="num">달란트</th></tr>' : TX_HEAD;
   const cur = $('fKid').value;
   $('fKid').innerHTML = '<option value="">전체 아동</option>' + D.kids.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('');
   $('fKid').value = cur;
+  // 기록이 있는 달만 고를 수 있어요
+  const mon = $('fMonth').value, months = [...new Set(can ? CANCELS.map(c => ym(c.cat)) : D.tx.map(t => ym(t.at)))];
+  if(mon && !months.includes(mon)) months.push(mon);
+  $('fMonth').innerHTML = '<option value="">전체 기간</option>' + months.sort().reverse().map(m => `<option value="${m}">${m.slice(0,4)}년 ${Number(m.slice(5))}월</option>`).join('');
+  $('fMonth').value = mon;
+  if(can){
+    const list = cancelRows();
+    $('logBody').innerHTML = list.length ? list.slice(0,500).map(c => {
+      const k = kidById(c.kidId);
+      return `<tr><td>${fmtDate(c.cat)}</td><td>${esc(c.by || '이름 없음')}</td><td>${k ? esc(k.name) : '(삭제됨)'}</td><td>${esc(c.reason)} <small style="color:var(--muted)">${fmtDate(c.at)}${c.how === 'undo' ? ', 되돌리기' : ''}</small></td><td class="num" style="color:var(--muted);text-decoration:line-through">${sign(c.amt)}</td></tr>`;
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:40px">취소한 기록이 없어요</td></tr>';
+    return;
+  }
   const rows = logRows();
   $('logBody').innerHTML = rows.length ? rows.slice(0,500).map(t=>{
     const k = kidById(t.kidId);
     return `<tr><td>${fmtDate(t.at)}</td><td>${k?esc(k.name):'(삭제됨)'}</td><td>${esc(t.reason)}</td><td class="num ${t.amt>0?'pos':'neg'}">${sign(t.amt)}</td><td class="num"><button class="xbtn" onclick="delTx(${jsArg(t.id)})">취소</button></td></tr>`;
   }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:40px">내역이 없어요</td></tr>';
 }
-function delTx(id){ if(!confirm('이 기록을 취소할까요?')) return; D.tx = D.tx.filter(t=>t.id!==id); save(); render() }
+function delTx(id){ const t = D.tx.find(t=>t.id===id); if(!t) return;
+  const k = kidById(t.kidId);
+  if(!confirm(`${k ? k.name + ' ' : ''}${t.reason} ${sign(t.amt)}\n이 기록을 취소할까요?`)) return; markCancel(t, 'log'); D.tx = D.tx.filter(t=>t.id!==id); save(); render() }
 function download(name, text, type){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
@@ -975,6 +1010,7 @@ function restore(input){
 function resetAll(){
   if(prompt('모든 선생님이 함께 쓰는 공용 기록이 지워져요. 정말 지우려면 "삭제"라고 입력하세요') !== '삭제') return;
   Object.keys(PICS).forEach(dropPic);
+  window.cancelClear?.();
   D = JSON.parse(JSON.stringify(DEFAULT)); delete D.pin; fillDefaults(); sel.clear(); save(); render(); toast('모든 기록을 지웠어요', false);
 }
 
@@ -1165,7 +1201,15 @@ import { collection, doc, onSnapshot, writeBatch, deleteField, setDoc, deleteDoc
 let opened = false;
 window.picSave = (id, src) => setDoc(doc(db, 'talent', id), { src });
 window.picDelete = id => deleteDoc(doc(db, 'talent', id));
+let me = { name:'', uid:'' };   // 취소한 기록에 남길 이름
+window.cancelClear = () => {   // 모든 기록 지우기: 취소한 기록도 함께
+  if(!synced) return;
+  const batch = writeBatch(db), ms = new Set(CANCELS.map(c => ym(c.at)));
+  ms.forEach(m => batch.set(doc(db, 'talent', 'tx-' + m), { x: deleteField() }, { merge:true }));
+  if(ms.size) batch.commit().catch(e => console.warn('취소한 기록 지우기', e));
+};
 watchMember((user, profile, admin) => {
+  me = { name: profile?.name || (admin ? '관리자' : ''), uid: user?.uid || '' };
   document.documentElement.classList.toggle('ro', !admin);
   const teacher = (profile && profile.status === 'approved' && profile.type === '선생님') || admin;
   if(!teacher){
@@ -1195,7 +1239,7 @@ function startRoster(){
 /* ====== 공용 저장소 연결 ====== */
 // talent/meta        : 아동·상품·사유·정산 설정·정산 기록
 // talent/pic-…       : 상품 사진 한 장 { src }
-// talent/tx-YYYY-MM  : 그달의 지급·사용 기록 { t: { 기록id: [아동id, 금액, 사유, 시각] } }
+// talent/tx-YYYY-MM  : 그달의 지급·사용 기록 { t: { 기록id: [아동id, 금액, 사유, 시각] }, x: 취소한 기록 { 기록id: [아동id, 금액, 사유, 원래 시각, 취소 시각, 취소한 사람, uid, 방법] } }
 const META = ['kids','items','reasons','settle','settlements','rv'];
 let synced = null, unsub = null, firstDone = false, ready = false;
 const clean = v => JSON.parse(JSON.stringify(v ?? null));
@@ -1211,8 +1255,14 @@ window.cloudSave = async () => {
   if(Object.keys(meta).length){ batch.set(doc(db, 'talent', 'meta'), meta, { merge:true }); n++ }
   const months = {};
   for(const t of D.tx) if(!synced.tx.has(t.id)) (months[ym(t.at)] ||= {})[t.id] = [t.kidId, Number(t.amt), t.reason || '', t.at];
-  for(const [id, m] of synced.tx) if(!now.tx.has(id)) (months[m] ||= {})[id] = deleteField();
-  for(const [m, t] of Object.entries(months)){ batch.set(doc(db, 'talent', 'tx-' + m), { t }, { merge:true }); n++ }
+  const gone = {};   // 취소한 기록: 지우는 것과 같은 저장에 함께 남겨요
+  for(const [id, m] of synced.tx) if(!now.tx.has(id)){
+    (months[m] ||= {})[id] = deleteField();
+    const c = willCancel.get(id);
+    if(c) (gone[m] ||= {})[id] = [c.t.kidId, Number(c.t.amt), c.t.reason || '', c.t.at, Date.now(), me.name, me.uid, c.how];
+  }
+  willCancel.clear();
+  for(const [m, t] of Object.entries(months)){ batch.set(doc(db, 'talent', 'tx-' + m), gone[m] ? { t, x: gone[m] } : { t }, { merge:true }); n++ }
   synced = now;
   if(!n) return;
   syncMark('saving');
@@ -1233,6 +1283,9 @@ function startCloud(){
     const tx = [];
     for(const [id, d] of Object.entries(docs)) if(id.startsWith('tx-'))
       for(const [tid, v] of Object.entries(d.t || {})) tx.push({ id:tid, kidId:v[0], amt:v[1], reason:v[2], at:v[3] });
+    CANCELS = [];
+    for(const [id, d] of Object.entries(docs)) if(id.startsWith('tx-'))
+      for(const v of Object.values(d.x || {})) CANCELS.push({ kidId:v[0], amt:v[1], reason:v[2], at:v[3], cat:v[4], by:v[5], how:v[7] });
     D.tx = tx.sort((a, b) => a.at - b.at);
     fillDefaults(); synced = state(); window.cloudReady = true;
     if(isAdm() && migrateReasons()) save();   // 예전 기본 배점(100)을 10으로 한 번 바꿔 저장   // 달란트 기록을 다 불러왔어요 (명단 자동 추가는 이 뒤에만)
