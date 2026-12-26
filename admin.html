@@ -615,11 +615,11 @@ function typeSelect(r){
     + (cur ? '' : '<option value="" selected>— 구분 선택 —</option>')
     + TYPES.filter(x => x !== '센터장' || x === cur || top).map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}${x === '센터장' && x !== cur && boss ? ' disabled' : ''}>${x}${x === sug ? ' (본인 선택)' : ''}${x === '센터장' && x !== cur && boss ? ` (지금 ${esc(boss.name)}님)` : ''}</option>`).join('') + '</select>';
 }
-/* 홈페이지 관리 권한: 센터장·선생님에게만 줄 수 있어요. 내 권한과 최고 관리자의 권한은 못 바꿔요 (실수로 잠기지 않게) */
+/* 관리자 권한: 센터장·선생님에게만 줄 수 있어요. 내 권한과 최고 관리자의 권한은 못 바꿔요 (실수로 잠기지 않게) */
 function adminBox(r){
   if(!ADMIN_TYPES.includes(r.type)) return '';
   const mine = r.uid === auth.currentUser.uid, lock = locked(r);
-  return `<label class="adm${r.admin ? ' on' : ''}"${mine ? ' title="내 권한은 여기서 바꿀 수 없어요"' : lock ? ' title="최고 관리자의 권한은 바꿀 수 없어요"' : ''}><input type="checkbox" data-adm="${r.uid}"${r.admin ? ' checked' : ''}${mine || lock ? ' disabled' : ''}> 홈페이지 관리</label>`;
+  return `<label class="adm${r.admin ? ' on' : ''}"${mine ? ' title="내 권한은 여기서 바꿀 수 없어요"' : lock ? ' title="최고 관리자의 권한은 바꿀 수 없어요"' : ''}><input type="checkbox" data-adm="${r.uid}"${r.admin ? ' checked' : ''}${mine || lock ? ' disabled' : ''}> 관리자</label>`;
 }
 /* 자녀: 아동 명단과 이어진 아이들, 아직 안 이었으면 가입 때 적은 이름 */
 const kidName = id => (kids.find(k => k.id === id) || {}).name;
@@ -763,8 +763,8 @@ $('list').addEventListener('change', async e => {
   const c = e.target.closest('input[data-adm]');
   if(c){
     const r = rows.find(x => x.uid === c.dataset.adm), on = c.checked;
-    if(on && !confirm(`${r.name}님에게 홈페이지 관리 권한을 줄까요?\n회원 승인·삭제, 아동 명단, 대문 사진을 바꿀 수 있게 돼요.`)){ c.checked = false; return }
-    try{ await setMember(r.uid, { admin: on }); r.admin = on; c.closest('label').classList.toggle('on', on); toast(on ? `${r.name}님에게 홈페이지 관리 권한을 줬어요` : `${r.name}님의 홈페이지 관리 권한을 거뒀어요`) }
+    if(on && !confirm(`${r.name}님에게 관리자 권한을 줄까요?\n회원 승인·삭제, 아동 명단, 대문 사진을 바꿀 수 있게 돼요.`)){ c.checked = false; return }
+    try{ await setMember(r.uid, { admin: on }); r.admin = on; c.closest('label').classList.toggle('on', on); toast(on ? `${r.name}님에게 관리자 권한을 줬어요` : `${r.name}님의 관리자 권한을 거뒀어요`) }
     catch(err){ c.checked = !on; toast(errMsg(err)) }
     return;
   }
@@ -952,6 +952,6 @@ showView(location.hash.slice(1));   // 처음 열 때 주소 끝(#kids 등)에 �
 
 </script>
 <script type="module" src="chatdock.js?v=15"></script>
-<script type="module" src="profile.js?v=11"></script>
+<script type="module" src="profile.js?v=12"></script>
 </body>
 </html>

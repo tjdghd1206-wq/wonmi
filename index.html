@@ -1053,8 +1053,8 @@ async function doReset(){
 /* 내 정보 */
 /* 회원 구분과 권한을 한 줄로: 예) 선생님 + 관리자 권한 */
 function roleText(p){
-  if(!p.type) return me.admin ? '홈페이지 관리' : '센터에서 정해요';
-  return esc(p.type) + (me.admin ? ' <small class="rbadge">홈페이지 관리</small>' : '');
+  if(!p.type) return me.admin ? '관리자' : '센터에서 정해요';
+  return esc(p.type) + (me.admin ? ' <small class="rbadge">관리자</small>' : '');
 }
 const idUser = () => !!me.user && (me.user.email || '').endsWith('@' + ID_DOMAIN);
 function showMyInfo(){
@@ -1097,7 +1097,7 @@ function renderAuth(){
   const nm = profile?.name || (user ? (loginIdOf(user.email) || naverIdOf() || '네이버 회원') : '');
   document.querySelectorAll('.uinit').forEach(el => el.textContent = (profile?.name || nm) + ' 님');
   document.querySelectorAll('.uname2').forEach(el => el.textContent = profile ? profile.name + '님' : nm);
-  const role = [profile ? profile.type : '', admin ? '홈페이지 관리' : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
+  const role = [profile ? profile.type : '', admin ? '관리자' : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
   document.querySelectorAll('.urole').forEach(el => el.textContent = [...new Set(role)].join(' · ') || '회원 정보 없음');
   if(!user) ddClose();
   $id('galWrap')?.classList.toggle('locked', !(approved || admin));

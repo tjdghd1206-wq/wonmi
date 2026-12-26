@@ -38,7 +38,7 @@ function draw(user, profile, admin){
   }
   const { staff } = roleOf(profile, admin);
   const nm = profile?.name || loginIdOf(user.email) || naverIdOf(profile) || '네이버 회원';
-  const role = [profile?.type || '', admin ? '홈페이지 관리' : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
+  const role = [profile?.type || '', admin ? '관리자' : '', profile && profile.status !== 'approved' ? STATUS_LABEL[profile.status] : ''].filter(Boolean);
   const html = `
     <div class="pf">
       <button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="내 계정 메뉴">${esc((profile?.name || nm) + ' 님')}<span class="car" aria-hidden="true">▾</span></button>

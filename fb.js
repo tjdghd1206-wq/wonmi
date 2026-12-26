@@ -26,7 +26,7 @@ auth.languageCode = 'ko';
 export const db   = getFirestore(app);
 
 export const TYPES = ['센터장', '선생님', '학부모', '자원봉사자', '후원자', '지역주민'];
-// 홈페이지 관리 권한은 회원 구분과 따로, 센터장·선생님 중 관리자가 골라서 줘요 (users 문서의 admin: true)
+// 관리자 권한은 회원 구분과 따로, 센터장·선생님 중 관리자가 골라서 줘요 (users 문서의 admin: true)
 export const ADMIN_TYPES = ['센터장', '선생님'];
 export const NEEDS_APPROVAL = TYPES;               // 모든 회원은 관리자 승인 후 이용 (구분도 관리자가 정해요)
 export const STATUS_LABEL = { pending: '승인 대기', approved: '승인됨', rejected: '거절됨' };

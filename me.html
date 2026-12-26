@@ -199,8 +199,8 @@ const pwUser = () => !isNaverUser();   // 아이디·이메일로 가입한 사�
 const fresh = () => Date.now() - Date.parse(me.user?.metadata?.lastSignInTime || 0) < 4 * 60e3;
 
 function roleText(p){
-  if(!p.type) return me.admin ? '홈페이지 관리' : '센터에서 정해요';
-  return esc(p.type) + (me.admin ? '<span class="rbadge">홈페이지 관리</span>' : '');
+  if(!p.type) return me.admin ? '관리자' : '센터에서 정해요';
+  return esc(p.type) + (me.admin ? '<span class="rbadge">관리자</span>' : '');
 }
 
 function draw(){
@@ -293,7 +293,7 @@ async function withdraw(){
 
 watchMember((user, profile, admin) => { if(leaving) return; me = { user, profile, admin }; draw() });
 </script>
-<script type="module" src="profile.js?v=11"></script>
+<script type="module" src="profile.js?v=12"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=5"></script>
 </body>
