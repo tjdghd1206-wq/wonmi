@@ -259,6 +259,41 @@
   .item{text-align:center}
   @media (max-width:640px){ .lv .grid{grid-template-columns:repeat(2,1fr)} }
 </style>
+<style>
+  /* 아이들에게 보여 주는 TV 화면 (보기 전용) */
+  #tv{--u:min(1vw,1.78vh);width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#FFF9F7;color:#3A3236;font-family:inherit;overflow:hidden}
+  #tv[open]{display:flex;flex-direction:column}
+  #tv::backdrop{background:#FFF9F7}
+  html:has(#tv[open]){overflow:hidden}
+  #tv button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+  #tv button:focus-visible{outline:3px solid #D9414E;outline-offset:3px;border-radius:4px}
+  .tv-h{display:flex;align-items:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*1.6) calc(var(--u)*3);border-bottom:1px solid #EFE3E0;background:#fff}
+  .tv-h img{height:calc(var(--u)*4)}
+  .tv-h h2{font-size:calc(var(--u)*2.5);font-weight:800;margin-right:auto}
+  #tv .tv-b{font-size:max(15px,calc(var(--u)*1.5));font-weight:700;border:1px solid #DDD0CC;border-radius:6px;padding:.5em 1em;background:#fff}
+  #tv .tv-b.p{background:#D9414E;border-color:#D9414E;color:#fff}
+  .tv-m{flex:1;min-height:0;overflow-y:auto;padding:calc(var(--u)*2.4) calc(var(--u)*3)}
+  .tv-2{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*5)}
+  .tv-m h3{font-size:calc(var(--u)*2.1);font-weight:800;padding-bottom:.55em;border-bottom:2px solid #3A3236}
+  .tv-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.25) 0;border-bottom:1px solid #EFE3E0;font-size:calc(var(--u)*2.2);font-weight:800;line-height:1.35}
+  .tv-r .n{min-width:1.6em;color:#D9414E;font-size:1.25em}
+  .tv-r small{font-weight:600;color:#7A6F74;font-size:.72em}
+  .tv-r .e{white-space:nowrap}
+  .tv-r>small{min-width:3.4em}
+  .tv-got .tv-r{padding:calc(var(--u)*.75) 0;line-height:1.3}
+  .tv-up{color:#1F7A4D}.tv-dn{color:#B3263A}
+  .tv-0{padding:1.4em 0;font-size:calc(var(--u)*1.9);color:#7A6F74}
+  .tv-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(104px,calc(var(--u)*9.4)),1fr));gap:calc(var(--u)*1);margin:.4em 0 calc(var(--u)*2)}
+  #tv .tv-names button{background:#fff;border:1px solid #EFE3E0;border-radius:6px;padding:.4em .6em;font-size:max(16px,calc(var(--u)*1.75));font-weight:800}
+  #tv .tv-names button:hover{border-color:#D9414E}
+  .tv-lv{font-size:max(14px,calc(var(--u)*1.5));font-weight:800;color:#7A6F74}
+  .tv-me{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 calc(var(--u)*1.6);margin-bottom:calc(var(--u)*2.4)}
+  .tv-me b{font-size:calc(var(--u)*4.6);font-weight:800;line-height:1.2}
+  .tv-me span{font-size:calc(var(--u)*2);color:#7A6F74;font-weight:700}
+  .tv-me .bal{margin-left:auto;color:#3A3236}
+  .tv-me .bal b{color:#D9414E;margin-left:.2em}
+  @media (max-width:760px){ #tv{--u:2.1vw} .tv-2{grid-template-columns:1fr} }
+</style>
 </head>
 <body>
 
@@ -312,6 +347,7 @@
       <input class="in grow" id="q" placeholder="이름 검색">
       <select class="in" id="sort" autocomplete="off"><option value="grade" selected>학년순</option><option value="name">이름순</option><option value="bal">달란트 많은 순</option></select>
       <button class="btn btn-l" onclick="selectAll()">전체 선택</button>
+      <button class="btn btn-p" onclick="openTv()">TV 화면 열기</button>
     </div>
     <div class="bar bulk hide" id="bulk">
       <b id="bulkN">0명 선택</b>
@@ -445,6 +481,12 @@
   <div class="err" id="buyErr" style="margin-top:8px"></div>
   <button class="btn btn-p" style="width:100%" onclick="buy()">교환하기</button>
 </div></div>
+
+<!-- 아이들에게 보여 주는 TV 화면 -->
+<dialog id="tv" aria-labelledby="tvT">
+  <div class="tv-h"><img src="logo.png" alt=""><h2 id="tvT"></h2><button type="button" class="tv-b p" data-tv="names">내 달란트 보기</button><button type="button" class="tv-b hide" data-tv="home">처음으로</button><button type="button" class="tv-b" data-tv="close">닫기</button></div>
+  <div class="tv-m" id="tvM"></div>
+</dialog>
 
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">되돌리기</button></div>
 
@@ -870,6 +912,7 @@ addEventListener('keydown', e => { if(e.key==='Escape' && document.querySelector
 /* ====== 전체 그리기 ====== */
 function render(){
   if(!unlocked) return;
+  renderTv();
   const now = ym(Date.now()), monthTx = D.tx.filter(t=>ym(t.at)===now);
   $('sKids').textContent = D.kids.length;
   $('sTotal').textContent = fmt(D.kids.reduce((s,k)=>s+balance(k.id),0));
@@ -886,9 +929,82 @@ let reasonsSig = '';
 function fillReasonSelectOnce(){ const s = JSON.stringify(D.reasons); if(s!==reasonsSig){ reasonsSig = s; fillReasonSelect() } }
 $('q').oninput = renderKids; $('sort').onchange = renderKids;
 
+/* ====== TV 화면 (아이들에게 보여 주기, 보기 전용) ======
+   순위: 이번 달에 받고 깎인 점수. 시장에서 쓴 것과 연말 정산은 빼요.
+   깎인 이유는 이름을 눌렀을 때만 보여요. 순위가 낮은 아이는 순위를 보여 주지 않아요. */
+const TV_TOP = 5, TV_MY_RANK = 10, TV_BACK = 30000;
+const isSpend = t => /^시장: /.test(t.reason) || /^\d{4} 연말 정산 \(/.test(t.reason);
+let tvView = 'home', tvKid = null, tvBack = null, tvTick = null, tvLock = null;
+const tvKids = () => D.kids.filter(k => !k.childId || rosterById(k.childId)?.status !== '퇴소');
+const tvMonth = () => { const m = ym(Date.now()); return D.tx.filter(t => ym(t.at) === m && !isSpend(t)) };
+function tvRanks(){
+  const sum = new Map(); for(const t of tvMonth()) sum.set(t.kidId, (sum.get(t.kidId) || 0) + t.amt);
+  const list = tvKids().map(k => ({ k, n: sum.get(k.id) || 0 })).sort((a, b) => b.n - a.n || a.k.name.localeCompare(b.k.name, 'ko'));
+  list.forEach((r, i) => r.rank = i && list[i-1].n === r.n ? list[i-1].rank : i + 1);   // 점수가 같으면 같은 순위
+  return list;
+}
+const tvName = k => `<button type="button" data-tvkid="${esc(k.id)}">${esc(k.name)}</button>`;
+const tvNames = (ks, max) => ks.slice(0, max).map(tvName).join(', ') + (ks.length > max ? ` <small>외 ${ks.length - max}명</small>` : '');
+const tvWhen = t => new Date(t).toDateString() === new Date().toDateString() ? fmtDate(t).split(' ')[1] : fmtDate(t).split(' ')[0];
+function renderTv(){
+  if(!$('tv').open) return;
+  if(tvView === 'kid' && !tvKids().some(k => k.id === tvKid)) tvView = 'home';
+  const mon = new Date().getMonth() + 1;
+  $('tvT').textContent = tvView === 'names' ? '이름을 눌러 주세요' : tvView === 'kid' ? '내 달란트' : `${mon}월 달란트`;
+  document.querySelector('[data-tv=home]').classList.toggle('hide', tvView === 'home');
+  document.querySelector('[data-tv=names]').classList.toggle('hide', tvView === 'names');
+  $('tvM').innerHTML = tvView === 'names' ? tvNamesHtml() : tvView === 'kid' ? tvKidHtml() : tvHomeHtml();
+}
+function tvHomeHtml(){
+  const groups = []; for(const r of tvRanks()) if(r.n > 0 && r.rank <= TV_TOP){ const g = groups[groups.length-1]; g && g.rank === r.rank ? g.ks.push(r.k) : groups.push({ rank:r.rank, n:r.n, ks:[r.k] }) }
+  const ids = new Map(tvKids().map(k => [k.id, k])), got = [];
+  for(const t of D.tx.slice().reverse()){   // 여러 명에게 한꺼번에 준 것은 한 줄로
+    if(t.amt <= 0 || isSpend(t) || !ids.has(t.kidId)) continue;
+    if(Date.now() - t.at > 7 * 864e5) break;
+    const g = got[got.length-1];
+    if(g && g.reason === t.reason && g.amt === t.amt && g.at - t.at < 3000){ if(!g.ks.includes(ids.get(t.kidId))) g.ks.push(ids.get(t.kidId)) }
+    else if(got.length === 5) break; else got.push({ at:t.at, reason:t.reason, amt:t.amt, ks:[ids.get(t.kidId)] });
+  }
+  return `<div class="tv-2"><section><h3>이번 달 순위</h3>${groups.map(g => `<div class="tv-r"><span class="n">${g.rank}</span><span>${tvNames(g.ks, 4)}</span><span class="e">${fmt(g.n)}</span></div>`).join('') || '<p class="tv-0">이번 달 첫 달란트를 기다리고 있어요</p>'}</section>
+    <section class="tv-got"><h3>방금 받았어요</h3>${got.map(g => `<div class="tv-r"><small>${tvWhen(g.at)}</small><span>${tvNames(g.ks, 3)}<br><small>${esc(g.reason || '칭찬')}</small></span><span class="e tv-up">${sign(g.amt)}</span></div>`).join('') || '<p class="tv-0">달란트를 받으면 여기에 나와요</p>'}</section></div>`;
+}
+function tvNamesHtml(){
+  const ks = tvKids().sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) || a.name.localeCompare(b.name, 'ko'));
+  return LEVELS.map(([c, label]) => { const g = ks.filter(k => (k.grade || '초')[0] === c); return g.length ? `<p class="tv-lv">${label}</p><div class="tv-names">${g.map(tvName).join('')}</div>` : '' }).join('') || '<p class="tv-0">아직 등록된 아동이 없어요</p>';
+}
+function tvKidHtml(){
+  const ranks = tvRanks(), me = ranks.find(r => r.k.id === tvKid), k = me.k, mine = tvMonth().filter(t => t.kidId === k.id).reverse();
+  const goal = ranks[Math.min(TV_TOP, ranks.length) - 1].n;
+  const where = me.n > 0 && me.rank <= TV_MY_RANK ? `이번 달 ${me.rank}위` : goal > me.n ? `${TV_TOP}위까지 ${fmt(goal - me.n)} 남았어요` : '';
+  const col = (title, cls, list, none) => `<section><h3 class="${cls}">${title}</h3>${list.slice(0, 5).map(t => `<div class="tv-r"><small>${tvWhen(t.at)}</small><span>${esc(t.reason || '이유 없음')}</span><span class="e ${cls}">${sign(t.amt)}</span></div>`).join('') || `<p class="tv-0">${none}</p>`}${list.length > 5 ? `<p class="tv-0" style="padding:.7em 0">이번 달에 ${list.length - 5}번 더 있어요</p>` : ''}</section>`;
+  return `<div class="tv-me"><b>${esc(k.name)}</b><span>${esc(k.grade)}</span><span>${where}</span><span class="bal">가진 달란트<b>${fmt(balance(k.id))}</b></span></div>
+    <div class="tv-2">${col('잘해서 받았어요', 'tv-up', mine.filter(t => t.amt > 0), '이번 달에는 아직 없어요')}${col('이래서 깎였어요', 'tv-dn', mine.filter(t => t.amt < 0), '이번 달에는 깎인 게 없어요')}</div>`;
+}
+function tvGo(view, id){
+  tvView = view; tvKid = id || null; clearTimeout(tvBack);
+  if(view !== 'home') tvBack = setTimeout(() => tvGo('home'), TV_BACK);   // 30초 뒤 처음 화면으로
+  renderTv(); $('tvM').scrollTop = 0;
+}
+async function tvAwake(){ try{ tvLock = await navigator.wakeLock?.request('screen') }catch(e){} }   // TV가 저절로 꺼지지 않게
+async function openTv(){
+  closeM();
+  try{ await document.documentElement.requestFullscreen() }catch(e){}   // 전체 화면이 안 되는 기기에서는 창 크기로
+  if(!unlocked || $('tv').open) return;
+  $('tv').showModal(); tvGo('home'); tvAwake();
+  clearInterval(tvTick); tvTick = setInterval(renderTv, 60000);   // 자정이 지나 달이 바뀌어도 맞게
+}
+function closeTv(){ if($('tv').open) $('tv').close() }
+$('tv').addEventListener('close', () => { clearTimeout(tvBack); clearInterval(tvTick); tvView = 'home'; tvKid = null; $('tvM').innerHTML = ''; tvLock?.release().catch(() => {}); tvLock = null; if(document.fullscreenElement) document.exitFullscreen().catch(() => {}) });
+$('tv').addEventListener('click', e => {
+  const b = e.target.closest('[data-tv]'), k = e.target.closest('[data-tvkid]');
+  if(k) tvGo('kid', k.dataset.tvkid); else if(b) b.dataset.tv === 'close' ? closeTv() : tvGo(b.dataset.tv);
+});
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement) closeTv() });
+document.addEventListener('visibilitychange', () => { if(!document.hidden && $('tv').open) tvAwake() });
+
 /* ====== 선생님 회원 확인 (Firebase) ====== */
 function showGate(html){
-  unlocked = false; closeM();
+  unlocked = false; closeM(); closeTv();
   $('app').classList.add('hide'); $('lockView').classList.remove('hide');
   $('lockForm').classList.add('hide');
   $('lockMsg').innerHTML = html;
