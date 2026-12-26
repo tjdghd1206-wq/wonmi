@@ -728,7 +728,7 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
         <dt>방학 중</dt><dd>월~금 09:00 ~ 19:00 · 토 10:00 ~ 17:00</dd>
       </dl>
       <div class="g-cta"><a class="tel" href="tel:0326148439">032-614-8439 상담 전화</a><a class="sub" href="center.html#guide">이용 안내</a><a class="sub" href="center.html#location">오시는 길</a></div>
-      <p class="g-facts">정원 <b>40명</b> · <b>매일</b> 방과 후 돌봄 · 지역과 함께한 지 <b id="yrs">○○년째</b></p>
+      <p class="g-facts">정원 <b>40명</b> · <b>매일</b> 방과 후 돌봄<!-- 설립 연도를 알게 되면 보이게: · 지역과 함께한 지 <b id="yrs">○○년째</b> --></p>
       <script>/* 설립 연도를 알게 되면 아래 숫자만 바꾸면 '○○년째'가 해마다 자동으로 계산돼요 (예: 2010) */
         (() => { const FOUNDED = 0; if(FOUNDED) document.getElementById('yrs').textContent = (new Date().getFullYear() - FOUNDED + 1) + '년째' })();</script>
     </div>
