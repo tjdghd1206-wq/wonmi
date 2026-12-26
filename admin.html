@@ -133,7 +133,6 @@
   .mem .nm b{font-size:16px} .mem .nm{white-space:normal;min-width:72px}
   .mem .lid{white-space:normal;word-break:break-all;min-width:150px}
   .mem .memo{white-space:normal;min-width:120px;max-width:260px;color:var(--muted);font-size:14px}
-  .mem .hinfo{white-space:normal;min-width:120px;max-width:220px} .mem .hinfo b{color:#C22F3C;font-weight:700}
   .mem .tel{color:inherit;text-decoration:none} .mem .tel:hover{text-decoration:underline}
   .care{border:1px solid #F2C5C8;border-radius:6px;background:#FFFAF9;padding:12px 14px 14px;margin:14px 0 0;max-width:723px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
   .care legend{color:#D9414E;font-weight:700;font-size:14px;padding:0 6px} .care .in{display:block;width:100%;padding:9px 12px;margin-top:4px} .care .wide{grid-column:1/-1} .care textarea{resize:vertical;font:inherit}
@@ -156,7 +155,7 @@
   .mem.out td:not(:last-child){opacity:.55}
   .mem .none{color:#B5ABAF;font-size:14px}
   @media (max-width:760px){
-    .mem td{padding:5px 4px} .mem .memo,.mem .hinfo{max-width:none} .mem .nm b{font-size:18px}
+    .mem td{padding:5px 4px} .mem .memo{max-width:none} .mem .nm b{font-size:18px}
     .mem td[data-l]{display:flex;gap:12px} .mem td[data-l]::before{content:attr(data-l);flex:0 0 68px;color:var(--muted);font-size:14px}
   }
   @media (max-width:900px){ .hgrid{grid-template-columns:minmax(0,1fr)} }
@@ -293,8 +292,8 @@
       </div>
     </div>
     <div class="panel mscroll"><table>
-      <thead><tr><th>이름</th><th>학년</th><th>나이</th><th>성별</th><th>생년월일</th><th>상태</th><th>보호자 연락처</th><th>건강 주의사항</th><th>메모</th><th class="adm"></th></tr></thead>
-      <tbody id="kList"><tr><td colspan="10" class="empty">불러오는 중…</td></tr></tbody>
+      <thead><tr><th>이름</th><th>학년</th><th>나이</th><th>성별</th><th>생년월일</th><th>상태</th><th>보호자 연락처</th><th>메모</th><th class="adm"></th></tr></thead>
+      <tbody id="kList"><tr><td colspan="9" class="empty">불러오는 중…</td></tr></tbody>
     </table></div>
   </main>
   <main class="wrap hide" id="membersView">
@@ -420,13 +419,12 @@ function showTalent(v){
       <label class="em">생년월일<input class="in" id="kfBirth" type="date" min="1900-01-01" max="9999-12-31" style="width:100%;margin-top:4px"></label>
       <label class="em">상태<select class="in" id="kfStatus" style="width:100%;margin-top:4px"><option>재원</option><option>퇴소</option></select></label>
     </div>
-    <fieldset class="care adm"><legend>보호자·건강 정보</legend>
+    <fieldset class="care adm"><legend>보호자 연락처</legend>
       <label class="em">보호자<input class="in" id="kfGuard" maxlength="20" placeholder="예: 어머니"></label>
       <label class="em">보호자 연락처 (비상 연락처)<input class="in" id="kfPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="010-0000-0000"></label>
-      <label class="em wide">알레르기·건강 주의사항<textarea class="in" id="kfHealth" maxlength="300" rows="2" placeholder="예: 땅콩 알레르기, 먹는 약, 응급 때 할 일"></textarea></label>
     </fieldset>
     <label class="em" style="display:block;margin-top:12px">메모 (선택 · 200자까지)<input class="in" id="kfMemo" maxlength="200" style="width:100%;margin-top:4px" placeholder="예: 하원 시간 등"></label>
-    <p class="em" style="margin-top:8px">여기 적은 내용은 <b>선생님·관리자</b>가 모두 볼 수 있고, 관리자만 고칠 수 있어요. 건강 정보는 보호자의 별도 동의를 받은 뒤에 적어 주세요.</p>
+    <p class="em" style="margin-top:8px">여기 적은 내용은 <b>선생님·관리자</b>가 모두 볼 수 있고, 관리자만 고칠 수 있어요. 알레르기나 병 같은 <b>건강 정보는 메모에도 적지 마세요.</b></p>
     <div class="kfb"><button class="btn go" id="kfSave">저장</button><button type="button" class="btn" id="kfCancel">취소</button></div>
   </form>
 </dialog>
@@ -836,12 +834,12 @@ for(const id of ['kGrade', 'kfGrade']) $(id).insertAdjacentHTML('beforeend', GRA
 // 성별 체크: 처음엔 둘 다 비어 있고, 한번 고르면 남 ↔ 여로만 바뀌어요
 function setGender(id, v){ $(id).value = v || ''; $(id).parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === $(id).value)) }
 document.querySelectorAll('.gpick').forEach(p => p.onclick = e => { const b = e.target.closest('button'), i = p.querySelector('input'); if(b) setGender(i.id, b.dataset.g) });
-/* 보호자 연락처·건강 주의사항: 선생님은 보기만, 관리자는 고치기까지. 퇴소하면 바로 지우려고 명단(children)과 따로 childCare/{아동 id} 에 저장해요 */
+/* 보호자 연락처: 선생님은 보기만, 관리자는 고치기까지. 퇴소하면 바로 지우려고 명단(children)과 따로 childCare/{아동 id} 에 저장해요 */
 let care = {}, careUnsub = null;
 function watchCare(){
   if(careUnsub) return;
   careUnsub = onSnapshot(collection(db, 'childCare'), snap => { care = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); renderKids() },
-    err => { console.warn('보호자·건강 정보', err); careUnsub = null });
+    err => { console.warn('보호자 연락처', err); careUnsub = null });
 }
 function stopCare(){ closeKid(); if(careUnsub) careUnsub(); careUnsub = null; care = {} }
 function watchKids(){
@@ -859,7 +857,7 @@ function watchKids(){
   });
 }
 function renderKids(){
-  if(kidsErr){ $('kList').innerHTML = `<tr><td colspan="10" class="empty" style="color:#B3182F">${kidsErr}</td></tr>`; return }
+  if(kidsErr){ $('kList').innerHTML = `<tr><td colspan="9" class="empty" style="color:#B3182F">${kidsErr}</td></tr>`; return }
   const q = $('kq').value.trim(), g = $('kGrade').value, out = $('kShowOut').checked;
   const list = kids.filter(k => (out || k.status !== '퇴소') && (!g || k.grade === g) && (!q || k.name.includes(q)))
     .sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) || a.name.localeCompare(b.name, 'ko'));
@@ -872,17 +870,16 @@ function renderKids(){
       <td data-l="생년월일">${esc((k.birth || '').replaceAll('-', '.')) || NONE}</td>
       <td data-l="상태"><span class="st ${k.status === '퇴소' ? 'rejected' : 'approved'}">${esc(k.status)}</span>${k.leftAt ? `<small class="em">&nbsp;${esc(k.leftAt.replaceAll('-', '.'))}</small>` : ''}</td>
       <td data-l="연락처"><span>${care[k.id]?.phone ? `<a class="tel" href="tel:${esc(care[k.id].phone)}">${esc(fmtPhone(care[k.id].phone))}</a>` : NONE}${care[k.id]?.guard ? `<br><small class="em">${esc(care[k.id].guard)}</small>` : ''}</span></td>
-      <td class="hinfo" data-l="건강"><span>${care[k.id]?.health ? `<b>${esc(care[k.id].health)}</b>` : NONE}</span></td>
       <td${k.memo ? ' data-l="메모"' : ''} class="memo"><span>${esc(k.memo || '')}</span></td>
       <td class="adm"><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button>${k.status === '퇴소' ? `<button class="btn no" data-kback="${k.id}" style="color:var(--purple);border-color:var(--line)">다시 재원</button><button class="btn del" data-kdel="${k.id}">삭제</button>` : `<button class="btn del" data-kout="${k.id}">퇴소</button>`}</div></td>
     </tr>`).join('')
-    : `<tr><td colspan="10" class="empty">${kids.length ? '해당하는 아동이 없어요' : '아직 등록된 아동이 없어요. <b>+ 아동 등록</b>으로 시작해 주세요.'}</td></tr>`;
+    : `<tr><td colspan="9" class="empty">${kids.length ? '해당하는 아동이 없어요' : '아직 등록된 아동이 없어요. <b>+ 아동 등록</b>으로 시작해 주세요.'}</td></tr>`;
 }
 $('kq').oninput = renderKids; $('kGrade').onchange = renderKids; $('kShowOut').onchange = renderKids;
 // 퇴소한 날짜: 퇴소로 바꾼 날을 적고, 다시 재원이면 비워요
 const todayStr = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-') };
 const leftOf = (k, status) => status === '퇴소' ? (k?.status === '퇴소' && k.leftAt) || todayStr() : '';
-const CARE_GONE = '보호자 연락처와 건강 주의사항은 바로 지워지고 되돌릴 수 없어요.';
+const CARE_GONE = '보호자 연락처는 바로 지워지고 되돌릴 수 없어요.';
 // 팝업: 바깥을 눌러도 안 닫혀요. Esc는 고친 게 있으면 한 번 물어봐요
 let kfWas = '';
 const kfNow = () => [...document.querySelectorAll('#kForm .in, #kfGender')].map(e => e.value).join('\n');
@@ -900,7 +897,7 @@ function openKidForm(k){
   $('kfTitle').textContent = k ? `${k.name} 정보 수정` : '아동 등록';
   $('kfName').value = k ? k.name : ''; $('kfGrade').value = k ? k.grade : GRADES[0];
   $('kfBirth').value = k?.birth || ''; setGender('kfGender', k?.gender); $('kfStatus').value = k?.status || '재원'; $('kfMemo').value = k?.memo || '';
-  const c = (k && care[k.id]) || {}; $('kfGuard').value = c.guard || ''; $('kfPhone').value = fmtPhone(c.phone || ''); $('kfHealth').value = c.health || '';
+  const c = (k && care[k.id]) || {}; $('kfGuard').value = c.guard || ''; $('kfPhone').value = fmtPhone(c.phone || '');
   if(!$('kDlg').open) $('kDlg').showModal();
   kfWas = kfNow(); $('kDlg').scrollTop = 0; $('kfName').focus();
 }
@@ -910,22 +907,22 @@ $('kForm').onsubmit = async e => {
   e.preventDefault();
   const data = { name: $('kfName').value.trim(), grade: $('kfGrade').value, birth: $('kfBirth').value, gender: $('kfGender').value, status: $('kfStatus').value, memo: $('kfMemo').value.trim() };
   if(!data.name) return toast('이름을 입력해 주세요');
-  const phone = $('kfPhone').value.replace(/\D/g, ''), info = { guard: $('kfGuard').value.trim(), phone, health: $('kfHealth').value.trim() };
+  const phone = $('kfPhone').value.replace(/\D/g, ''), info = { guard: $('kfGuard').value.trim(), phone, health: '' };   // 건강 정보는 받지 않아요 (게시된 규칙이 이 칸을 요구해서 빈 값만 보내요)
   if($('kfPhone').value.trim() && !/^0\d{8,10}$/.test(phone)){ toast('보호자 연락처를 다시 확인해 주세요'); return $('kfPhone').focus() }
-  // 명단과 보호자·건강 정보를 한 번에 저장해요. 모두 비우면 그 문서는 지워요
-  const putCare = (b, id) => { const ref = doc(db, 'childCare', id); if(info.guard || info.phone || info.health) b.set(ref, { ...info, updatedAt: serverTimestamp() }); else if(care[id]) b.delete(ref) };
-  // 퇴소하면 보호자·건강 정보는 바로 지워요 (개인정보처리방침)
+  // 명단과 보호자 연락처를 한 번에 저장해요. 모두 비우면 그 문서는 지워요
+  const putCare = (b, id) => { const ref = doc(db, 'childCare', id); if(info.guard || info.phone) b.set(ref, { ...info, updatedAt: serverTimestamp() }); else if(care[id]) b.delete(ref) };
+  // 퇴소하면 보호자 연락처는 바로 지워요 (개인정보처리방침)
   if(data.status === '퇴소'){
-    if((care[editId] || info.guard || info.phone || info.health) && !await askBox({ kind:'warn', t:`${data.name} 아동을 퇴소로 저장할까요?`, m:CARE_GONE, ok:'저장' })) return;
+    if((care[editId] || info.guard || info.phone) && !await askBox({ kind:'warn', t:`${data.name} 아동을 퇴소로 저장할까요?`, m:CARE_GONE, ok:'저장' })) return;
     if(!$('kDlg').open) return;   // 묻는 사이에 창이 닫혔으면 그만
-    info.guard = info.phone = info.health = '';
+    info.guard = info.phone = '';
   }
   data.leftAt = leftOf(kids.find(x => x.id === editId), data.status);
   const batch = writeBatch(db);
   $('kfSave').disabled = true;
   try{
     if(editId){ batch.update(doc(db, 'children', editId), { ...data, updatedAt: serverTimestamp() }); putCare(batch, editId); await batch.commit(); closeKid(); toast(`${data.name} 정보를 저장했어요`) }
-    else{ const ref = doc(collection(db, 'children')); batch.set(ref, { ...data, createdAt: serverTimestamp() }); putCare(batch, ref.id); await batch.commit(); toast(`${data.name} 아동을 등록했어요 (계속 입력할 수 있어요)`); $('kfName').value = ''; $('kfBirth').value = ''; setGender('kfGender', ''); $('kfMemo').value = ''; $('kfGuard').value = ''; $('kfPhone').value = ''; $('kfHealth').value = ''; kfWas = kfNow(); $('kfName').focus() }
+    else{ const ref = doc(collection(db, 'children')); batch.set(ref, { ...data, createdAt: serverTimestamp() }); putCare(batch, ref.id); await batch.commit(); toast(`${data.name} 아동을 등록했어요 (계속 입력할 수 있어요)`); $('kfName').value = ''; $('kfBirth').value = ''; setGender('kfGender', ''); $('kfMemo').value = ''; $('kfGuard').value = ''; $('kfPhone').value = ''; kfWas = kfNow(); $('kfName').focus() }
   }catch(err){ toast(err.code === 'permission-denied' ? '권한이 없어요 · Firebase 보안 규칙을 새로 게시해 주세요' : errMsg(err)) }
   finally{ $('kfSave').disabled = false }
 };
