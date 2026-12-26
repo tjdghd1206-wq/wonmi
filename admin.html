@@ -33,6 +33,9 @@
   .tabs .wrap{display:flex;gap:4px;overflow-x:auto}
   .tabs button{background:none;border:0;padding:14px 20px;font-weight:700;color:var(--muted);border-bottom:4px solid transparent;white-space:nowrap}
   .tabs button.on{color:var(--pink);border-bottom-color:var(--pink)}
+  .tabs .wrap>a{display:block;padding:14px 20px;font-weight:700;color:var(--muted);text-decoration:none;border-bottom:4px solid transparent;white-space:nowrap}
+  .tabs .wrap>a.on{color:var(--pink);border-bottom-color:var(--pink)}
+  @media (max-width:640px){ .tabs .wrap>a{padding:12px 14px} }
   .cnt{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;margin-left:4px}
   .cnt:empty{display:none}
   main{padding:26px 0 80px}
@@ -188,14 +191,21 @@
   <header><div class="wrap hd">
     <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>관리</h1></div>
     <nav class="tabs gtabs" aria-label="관리 페이지 메뉴">
-      <a href="talent.html">달란트</a>
-      <button data-v="kids">아동 명단<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></button>
+      <a href="talent.html" id="topKids">아동</a>
       <button data-v="members" class="on adm">회원<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
       <button data-v="hero" class="adm">대문 사진</button>
       <button data-v="trash" class="adm">휴지통</button>
     </nav>
     <div class="right"></div>
   </div></header>
+  <nav class="tabs hide" id="kidsSub" aria-label="아동 메뉴"><div class="wrap">
+    <a href="#kids" class="on" aria-current="page">명단<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></a>
+    <a href="talent.html">달란트</a>
+    <a href="talent.html#market">달란트 시장</a>
+    <a href="talent.html#settle">연말 정산</a>
+    <a href="talent.html#log">지급·사용 내역</a>
+    <a href="talent.html#settings">설정</a>
+  </div></nav>
   <!-- 대문 사진 3장 -->
   <main class="wrap hide" id="heroView">
     <div class="hwarn">대문 사진은 <b>로그인하지 않은 사람도 누구나</b> 봐요. <b>아이 얼굴이 알아보이지 않는 사진</b>(센터 건물·교실·뒷모습·손 등)만 올려 주세요.</div>
@@ -331,7 +341,7 @@ watchMember(async (user, profile, admin) => {
   if(!admin && roleOf(profile, admin).staff){
     RO = true; document.body.classList.add('ro');
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
-    showView('kids'); watchKids();
+    showView(location.hash.slice(1)); watchKids();
     return;
   }
   if(!admin){
@@ -384,7 +394,8 @@ $('q').oninput = render; $('fType').onchange = render; $('fSort').onchange = ren
 /* 큰 탭: 회원 관리 / 아동 관리 / 대문 사진 (주소 끝 #kids, #hero 로 바로 열 수 있어요) */
 const VIEWS = { members: ['membersView', '회원'], kids: ['kidsView', '아동 명단'], hero: ['heroView', '대문 사진'], trash: ['trashView', '휴지통'] };
 function showView(v){
-  if(RO || !VIEWS[v]) v = RO ? 'kids' : (v === 'kids' ? 'kids' : 'members');
+  if(RO) v = 'kids'; else if(!VIEWS[v]) v = 'members';
+  $('topKids').classList.toggle('on', v === 'kids'); $('kidsSub').classList.toggle('hide', v !== 'kids');
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   for(const [k, [id]] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== v);
   document.querySelector('.hd h1').textContent = '관리 페이지';

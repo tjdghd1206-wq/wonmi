@@ -44,6 +44,8 @@
   .tabs .wrap{display:flex;gap:4px;overflow-x:auto}
   .tabs button{background:none;border:0;padding:14px 20px;font-weight:700;color:var(--muted);border-bottom:4px solid transparent;white-space:nowrap}
   .tabs button.on{color:var(--pink);border-bottom-color:var(--pink)}
+  .tabs .wrap>a{display:block;padding:14px 20px;font-weight:700;color:var(--muted);text-decoration:none;border-bottom:4px solid transparent;white-space:nowrap}
+  .tabs .wrap>a.on{color:var(--pink);border-bottom-color:var(--pink)}
 
   main{padding:28px 0 80px}
 
@@ -227,7 +229,7 @@
     .selhint{display:none}
     .bar .in,.bar .btn{flex:1 1 auto}
     .mbox{padding:22px 18px}
-    .tabs button{padding:12px 14px}
+    .tabs button,.tabs .wrap>a{padding:12px 14px}
   }
   /* 아이폰: 16px보다 작은 입력 칸을 누르면 화면이 확대돼서 옆이 잘려 보여요. 휴대폰에서는 모든 입력 칸을 16px로 */
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
@@ -320,13 +322,14 @@
   <div class="wrap hd">
     <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>관리 페이지</h1></div>
     <nav class="gtabs" aria-label="관리 페이지 메뉴">
-      <a class="on" href="talent.html" aria-current="page">달란트</a><a href="admin.html#kids">아동 명단</a><a href="admin.html#members" data-admin-only hidden>회원</a><a href="admin.html#hero" data-admin-only hidden>대문 사진</a>
+      <a class="on" href="talent.html" aria-current="page">아동</a><a href="admin.html#members" data-admin-only hidden>회원</a><a href="admin.html#hero" data-admin-only hidden>대문 사진</a><a href="admin.html#trash" data-admin-only hidden>휴지통</a>
     </nav>
     <div class="right"></div>
   </div>
 </header>
-<nav class="tabs"><div class="wrap">
-  <button data-tab="kids" class="on">아동 현황</button>
+<nav class="tabs" aria-label="아동 메뉴"><div class="wrap">
+  <a href="admin.html#kids">명단</a>
+  <button data-tab="kids" class="on">달란트</button>
   <button data-tab="market">달란트 시장</button>
   <button data-tab="settle">연말 정산</button>
   <button data-tab="log">지급·사용 내역</button>
@@ -553,11 +556,20 @@ function showLock(){
 }
 
 /* ====== 탭 ====== */
+function showTab(tab){
+  const btns = [...document.querySelectorAll('.tabs button')];
+  if(!btns.some(x => x.dataset.tab === tab)) tab = 'kids';
+  btns.forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+  document.querySelectorAll('[data-view]').forEach(v => v.classList.toggle('hide', v.dataset.view !== tab));
+  if(unlocked) render();
+}
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
-  document.querySelectorAll('[data-view]').forEach(v => v.classList.toggle('hide', v.dataset.view !== b.dataset.tab));
-  render();
+  history.replaceState(null, '', b.dataset.tab === 'kids' ? location.pathname : '#' + b.dataset.tab);
+  showTab(b.dataset.tab);
 });
+// 명단 화면(admin.html#kids)에서 talent.html#market 처럼 바로 열 수 있어요
+addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1));
 
 /* ====== 거래 기록 ====== */
 let lastTx = [], lastUndoExtra = null;
