@@ -584,13 +584,13 @@
   .home .feed-list .t b{font-weight:400;font-size:15px;color:inherit}
   .home .feed-list .dt{flex:none;color:#999;font-size:14px}
   .home .feed-empty{padding:40px 0}
-  .g-sup{background:var(--g-band);padding:22px;display:flex;flex-direction:column;gap:8px}
-  .g-sup b{font-size:18px}
-  .g-sup p{margin:0;font-size:14px;line-height:1.7;color:var(--muted)}
-  .g-sup-b{display:flex;gap:14px;align-items:center;margin-top:4px}
-  .g-sup-b a{font-size:14px;color:var(--muted);text-decoration:underline}
-  .g-sup-b a.dk{background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;text-decoration:none}
-  .g-sup-b a.dk:hover{background:#000;color:#fff}
+  .g-sup{background:var(--g-band);padding:4px 22px}
+  .g-sup>div{position:relative;display:grid;grid-template-columns:44px 1fr 12px;gap:14px;align-items:center;padding:18px 0} .g-sup>div+div{border-top:1px solid #F3DAD4}
+  .g-sup i{width:44px;height:44px;border-radius:50%;background:#fff;color:#D9414E;display:grid;place-items:center}
+  .g-sup b{display:block;font-size:16.5px;line-height:1.6} .g-sup>div:hover b{color:#D9414E}
+  .g-sup b a::after{content:"";position:absolute;inset:0}   /* 줄 어디를 눌러도 열려요 */
+  .g-sup p{margin:0;font-size:14px;line-height:1.7;color:#6F6469} .g-sup p a{position:relative;z-index:1} .g-sup p a:hover{color:#D9414E;text-decoration:underline}
+  .g-sup em{font-style:normal;font-size:20px;color:#D9414E}
   .home .box.g-cal{border:0;border-radius:0;padding:12px 0 0;background:none}
   .ubar .uauth{display:flex;gap:18px}
   .hdr-r{gap:6px}
@@ -759,9 +759,8 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
         <div>
           <div class="g-h"><h2>후원·봉사</h2></div>
           <div class="g-sup">
-            <b>아이들의 오후를 함께 지켜 주세요</b>
-            <p>후원금은 매달 사용 내역을 공개해요.<br>후원계좌 농협 176277-51-003790 (예금주 원미지역아동센터)</p>
-            <div class="g-sup-b"><a class="dk" href="center.html#support">후원하기</a><a href="board.html#donation">사용 내역 보기</a></div>
+            <div><i aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></svg></i><div><b><a href="center.html#support">후원하기</a></b><p>농협 176277-51-003790<br><a href="board.html#donation">매달 사용 내역을 공개해요</a></p></div><em aria-hidden="true">›</em></div>
+            <div><i aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6M16 5a3.5 3.5 0 0 1 0 6M18 14.5c1.9.9 3 2.9 3 5.5"/></svg></i><div><b><a href="center.html#volunteer">봉사하기</a></b><p>학습지도, 예체능, 급식 돕기<br><a href="tel:0326148439">032-614-8439</a>로 신청해요</p></div><em aria-hidden="true">›</em></div>
           </div>
         </div>
         <div>

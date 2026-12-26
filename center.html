@@ -810,6 +810,8 @@ function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' 
   function show(){
     let id = location.hash.slice(1);
     if(id === 'video') return location.replace('board.html#video');   // 영상은 센터소식 › 유튜브로 옮겼어요
+    const vol = id === 'volunteer';   // 봉사하기: 후원·봉사 안내에서 자원봉사 자리로
+    if(vol) id = 'support';
     if(!NAMES[id]) id = 'about';
     document.querySelectorAll('#cmain > section').forEach(s => s.hidden = s.id !== id);
     document.querySelectorAll('.ctabs a').forEach(a => { const on = a.dataset.c === id; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
@@ -817,6 +819,7 @@ function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' 
     document.querySelectorAll('.gnb>li>a').forEach(a => a.toggleAttribute('aria-current', a.textContent === top));
     document.title = NAMES[id] + ' · 원미지역아동센터';
     window.scrollTo(0, 0);
+    if(vol) document.querySelector('.sup.p2').scrollIntoView({ block:'center', behavior:'instant' });
   }
   addEventListener('hashchange', show); show();
 })();
