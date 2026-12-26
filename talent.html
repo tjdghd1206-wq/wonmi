@@ -536,7 +536,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   <h3 id="askT"></h3>
   <p id="askWho"></p>
   <p id="askWhat"></p>
-  <div class="askb"><button class="btn btn-l" onclick="askEnd(false)">취소</button><button class="btn btn-p" id="askOk" onclick="askEnd(true)"></button></div>
+  <div class="askb"><button class="btn btn-p" id="askOk" onclick="askEnd(true)"></button><button class="btn btn-l" onclick="askEnd(false)">취소</button></div>
 </div></div>
 
 <!-- 아이들에게 보여 주는 TV 화면 -->
@@ -692,8 +692,8 @@ function renderKids(){
         <span class="pts" title="달란트">${fmt(balance(k.id))}</span>
       </div>
       <div class="acts">
-        <button class="minus" onclick="quick(${jsArg(k.id)},-10)">−10</button>
         <button class="plus" onclick="quick(${jsArg(k.id)},10)">+10</button>
+        <button class="minus" onclick="quick(${jsArg(k.id)},-10)">−10</button>
         <button class="more" onclick="openKid(${jsArg(k.id)})" aria-label="더보기">⋯</button>
       </div>
     </div>`;
