@@ -116,7 +116,11 @@ function useState(s){
 export function naverStart(){
   const state = crypto.getRandomValues(new Uint32Array(4)).join('-');
   saveStates([...readStates(), { s: state, t: Date.now() }]);
-  const cb = location.origin + location.pathname.replace(/\/[^/]*$/, '/index.html');
+  // 새 도메인에서는 네이버에 이미 등록된 기존 주소로 받아요. GitHub가 교환권(code·state)을 붙인 채 새 도메인으로 자동 이동시켜요.
+  // (네이버 개발자센터 Callback URL에 https://www.wonmionnuri.org/index.html 을 등록하면 이 예외는 지워도 돼요)
+  const cb = /(^|\.)wonmionnuri\.org$/.test(location.hostname)
+    ? 'https://tjdghd1206-wq.github.io/wonmi/index.html'
+    : location.origin + location.pathname.replace(/\/[^/]*$/, '/index.html');
   // 교환권(code) 방식: 네이버가 한 번용 교환권만 주고, 연결 서버가 우리 Client Secret으로 바꿔요 (토큰이 주소창에 남지 않아요)
   location.href = 'https://nid.naver.com/oauth2.0/authorize?response_type=code'
     + '&client_id=' + encodeURIComponent(NAVER_CLIENT_ID)

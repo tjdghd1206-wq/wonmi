@@ -8,7 +8,7 @@
 //   NAVER_SECRET : 네이버 개발자센터 → 내 애플리케이션의 Client Secret
 //   ※ 이 값들은 절대 홈페이지나 채팅에 붙여 넣지 마세요.
 
-const ALLOWED_ORIGINS = ['https://tjdghd1206-wq.github.io', 'http://localhost:5500'];
+const ALLOWED_ORIGINS = ['https://tjdghd1206-wq.github.io', 'https://www.wonmionnuri.org', 'https://wonmionnuri.org', 'http://localhost:5500'];
 const NAVER_CLIENT_ID = '8vnbPe4VqrHnyN6fo2Yn';   // 공개돼도 되는 값 (홈페이지 fb.js와 같아요)
 const ALLOW_OLD_TOKEN = false;                    // 예전 방식(토큰 직접 보내기): 막음 (다른 사이트용 토큰을 쓸 수 있어서)
 
