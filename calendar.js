@@ -154,7 +154,7 @@ const open = html => { $('cvBody').innerHTML = html; M.classList.add('on') };
 
 function openView(e){
   if(!e) return;
-  if(e.bday) return open(`<h3 id="cvT">${esc(e.title)}</h3><div class="cv-info"><div><span>날짜</span>${esc(md(e.start))}</div></div><p class="cv-help">${e.kid || e.staff ? '로그인한 선생님과 관리자' : '관리자'}에게만 보여요. 날짜는 관리 페이지의 ${e.kid ? '아동 명단' : '회원'}에서 고쳐요.</p>`);
+  if(e.bday) return open(`<h3 id="cvT">${esc(e.title)}</h3><div class="cv-info"><div><span>날짜</span>${esc(md(e.start))}</div></div><p class="cv-help">${e.kid || e.staff ? '로그인한 선생님과 관리자' : '관리자'}에게만 보여요. 날짜는 관리 페이지 → ${e.kid ? '아동 → 명단' : '회원'}에서 고쳐요.</p>`);
   const when = e.end && e.end !== e.start ? `${e.start} ~ ${e.end}` : e.start;
   open(`<h3 id="cvT"><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${COLORS[e.color] || COLORS.pink};margin-right:7px;vertical-align:2px"></i>${esc(e.title)}</h3>
     <div class="cv-info"><div><span>날짜</span>${esc(when)}</div><div><span>시간</span>${esc(e.time || '종일')}</div>${role.staff ? `<div><span>공개</span>${VIS_ICON[e.vis] || '🌐'} ${VIS[e.vis]}</div><div><span>등록</span>${esc(e.byName || '')}</div>` : ''}</div>

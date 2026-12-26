@@ -164,7 +164,22 @@
   .hpages button.on{border-color:#F2606A;color:#D9414E}
 </style>
 <link rel="stylesheet" href="theme.css?v=7">
-<link rel="stylesheet" href="admin-ui.css?v=1">
+<link rel="stylesheet" href="admin-ui.css?v=2">
+<style>
+  /* 메뉴는 늘 그 자리에 두고 아래 내용만 바꿔요 (달란트는 미리 열어 둔 talent.html) */
+  #app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+  #app>.ubar,#app>header,#app>nav{flex:none}
+  .abody{flex:1;min-height:0;position:relative}
+  .abody>*{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  .ascroll{overflow-y:auto;scrollbar-gutter:stable both-edges}
+  .off{visibility:hidden}
+  #tFrame.full{position:fixed;z-index:200}
+  #tDim{position:fixed;left:0;right:0;top:0;z-index:70;background:rgba(46,36,64,.5)}
+  #syncState{margin-left:auto;align-self:center;padding:0 4px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--muted)}
+  #syncState.err{color:#D23A3A}
+  .gtabs .cnt{margin-right:-26px}   /* 숫자가 생겨도 옆 메뉴가 밀리지 않게 */
+  @media print{ #app{height:auto;display:block} .abody>*{position:static;height:auto} }
+</style>
 </head>
 <body>
 
@@ -173,7 +188,7 @@
   <div class="loader">불러오는 중…</div>
   <div class="gbox">
     <img src="logo.png" alt="원미지역아동센터">
-    <h2>회원 관리</h2>
+    <h2>관리 페이지</h2>
     <p id="gMsg">관리자 계정으로 로그인해 주세요</p>
     <form id="gForm">
       <input class="in" id="gEmail" type="text" placeholder="아이디 (또는 이메일)" autocomplete="username" autocapitalize="off" required>
@@ -189,23 +204,26 @@
 <div id="app" class="hide">
 <div class="ubar"><div class="wrap"><span class="ulinks"><a href="index.html">원미지역아동센터 홈페이지</a><a href="board.html">커뮤니티</a></span><span class="ubar-r"><div data-profile></div></span></div></div>
   <header><div class="wrap hd">
-    <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>관리</h1></div>
+    <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>관리 페이지</h1></div>
     <nav class="tabs gtabs" aria-label="관리 페이지 메뉴">
-      <a href="talent.html" id="topKids">아동</a>
-      <button data-v="members" class="on adm">회원<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
+      <a href="#talent" id="topKids">아동</a>
+      <button data-v="members" class="adm">회원<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
       <button data-v="hero" class="adm">대문 사진</button>
       <button data-v="trash" class="adm">휴지통</button>
     </nav>
     <div class="right"></div>
   </div></header>
-  <nav class="tabs hide" id="kidsSub" aria-label="아동 메뉴"><div class="wrap">
-    <a href="#kids" class="on" aria-current="page">명단<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></a>
-    <a href="talent.html">달란트</a>
-    <a href="talent.html#market">달란트 시장</a>
-    <a href="talent.html#settle">연말 정산</a>
-    <a href="talent.html#log">지급·사용 내역</a>
-    <a href="talent.html#settings">설정</a>
+  <nav class="tabs" id="kidsSub" aria-label="아동 메뉴"><div class="wrap">
+    <a href="#kids">명단<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></a>
+    <a href="#talent">달란트</a>
+    <a href="#market">달란트 시장</a>
+    <a href="#settle">연말 정산</a>
+    <a href="#log">지급·사용 내역</a>
+    <a href="#settings">설정</a>
+    <span id="syncState" class="hide" role="status"></span>
   </div></nav>
+  <div class="abody">
+  <div class="ascroll" id="aScroll">
   <!-- 대문 사진 3장 -->
   <main class="wrap hide" id="heroView">
     <div class="hwarn">대문 사진은 <b>로그인하지 않은 사람도 누구나</b> 봐요. <b>아이 얼굴이 알아보이지 않는 사진</b>(센터 건물·교실·뒷모습·손 등)만 올려 주세요.</div>
@@ -262,7 +280,7 @@
       <tbody id="kList"><tr><td colspan="7" class="empty">불러오는 중…</td></tr></tbody>
     </table></div>
   </main>
-  <main class="wrap" id="membersView">
+  <main class="wrap hide" id="membersView">
     <div class="pills" id="mFilter">
       <button data-f="all">전체 <i data-n="all"></i></button>
       <button data-f="pending" class="on">승인 대기 <i data-n="pending"></i></button>
@@ -283,7 +301,65 @@
       <tbody id="list"></tbody>
     </table></div>
   </main>
+  </div>
+  </div>
 </div>
+<div id="tDim" class="hide"></div>
+<script>
+/* 지난번에 선생님·관리자로 들어온 기기면, 로그인을 확인하는 동안에도 메뉴를 바로 보여 줘요
+   (메뉴 모양만요. 아이들·회원 정보는 로그인을 확인한 뒤에 서버가 보내 줘요) */
+const TALENT_TABS = { talent:'kids', market:'market', settle:'settle', log:'log', settings:'settings' };
+const el = id => document.getElementById(id);
+function menuMark(v){
+  const kid = v === 'kids' || v in TALENT_TABS;
+  document.querySelectorAll('.gtabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  el('topKids').classList.toggle('on', kid); el('kidsSub').classList.toggle('hide', !kid);
+  document.querySelectorAll('#kidsSub a').forEach(a => { const on = a.hash === '#' + v; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
+  el('syncState').classList.toggle('hide', !(v in TALENT_TABS));
+}
+window.talentHost = {
+  sync(s){ el('syncState').textContent = s === 'saving' ? '저장 중…' : s === 'err' ? '저장 안 됨' : '저장됨'; el('syncState').classList.toggle('err', s === 'err') },
+  dim(on, color){ if(color) el('tDim').style.background = color; el('tDim').style.height = el('kidsSub').getBoundingClientRect().bottom + 'px'; el('tDim').classList.toggle('hide', !on) },
+  full(on){ el('tFrame')?.classList.toggle('full', on) }
+};
+el('tDim').onclick = () => el('tFrame')?.contentWindow.closeM();
+let talentTab = 'kids';
+function talentFrame(){   // 달란트 화면을 한 번만 열어 두고 계속 써요
+  let f = el('tFrame'); if(f) return f;
+  f = document.createElement('iframe'); f.id = 'tFrame'; f.title = '달란트'; f.className = 'off'; f.allow = 'fullscreen; screen-wake-lock';
+  f.onload = () => {
+    const w = f.contentWindow; if(!w.showTab) return;
+    w.showTab(talentTab);
+    // 안쪽에서 움직여도 메신저가 '자리비움'이 되지 않고, 안쪽을 누르면 열린 내 계정 메뉴가 닫히게
+    let last = 0;
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(ev => w.addEventListener(ev, () => {
+      if(ev === 'pointerdown') document.body.dispatchEvent(new Event('click', { bubbles:true }));
+      else if(Date.now() - last < 1000) return;
+      last = Date.now(); dispatchEvent(new Event(ev));
+    }, { passive:true, capture:true }));
+  };
+  f.src = 'talent.html'; document.querySelector('.abody').append(f);
+  return f;
+}
+function showTalent(v){
+  const on = v in TALENT_TABS;
+  if(on) talentTab = TALENT_TABS[v];
+  el('aScroll').classList.toggle('off', on);
+  const f = el('tFrame'); if(!f) return;
+  f.classList.toggle('off', !on);
+  if(!on) talentHost.dim(false);
+  else if(f.contentWindow.showTab){ f.contentWindow.closeM(); f.contentWindow.showTab(talentTab); f.contentWindow.focus() }
+}
+{
+  let who = ''; try{ who = localStorage.getItem('wm_adm') || '' }catch(e){}
+  if(who){
+    if(who === 's') document.body.classList.add('ro');
+    el('gate').classList.add('hide'); el('app').classList.remove('hide');
+    const v = location.hash.slice(1) || 'talent';
+    talentFrame(); menuMark(v); showTalent(v);
+  }
+}
+</script>
 <!-- 회원 정보 고치기 -->
 <dialog id="eDlg">
   <form id="eForm" method="dialog">
@@ -329,8 +405,16 @@ function today(){ const d = new Date(), p = n => String(n).padStart(2, '0'); ret
 ['kfBirth', 'eBirth'].forEach(id => $(id).max = today());
 TYPES.forEach(t => $('fType').insertAdjacentHTML('beforeend', `<option>${t}</option>`));
 
+function enter(who){   // 들어올 수 있는 계정: 메뉴를 보여 주고 달란트 화면을 미리 열어 둬요
+  try{ localStorage.setItem('wm_adm', who) }catch(e){}
+  RO = who === 's'; document.body.classList.toggle('ro', RO);
+  $('gate').classList.add('hide'); $('app').classList.remove('hide');
+  talentFrame(); showView(location.hash.slice(1));
+}
 function toast(t){ $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>$('toast').classList.remove('on'), 2500) }
 function gate(text, loggedIn){
+  try{ localStorage.removeItem('wm_adm') }catch(e){}
+  $('tFrame')?.remove(); talentHost.dim(false); RO = false; document.body.classList.remove('ro');
   $('app').classList.add('hide'); $('gate').classList.remove('hide','loading');
   $('gMsg').innerHTML = text; $('gForm').classList.toggle('hide', loggedIn); $('gOut').classList.toggle('hide', !loggedIn);
 }
@@ -339,9 +423,7 @@ let RO = false;   // 선생님: 아동 명단을 보기만 해요 (등록·수�
 watchMember(async (user, profile, admin) => {
   if(!user) return gate('선생님·관리자 계정으로 로그인해 주세요<br><small>선생님은 아동 명단을 볼 수 있어요</small>', false);
   if(!admin && roleOf(profile, admin).staff){
-    RO = true; document.body.classList.add('ro');
-    $('gate').classList.add('hide'); $('app').classList.remove('hide');
-    showView(location.hash.slice(1)); watchKids();
+    enter('s'); watchKids();
     return;
   }
   if(!admin){
@@ -351,9 +433,8 @@ watchMember(async (user, profile, admin) => {
       ? `<b>${esc(profile?.name || loginIdOf(user.email) || '이 계정')}</b><br>이 계정은 관리자가 아니에요.`
       : `<b>${esc(user.email)}</b><br>관리자는 <b>이메일 인증</b>을 마쳐야 해요.<br>메일함의 인증 링크를 누른 뒤 이 페이지를 새로고침해 주세요.`, true);
   }
-  $('gate').classList.add('hide'); $('app').classList.remove('hide');
+  enter('a');
   load(); loadUsage(); watchKids();
-  if(location.hash === '#hero') loadHero();
   purgeOldTrash().catch(e => console.warn('휴지통', e)).then(() => { if(location.hash === '#trash') loadTrash() });
   backfillBlobOwners().then(n => { if(n > 0) console.info(`예전 사진·파일 조각 ${n}개에 올린 사람을 적었어요`) }).catch(e => console.warn(e));
 });
@@ -391,18 +472,18 @@ async function fillNaverEmails(){
 }
 $('reload').onclick = () => { orphans = null; load() };
 $('q').oninput = render; $('fType').onchange = render; $('fSort').onchange = render;
-/* 큰 탭: 회원 관리 / 아동 관리 / 대문 사진 (주소 끝 #kids, #hero 로 바로 열 수 있어요) */
-const VIEWS = { members: ['membersView', '회원'], kids: ['kidsView', '아동 명단'], hero: ['heroView', '대문 사진'], trash: ['trashView', '휴지통'] };
+/* 메뉴: 아동(명단·달란트·시장·정산·내역·설정) / 회원 / 대문 사진 / 휴지통 (주소 끝 #kids, #talent, #hero 로 바로 열 수 있어요) */
+const VIEWS = { members: ['membersView', '회원'], kids: ['kidsView', '명단'], hero: ['heroView', '대문 사진'], trash: ['trashView', '휴지통'] };
 function showView(v){
-  if(RO) v = 'kids'; else if(!VIEWS[v]) v = 'members';
-  $('topKids').classList.toggle('on', v === 'kids'); $('kidsSub').classList.toggle('hide', v !== 'kids');
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  if(!(v in TALENT_TABS) && (RO ? v !== 'kids' : !VIEWS[v])) v = 'talent';
+  menuMark(v); showTalent(v);
+  if(v in TALENT_TABS){ document.title = `${document.querySelector(`#kidsSub a[href="#${v}"]`).textContent} · 관리 페이지 · 원미지역아동센터`; return }
   for(const [k, [id]] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== v);
-  document.querySelector('.hd h1').textContent = '관리 페이지';
+  $('aScroll').scrollTop = 0;
   document.title = `${VIEWS[v][1]} · 관리 페이지 · 원미지역아동센터`;
   if(v === 'kids') renderKids(); else if(v === 'hero') loadHero(); else if(v === 'trash') loadTrash(); else render();
 }
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.v); showView(b.dataset.v) });
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v });
 
 /* ---------- 휴지통 (trash: 관리자만) ---------- */
 let trash = [];
@@ -633,7 +714,7 @@ function drawEditKids(){
   const list = kids.filter(k => k.status !== '퇴소' && !editKids.includes(k.id))
     .map(k => ({ k, hit: want.some(w => k.name.includes(w) || w.includes(k.name)) }))
     .sort((a, b) => b.hit - a.hit || a.k.name.localeCompare(b.k.name, 'ko'));
-  $('eKidAdd').innerHTML = `<option value="">${kids.length ? '+ 아동 명단에서 자녀 고르기' : '아동 명단이 비어 있어요 (아동 관리에서 먼저 등록)'}</option>`
+  $('eKidAdd').innerHTML = `<option value="">${kids.length ? '+ 아동 명단에서 자녀 고르기' : '아동 명단이 비어 있어요 (아동 → 명단에서 먼저 등록)'}</option>`
     + list.map(({ k, hit }) => `<option value="${k.id}">${hit ? '★ ' : ''}${esc(k.name)} (${esc(k.grade)})</option>`).join('');
 }
 $('eKidAdd').onchange = e => { if(e.target.value){ editKids.push(e.target.value); drawEditKids() } };
@@ -867,10 +948,10 @@ async function loadUsage(){
       : `앞으로 사진 약 ${left.toLocaleString()}장을 더 올릴 수 있어요. (사진 한 장 약 150KB 기준)`;
   }catch(e){ console.warn(e); $('uText').textContent = '계산하지 못했어요' }
 }
-showView(location.hash.slice(1));   // 처음 열 때 #kids 면 아동 관리로
+showView(location.hash.slice(1));   // 처음 열 때 주소 끝(#kids 등)에 맞는 화면으로
 
 </script>
 <script type="module" src="chatdock.js?v=15"></script>
-<script type="module" src="profile.js?v=10"></script>
+<script type="module" src="profile.js?v=11"></script>
 </body>
 </html>

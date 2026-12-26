@@ -2,6 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<base target="_top">
+<script>
+/* 이 화면은 관리 페이지(admin.html) 안에서 열려요. 주소로 바로 들어오면 관리 페이지로 옮겨요 */
+if(self === top) location.replace('admin.html#' + (['market','settle','log','settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'talent'));
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -235,7 +240,14 @@
   @media (max-width:760px){ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important} }
 </style>
 <link rel="stylesheet" href="theme.css?v=7">
-<link rel="stylesheet" href="admin-ui.css?v=1">
+<link rel="stylesheet" href="admin-ui.css?v=2">
+<style>
+  /* 위쪽 메뉴는 관리 페이지(admin.html)에 있어요 */
+  @media screen{ #app{height:100vh;overflow-y:auto;scrollbar-gutter:stable both-edges} }
+  .ubar,#app>header,nav.tabs{display:none!important}
+  .lock{background:#fff}
+  html.quiet .lockbox{visibility:hidden}   /* 불러오는 동안에는 안내 상자 없이 */
+</style>
 <style>
   .lv-h{font-size:17px;color:#3A3236}
   .lv-h i{width:10px;height:10px;border-radius:2px}
@@ -303,7 +315,7 @@
 <div class="lock" id="lockView">
   <div class="lockbox">
     <img src="logo.png" alt="원미지역아동센터">
-    <h2>달란트 관리</h2>
+    <h2>달란트</h2>
     <p id="lockMsg">선생님 전용 페이지예요</p>
     <form id="lockForm">
       <input class="in" id="pin1" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" required>
@@ -344,7 +356,7 @@
     <div class="stat"><small>이번 달 사용</small><b id="sUse">0</b></div>
   </div>
 
-  <!-- 아동 현황 -->
+  <!-- 달란트 -->
   <section data-view="kids">
     <div class="bar">
       <input class="in grow" id="q" placeholder="이름 검색">
@@ -549,6 +561,7 @@ const GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3','
 
 /* ====== 입장 (선생님·관리자 권한이 확인되면 바로 열려요) ====== */
 let unlocked = false;
+const host = (self !== top && parent.talentHost) || {};   // 관리 페이지와 이어 주는 것: 저장 표시, 창 뒤 어둡게, 전체 화면
 function showLock(){
   unlocked = true;
   $('lockView').classList.add('hide'); $('app').classList.remove('hide');
@@ -559,16 +572,12 @@ function showLock(){
 function showTab(tab){
   const btns = [...document.querySelectorAll('.tabs button')];
   if(!btns.some(x => x.dataset.tab === tab)) tab = 'kids';
+  if(!btns.some(x => x.dataset.tab === tab && x.classList.contains('on'))) $('app').scrollTop = 0;
   btns.forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   document.querySelectorAll('[data-view]').forEach(v => v.classList.toggle('hide', v.dataset.view !== tab));
   if(unlocked) render();
 }
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  history.replaceState(null, '', b.dataset.tab === 'kids' ? location.pathname : '#' + b.dataset.tab);
-  showTab(b.dataset.tab);
-});
-// 명단 화면(admin.html#kids)에서 talent.html#market 처럼 바로 열 수 있어요
-addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+// 관리 페이지의 메뉴를 누르면 admin.html 이 이 함수(showTab)를 불러요
 showTab(location.hash.slice(1));
 
 /* ====== 거래 기록 ====== */
@@ -628,7 +637,7 @@ function renderKids(){
           const g = list.filter(k => (k.grade || '초')[0] === c); if(!g.length) return '';
           return `<section class="lv lv-${c}"><div class="lv-h"><i></i>${label} <small>${g.length}명</small><span class="ln"></span><button class="all" type="button" data-lv="${c}">전체</button></div><div class="grid">${g.map(card).join('')}</div></section>`;
         }).join('')
-    : `<div class="empty">${D.kids.length ? '검색 결과가 없어요' : '아직 아동이 없어요.<br>아동은 <b>아동 관리</b>에 등록하면 여기에 자동으로 생겨요.'}</div>`;
+    : `<div class="empty">${D.kids.length ? '검색 결과가 없어요' : '아직 아동이 없어요.<br>아동은 <b>명단</b>에 등록하면 여기에 자동으로 생겨요.'}</div>`;
   $('bulk').classList.toggle('hide', !sel.size);
   $('bulkN').textContent = `${sel.size}명 선택`;
 }
@@ -658,7 +667,7 @@ function renderKids(){
       const r = c.getBoundingClientRect();
       c.classList.toggle(drag.remove ? 'unhit' : 'hit', r.left < R && r.right > L && r.top < B && r.bottom > T);
     });
-    if(e.clientY > innerHeight - 40) scrollBy(0, 18); else if(e.clientY < 40) scrollBy(0, -18);   // 화면 끝에서는 자동으로 스크롤
+    if(e.clientY > innerHeight - 40) $('app').scrollBy(0, 18); else if(e.clientY < 40) $('app').scrollBy(0, -18);   // 화면 끝에서는 자동으로 스크롤
   });
   addEventListener('mouseup', () => {
     if(!drag) return;
@@ -670,7 +679,7 @@ function renderKids(){
   });
   addEventListener('keydown', e => {
     if(document.querySelector('.modal.on') || e.target.closest('input, textarea, select')) return;
-    if(!box.offsetParent) return;   // 아동 현황 탭이 보일 때만
+    if(!box.offsetParent) return;   // 달란트 탭이 보일 때만
     if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a'){ e.preventDefault(); box.querySelectorAll('.kid').forEach(c => sel.add(c.dataset.id)); renderKids() }
     else if(e.key === 'Escape' && sel.size){ sel.clear(); renderKids() }
   });
@@ -918,7 +927,10 @@ function settleDone(){
 /* ====== 모달 ====== */
 function openM(id){ document.querySelectorAll('.modal').forEach(m=>m.classList.toggle('on', m.id===id)) }
 function closeM(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); curKid = null }
-document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if(e.target===m) closeM() }));
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) closeM() });
+  new MutationObserver(() => host.dim?.(!!document.querySelector('.modal.on'), getComputedStyle(m).backgroundColor)).observe(m, { attributes:true, attributeFilter:['class'] });
+});
 addEventListener('keydown', e => { if(e.key==='Escape' && document.querySelector('.modal.on')){ e.stopImmediatePropagation(); closeM() } }, true);
 
 /* ====== 전체 그리기 ====== */
@@ -1002,11 +1014,11 @@ async function openTv(){
   closeM();
   try{ await document.documentElement.requestFullscreen() }catch(e){}   // 전체 화면이 안 되는 기기에서는 창 크기로
   if(!unlocked || $('tv').open) return;
-  $('tv').showModal(); tvGo('home'); tvAwake();
+  host.full?.(true); $('tv').showModal(); tvGo('home'); tvAwake();
   clearInterval(tvTick); tvTick = setInterval(renderTv, 60000);   // 자정이 지나 달이 바뀌어도 맞게
 }
 function closeTv(){ if($('tv').open) $('tv').close() }
-$('tv').addEventListener('close', () => { clearTimeout(tvBack); clearInterval(tvTick); tvView = 'home'; tvKid = null; $('tvM').innerHTML = ''; tvLock?.release().catch(() => {}); tvLock = null; if(document.fullscreenElement) document.exitFullscreen().catch(() => {}) });
+$('tv').addEventListener('close', () => { host.full?.(false); clearTimeout(tvBack); clearInterval(tvTick); tvView = 'home'; tvKid = null; $('tvM').innerHTML = ''; tvLock?.release().catch(() => {}); tvLock = null; if(document.fullscreenElement) document.exitFullscreen().catch(() => {}) });
 $('tv').addEventListener('click', e => {
   const b = e.target.closest('[data-tv]'), k = e.target.closest('[data-tvkid]');
   if(k) tvGo('kid', k.dataset.tvkid); else if(b) b.dataset.tv === 'close' ? closeTv() : tvGo(b.dataset.tv);
@@ -1015,13 +1027,14 @@ document.addEventListener('fullscreenchange', () => { if(!document.fullscreenEle
 document.addEventListener('visibilitychange', () => { if(!document.hidden && $('tv').open) tvAwake() });
 
 /* ====== 선생님 회원 확인 (Firebase) ====== */
-function showGate(html){
+function showGate(html, quiet){
+  document.documentElement.classList.toggle('quiet', !!quiet);
   unlocked = false; closeM(); closeTv();
   $('app').classList.add('hide'); $('lockView').classList.remove('hide');
   $('lockForm').classList.add('hide');
   $('lockMsg').innerHTML = html;
 }
-showGate('회원 정보를 확인하고 있어요…');
+showGate('회원 정보를 확인하고 있어요…', true);
 </script>
 <script type="module">
 import { watchMember, db } from './fb.js?v=11';
@@ -1061,12 +1074,7 @@ let synced = null, unsub = null, firstDone = false, ready = false;
 const clean = v => JSON.parse(JSON.stringify(v ?? null));
 const state = () => ({ meta: Object.fromEntries(META.map(f => [f, JSON.stringify(D[f])])), tx: new Map(D.tx.map(t => [t.id, ym(t.at)])) });
 
-function syncMark(s){
-  let el = document.getElementById('syncState');
-  if(!el){ document.querySelector('.hd h1').insertAdjacentHTML('afterend', '<span id="syncState" style="font-size:13px;font-weight:700;white-space:nowrap"></span>'); el = document.getElementById('syncState') }
-  el.textContent = s === 'saving' ? '저장 중…' : s === 'err' ? '저장 안 됨' : '저장됨';
-  el.style.color = s === 'err' ? '#D23A3A' : 'var(--muted)';
-}
+const syncMark = s => host.sync?.(s);   // '저장됨' 표시는 관리 페이지 메뉴 줄에 있어요
 
 window.cloudSave = async () => {
   if(!synced) return;
@@ -1086,7 +1094,7 @@ window.cloudSave = async () => {
 };
 
 function startCloud(){
-  showGate('달란트 기록을 불러오고 있어요…');
+  showGate('달란트 기록을 불러오고 있어요…', true);
   if(unsub) unsub();
   unsub = onSnapshot(collection(db, 'talent'), { includeMetadataChanges:true }, snap => {
     if(ready && !snap.docChanges().length){ if(!snap.metadata.hasPendingWrites) syncMark('ok'); return }   // 저장 완료 알림만 온 경우
@@ -1119,7 +1127,5 @@ async function firstRun(){
   if(useOld){ try{ localStorage.setItem(KEY + '_moved', localStorage.getItem(KEY)); localStorage.removeItem(KEY) }catch(e){} }
 }
 </script>
-<script type="module" src="chatdock.js?v=15"></script>
-<script type="module" src="profile.js?v=10"></script>
 </body>
 </html>

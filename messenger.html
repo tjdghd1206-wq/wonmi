@@ -679,7 +679,7 @@ function drawPlist(){
     <span class="rt"><b>${esc(p.name)}<small>${esc(p.type || '')}</small></b><span class="st ${k}">${LABEL[k] || lastSeen(pres[p.uid])}</span></span>
     <button class="chatgo" type="button">대화</button></li>`;
   $('plist').innerHTML = !others.length
-    ? '<li class="empty">아직 대화할 선생님이 없어요.<br>회원 관리에서 선생님을 승인하면 여기에 나와요.</li>'
+    ? '<li class="empty">아직 대화할 선생님이 없어요.<br>관리 페이지 → 회원에서 선생님을 승인하면 여기에 나와요.</li>'
     : `<li class="plh">온라인 ${on.length}</li>${on.map(p => row(p, 'on')).join('') || '<li class="plh" style="font-weight:600">지금 들어와 있는 사람이 없어요</li>'}`
       + (away.length ? `<li class="plh">자리비움 ${away.length}</li>${away.map(p => row(p, 'away')).join('')}` : '')
       + (off.length ? `<li class="plh">오프라인 ${off.length}</li>${off.map(p => row(p, 'off')).join('')}` : '');
@@ -702,7 +702,7 @@ function drawPeople(){
   const q = $('pQ').value.trim(), skip = new Set(pickMode === 'invite' ? cur.members : [me]);
   const list = staff.filter(p => !skip.has(p.uid) && (!q || p.name.includes(q)));
   $('people').innerHTML = list.length ? list.map(p => `<li><label><input type="checkbox" value="${esc(p.uid)}">${avatar(p.uid, p.name)}<b>${esc(p.name)}</b><small>${esc(p.type)}</small></label></li>`).join('')
-    : `<li class="empty">${staff.length <= 1 ? '아직 대화할 선생님이 없어요.<br>회원 관리에서 선생님을 승인하면 여기에 나와요.' : '찾는 사람이 없어요'}</li>`;
+    : `<li class="empty">${staff.length <= 1 ? '아직 대화할 선생님이 없어요.<br>관리 페이지 → 회원에서 선생님을 승인하면 여기에 나와요.' : '찾는 사람이 없어요'}</li>`;
   pickChanged();
 }
 function picked(){ return [...$('people').querySelectorAll('input:checked')].map(i => staff.find(p => p.uid === i.value)) }

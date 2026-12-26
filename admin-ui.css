@@ -4,9 +4,9 @@ body{background:#fff}
 main{padding-top:32px}
 /* 달란트 안 메뉴 (두 번째 탭 줄) */
 nav.tabs:not(.gtabs){border-bottom:1px solid #EFE3E0}
-nav.tabs:not(.gtabs) button{padding:13px 18px 11px;font-size:15px;color:#7A6F74;border-bottom-width:3px}
-nav.tabs:not(.gtabs) button:hover{color:#D9414E}
-nav.tabs:not(.gtabs) button.on{color:#D9414E;border-bottom-color:#D9414E}
+nav.tabs:not(.gtabs) :is(button,a){padding:13px 18px 11px;font-size:15px;line-height:1.5;color:#7A6F74;border-bottom-width:3px}
+nav.tabs:not(.gtabs) :is(button,a):hover{color:#D9414E}
+nav.tabs:not(.gtabs) :is(button,a).on{color:#D9414E;border-bottom-color:#D9414E}
 /* 상자: 얇은 선, 작은 모서리 */
 .stat,.bar,.panel,.usage,.item,.empty,.hist,.hslot,.hform,.mbox,.lockbox,.gbox{border-radius:6px!important}
 .stat,.bar,.panel,.usage,.item,.hist,.hslot,.hform{border:1px solid #EFE3E0!important;box-shadow:none}

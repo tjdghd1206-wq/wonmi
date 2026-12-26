@@ -677,7 +677,7 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
           <div class="ddh"><b class="uname2"></b><small class="urole"></small></div>
           <!-- 선생님 공간: 선생님·관리자·센터장에게만 -->
           <div class="hide" data-role="teacher">
-            <a href="talent.html">관리 페이지</a>
+            <a href="admin.html#talent">관리 페이지</a>
             <!-- 센터 메일이 새 주소로 바뀌면 여기와 profile.js의 주소를 함께 바꿔요 -->
             <a href="https://accounts.google.com/AccountChooser?Email=wonmii8439%40gmail.com&amp;continue=https%3A%2F%2Fmail.google.com%2Fmail%2F" target="_blank" rel="noopener">메일함</a>
             <div class="ddsep"></div>
@@ -717,7 +717,7 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
     <li><button>후원·봉사</button><div class="dsub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
     <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a><a href="board.html#files" data-role="teacher" class="hide tonly">선생님 자료실</a></div></li>
   </ul>
-  <a href="talent.html" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--ink)">관리 페이지</a>
+  <a href="admin.html#talent" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--ink)">관리 페이지</a>
 </aside>
 
 <div class="g-hero">
@@ -1299,6 +1299,6 @@ if(new URLSearchParams(location.search).has('login')){ history.replaceState(null
 <script type="module" src="chatdock.js?v=15"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=5"></script>
-<script type="module" src="calendar.js?v=5"></script>
+<script type="module" src="calendar.js?v=6"></script>
 </body>
 </html>
