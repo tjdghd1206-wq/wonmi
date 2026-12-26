@@ -239,7 +239,7 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
         <label class="em">이름 *<input class="in" id="kfName" required maxlength="20" style="width:100%;margin-top:4px"></label>
         <label class="em">학년 *<select class="in" id="kfGrade" style="width:100%;margin-top:4px"></select></label>
-        <label class="em">생년월일<input class="in" id="kfBirth" type="date" style="width:100%;margin-top:4px"></label>
+        <label class="em">생년월일<input class="in" id="kfBirth" type="date" min="1900-01-01" max="9999-12-31" style="width:100%;margin-top:4px"></label>
         <label class="em">성별<select class="in" id="kfGender" style="width:100%;margin-top:4px"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
         <label class="em">상태<select class="in" id="kfStatus" style="width:100%;margin-top:4px"><option>재원</option><option>퇴소</option></select></label>
       </div>
@@ -282,7 +282,7 @@
       <label class="em">이름<input class="in" id="eName" required maxlength="20"></label>
       <label class="em">성별<select class="in" id="eGender"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
       <label class="em">휴대폰 번호<input class="in" id="ePhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></label>
-      <label class="em">생년월일 (선택)<input class="in" id="eBirth" type="date"></label>
+      <label class="em">생년월일 (선택)<input class="in" id="eBirth" type="date" min="1900-01-01" max="9999-12-31"></label>
       <label class="em">연락 이메일 (선택)<input class="in" id="eEmail" type="email" maxlength="100"></label>
     </div>
     <div id="eKidsBox">
@@ -314,6 +314,9 @@ import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows = [], filter = 'pending';
+// 생년월일 칸: 연도를 네 자리까지만, 오늘까지만 넣을 수 있게
+function today(){ const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
+['kfBirth', 'eBirth'].forEach(id => $(id).max = today());
 TYPES.forEach(t => $('fType').insertAdjacentHTML('beforeend', `<option>${t}</option>`));
 
 function toast(t){ $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>$('toast').classList.remove('on'), 2500) }
@@ -806,7 +809,7 @@ function drawImport(){
       <td><input type="checkbox" data-ki="${i}" ${r.on ? 'checked' : ''} aria-label="${esc(r.name)} 등록"></td>
       <td><input class="in" data-kn="${i}" value="${esc(r.name)}" maxlength="20" style="width:110px"></td>
       <td><select class="in${r.guess ? ' need' : ''}" data-kg="${i}">${GRADES.map(g => `<option ${g === r.grade ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
-      <td><input class="in" type="date" data-kb="${i}" value="${esc(r.birth)}"></td>
+      <td><input class="in" type="date" min="1900-01-01" max="${today()}" data-kb="${i}" value="${esc(r.birth)}"></td>
       <td><select class="in" data-kx="${i}"><option value="">-</option><option ${r.gender === '남' ? 'selected' : ''}>남</option><option ${r.gender === '여' ? 'selected' : ''}>여</option></select></td>
       <td class="em">${r.dup ? '이미 있음' : ''}</td>
     </tr>`).join('');

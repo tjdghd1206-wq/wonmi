@@ -864,7 +864,7 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
         <div class="fld"><label>성별</label><div class="seg"><label><input type="radio" name="jGender" value="남"><span>남</span></label><label><input type="radio" name="jGender" value="여"><span>여</span></label></div></div>
       </div>
       <div class="fld"><label for="jPhone">휴대폰 번호 <small class="hint">번호 하나에 계정 하나</small></label><input id="jPhone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="010-0000-0000" maxlength="13" data-phone></div>
-      <div class="fld hide" id="jBirthBox"><label for="jBirth">생년월일</label><input id="jBirth" type="date" min="1900-01-01"></div>
+      <div class="fld hide" id="jBirthBox"><label for="jBirth">생년월일</label><input id="jBirth" type="date" min="1900-01-01" max="9999-12-31"></div>
       <div class="fld"><label>어떤 분이세요? <small class="hint">센터에서 승인할 때 참고해요</small></label><div class="who" data-who="j"><label><input type="radio" name="jWish" value="학부모"><span>👨‍👩‍👧 학부모</span></label><label><input type="radio" name="jWish" value="선생님"><span>🧑‍🏫 선생님</span></label><label><input type="radio" name="jWish" value="자원봉사자"><span>🤝 봉사</span></label><label><input type="radio" name="jWish" value="후원자"><span>💝 후원</span></label><label><input type="radio" name="jWish" value="지역주민"><span>🏘️ 기타</span></label></div></div>
       <div class="fld hide" id="jChildBox"><label for="jChild">자녀 이름 <small class="hint">여럿이면 쉼표로 · 센터 아동 명단과 이어 드려요</small></label><input id="jChild" maxlength="40" placeholder="예: 김하늘, 김바다"></div>
       <label class="chk"><input type="checkbox" id="jAgree"> <span>만 14세 이상이며, 개인정보(이름, 휴대폰 번호, 성별, <span id="jAgBirth">생년월일, </span>이메일, 자녀 이름) 수집·이용에 동의합니다 (필수) <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:underline">내용 보기</a></span></label>
@@ -1299,6 +1299,6 @@ if(new URLSearchParams(location.search).has('login')){ history.replaceState(null
 <script type="module" src="chatdock.js?v=15"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=5"></script>
-<script type="module" src="calendar.js?v=3"></script>
+<script type="module" src="calendar.js?v=4"></script>
 </body>
 </html>

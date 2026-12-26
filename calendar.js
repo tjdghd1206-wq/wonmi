@@ -150,8 +150,8 @@ function openForm(e, day){
     <form id="cvF" novalidate>
       <div class="cv-f"><label for="cvTitle">제목</label><input type="text" id="cvTitle" maxlength="60" required value="${esc(v.title)}" placeholder="예: 겨울방학 시작, 학부모 상담"></div>
       <div class="cv-row">
-        <div class="cv-f"><label for="cvStart">날짜</label><input type="date" id="cvStart" required value="${esc(v.start)}"></div>
-        <div class="cv-f"><label for="cvEnd">끝나는 날 <small style="font-weight:400;color:var(--muted)">(여러 날이면)</small></label><input type="date" id="cvEnd" value="${esc(v.end && v.end !== v.start ? v.end : '')}"></div>
+        <div class="cv-f"><label for="cvStart">날짜</label><input type="date" max="9999-12-31" id="cvStart" required value="${esc(v.start)}"></div>
+        <div class="cv-f"><label for="cvEnd">끝나는 날 <small style="font-weight:400;color:var(--muted)">(여러 날이면)</small></label><input type="date" max="9999-12-31" id="cvEnd" value="${esc(v.end && v.end !== v.start ? v.end : '')}"></div>
       </div>
       <div class="cv-f"><label for="cvTime">시간 <small style="font-weight:400;color:var(--muted)">(비우면 종일)</small></label><input type="time" id="cvTime" value="${esc(v.time)}"></div>
       <div class="cv-f"><span class="lb">색</span><div class="cv-sw">${Object.entries(COLORS).map(([k, c]) => `<label style="background:${c}" title="${k}"><input type="radio" name="cvColor" value="${k}" ${v.color === k ? 'checked' : ''} aria-label="${{pink:'분홍',orange:'주황',green:'초록',blue:'파랑',purple:'보라'}[k]}"></label>`).join('')}</div></div>
