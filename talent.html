@@ -400,7 +400,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
     <div class="bar bulk hide" id="bulk">
       <b id="bulkN">0명 선택</b>
       <select class="in" id="bulkReason"></select>
-      <input class="in" id="bulkAmt" type="number" style="width:80px">
+      <input class="in" id="bulkAmt" type="number" step="10" style="width:80px">
       <button class="btn btn-p" id="bulkGo" onclick="bulkApply()">주기</button>
       <button class="btn btn-l" onclick="clearSel()">선택 해제</button>
     </div>
@@ -503,7 +503,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   <span class="lbl">빠른 적용</span>
   <div class="chips" id="dChips"></div>
   <span class="lbl">직접 입력</span>
-  <div class="row2"><input class="in" id="dReason" placeholder="사유 (예: 발표 잘함)"><input class="in" id="dAmt" type="number" placeholder="수" style="max-width:90px"></div>
+  <div class="row2"><input class="in" id="dReason" placeholder="사유 (예: 발표 잘함)"><input class="in" id="dAmt" type="number" min="0" step="10" placeholder="수" style="max-width:90px"></div>
   <div class="row2"><button class="btn btn-p" style="flex:1" onclick="detailApply(1)">+ 지급</button><button class="btn btn-v" style="flex:1" onclick="detailApply(-1)">− 차감</button></div>
   <span class="lbl">최근 내역</span>
   <div class="hist" id="dHist"></div>
@@ -513,14 +513,14 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
 <div class="modal" id="mItemForm"><div class="mbox" style="max-width:420px">
   <button class="x" onclick="closeM()">×</button>
   <h3 id="ifTitle">상품 추가</h3>
-  <form id="itemForm">
+  <form id="itemForm" novalidate>
     <span class="lbl">그림</span>
     <div class="iftab"><button type="button" id="ifTabE">이모지</button><button type="button" id="ifTabP">사진</button></div>
     <div class="ifpv" id="ifPrev"></div>
     <div id="ifE"><div class="ifemo" id="ifEmo"></div><input class="in" id="ifEmoji" style="width:100%" maxlength="8" aria-label="이모지 직접 넣기" placeholder="다른 이모지 직접 넣기 (윈도우 키 + 마침표)"></div>
     <div id="ifP"><label class="btn btn-l" style="display:block;text-align:center;cursor:pointer"><span id="ifPick">사진 고르기</span><input type="file" id="ifFile" accept="image/*" class="hide"></label></div>
     <label class="lbl" for="ifName">상품 이름</label><input class="in" id="ifName" style="width:100%" required maxlength="30">
-    <label class="lbl" for="ifPrice">필요한 달란트</label><input class="in" id="ifPrice" type="number" min="1" style="width:100%" required>
+    <label class="lbl" for="ifPrice">필요한 달란트</label><input class="in" id="ifPrice" type="number" min="0" step="10" style="width:100%">
     <div class="err" id="ifErr" style="margin-top:8px"></div>
     <button class="btn btn-p" id="ifSave" style="width:100%;margin-top:14px">저장</button>
   </form>
@@ -889,6 +889,7 @@ $('itemForm').onsubmit = async e => {
   e.preventDefault();
   if(ifMode === 'p' && !ifPic) return $('ifErr').textContent = '사진을 골라 주세요. 사진이 없으면 이모지를 골라도 돼요.';
   if(!$('ifName').value.trim()){ $('ifErr').textContent = '상품 이름을 적어 주세요.'; return $('ifName').focus() }
+  if(!(Number($('ifPrice').value) >= 1)){ $('ifErr').textContent = '필요한 달란트를 1 이상으로 적어 주세요.'; return $('ifPrice').focus() }
   const id = editItem, src = ifMode === 'p' ? ifPic : '';
   const v = {emoji:$('ifEmoji').value.trim()||'🎁', name:$('ifName').value.trim(), price:Math.max(1,Number($('ifPrice').value))};
   const old = id && D.items.find(x=>x.id===id), oldPic = old?.pic || '';
@@ -988,7 +989,7 @@ $('fKid').onchange = renderLog; $('fMonth').onchange = renderLog;
 /* ====== 설정 ====== */
 let draftReasons = [];
 function renderReasons(){
-  $('reasons').innerHTML = draftReasons.map((r,i)=>`<li><input class="in" value="${esc(r.label)}" oninput="draftReasons[${i}].label=this.value"><input class="in amt" type="number" value="${Number(r.amt) || 0}" oninput="draftReasons[${i}].amt=Number(this.value)"><button class="xbtn" onclick="draftReasons.splice(${i},1);renderReasons();$('rsErr').textContent=''">삭제</button></li>`).join('');
+  $('reasons').innerHTML = draftReasons.map((r,i)=>`<li><input class="in" value="${esc(r.label)}" oninput="draftReasons[${i}].label=this.value"><input class="in amt" type="number" step="10" value="${Number(r.amt) || 0}" oninput="draftReasons[${i}].amt=Number(this.value)"><button class="xbtn" onclick="draftReasons.splice(${i},1);renderReasons();$('rsErr').textContent=''">삭제</button></li>`).join('');
 }
 function addReason(){ draftReasons.push({label:'', amt:10}); renderReasons(); $('reasons').lastElementChild.querySelector('input').focus() }
 $('reasons').addEventListener('input', e => { e.target.classList.remove('bad'); $('rsErr').textContent = '' });
