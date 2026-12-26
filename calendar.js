@@ -112,7 +112,7 @@ async function loadBdays(){
 const onDay = k => shown().filter(e => e.start <= k && (e.end || e.start) >= k).sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title, 'ko'));
 const md = k => `${+k.slice(5, 7)}/${+k.slice(8, 10)}`;
 const range = e => e.end && e.end !== e.start ? `${md(e.start)}~${md(e.end)}` : md(e.start);
-const item = (e, label, noTime) => `<li class="it" data-ev="${esc(e.id)}" tabindex="0" role="button"><i style="background:${COLORS[e.color] || COLORS.pink}"></i><b>${esc(label)}</b><span>${esc(e.title)}</span>${e.time && !noTime ? `<small>${esc(e.time)}</small>` : ''}${VIS_ICON[e.vis] ? `<small title="${VIS[e.vis]}">${VIS_ICON[e.vis]}</small>` : ''}</li>`;
+const item = (e, label, noTime) => `<li class="it" data-ev="${esc(e.id)}" tabindex="0" role="button"><i style="background:${COLORS[e.color] || COLORS.pink}"></i><b>${esc(label)}</b><span>${esc(e.title)}</span>${e.time && !noTime ? `<small>${esc(e.time)}</small>` : ''}${VIS_ICON[e.vis] && !e.bday ? `<small title="${VIS[e.vis]}">${VIS_ICON[e.vis]}</small>` : ''}</li>`;
 
 /* 쉬는 날: 공휴일은 자동, 임시공휴일·센터 휴무는 제목에 '휴무'나 '임시공휴일'을 넣어 일정을 등록하면 돼요. 일요일은 늘 쉬니 '휴무'라고 따로 적지 않아요 */
 const OFF = /휴무|휴원|임시공휴일/;
@@ -170,7 +170,7 @@ const open = html => { $('cvBody').innerHTML = html; M.classList.add('on') };
 
 function openView(e){
   if(!e) return;
-  if(e.bday) return open(`<h3 id="cvT">${esc(e.title)}</h3><div class="cv-info"><div><span>날짜</span>${esc(md(e.start))}</div></div><p class="cv-help">${e.kid || e.staff ? '로그인한 선생님과 관리자' : '관리자'}에게만 보여요. 날짜는 관리 페이지 → ${e.kid ? '아동 → 명단' : '회원'}에서 고쳐요.</p>`);
+  if(e.bday) return open(`<h3 id="cvT">${esc(e.title)}</h3><div class="cv-info"><div><span>날짜</span>${esc(md(e.start))}</div></div>`);
   const when = e.end && e.end !== e.start ? `${e.start} ~ ${e.end}` : e.start;
   open(`<h3 id="cvT"><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${COLORS[e.color] || COLORS.pink};margin-right:7px;vertical-align:2px"></i>${esc(e.title)}</h3>
     <div class="cv-info"><div><span>날짜</span>${esc(when)}</div><div><span>시간</span>${esc(e.time || '종일')}</div>${role.staff ? `<div><span>공개</span>${VIS_ICON[e.vis] || '🌐'} ${VIS[e.vis]}</div><div><span>등록</span>${esc(e.byName || '')}</div>` : ''}</div>

@@ -105,3 +105,5 @@ body:has(.ubar) header .gtabs a[hidden]{display:none}
 .sub a.tonly::after,.dsub a.tonly::after,.tabs a.tonly::after{content:"전용";margin-left:6px;padding:1px 6px;border-radius:4px;background:#FFF0EE;color:#D9414E;font-size:11px;font-weight:700;vertical-align:1px}
 .tabs a.tonly{margin-left:auto;color:#C1323F}
 .tabs a.tonly.on{color:#D9414E}
+/* 휴대폰 메뉴: 아래 항목 없이 바로 열리는 메뉴 (공지사항) */
+.dmenu>li>a{display:block;padding:16px 24px;border-bottom:1px solid #EFE3E0;font-weight:700;font-size:16px;color:#3A3236}
