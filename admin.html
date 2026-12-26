@@ -143,13 +143,16 @@
   :is(#kDlg,#eDlg) h3{font-size:21px;color:#3A3236;margin:0 0 14px}
   :is(#kDlg,#eDlg) .em{font-size:14px;color:#6F6469}
   :is(#kDlg,#eDlg) .in{box-sizing:border-box;border:1px solid #EFCFCD!important;border-radius:8px!important;background-color:#fff;color:#3A3236;font-size:15px} :is(#kDlg,#eDlg) input.in,:is(#kDlg,#eDlg) select.in{height:38px;padding-top:0;padding-bottom:0}
-  .kfrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px} .kfrow label{grid-column:span 2} .kfrow label:nth-child(n+4){grid-column:span 3}
+  .kfrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px} .kfrow>*{grid-column:span 2} .kfrow>:nth-child(n+4){grid-column:span 3}
   :is(#kDlg,#eDlg) .care{background:#fff;border-color:#EFCFCD;border-radius:8px} :is(#kDlg,#eDlg) .care legend{background:#fff;border-radius:8px}
+  .gpick{display:flex;gap:6px;margin-top:4px} .gpick button{flex:1;height:38px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #EFCFCD;border-radius:8px;background:#fff;color:#3A3236;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .gpick i{width:17px;height:17px;box-sizing:border-box;border:1.5px solid #CDB4B2;border-radius:5px;background:#fff center/12px no-repeat} .gpick button:hover{background:#FFF8F7}
+  .gpick [aria-pressed=true]{border-color:#D9414E;color:#D9414E} .gpick [aria-pressed=true] i{border-color:#D9414E;background-color:#D9414E;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3 4.8 9 10 3.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
   .kfb{display:flex;gap:8px;margin-top:14px} :is(#kDlg,#eDlg) .kfb .btn{flex:1;height:38px;min-height:0;padding:0 16px;border-radius:8px;border:1px solid #EFCFCD;background:#fff;color:#3A3236;font-size:15px;font-weight:700;text-decoration:none}
   :is(#kDlg,#eDlg) .kfb .btn:hover{background:#FFF8F7} :is(#kDlg,#eDlg) .kfb .go{background:#D9414E;border-color:#D9414E;color:#fff} :is(#kDlg,#eDlg) .kfb .go:hover{background:#C53541}
   :is(#kDlg,#eDlg) :focus-visible{outline:2px solid #3A3236;outline-offset:1px}
   #eDlg #eForm{padding:0} #eDlg h4{color:#3A3236;border-top:1px solid #EFCFCD}
-  @media(max-width:480px){dialog#kDlg{padding:16px} .kfrow label:first-child{grid-column:1/-1} .kfrow label:nth-child(n+2){grid-column:span 3}}
+  @media(max-width:480px){dialog#kDlg{padding:16px} .kfrow>:first-child{grid-column:1/-1} .kfrow>:nth-child(n+2){grid-column:span 3}}
   .mem.out td:not(:last-child){opacity:.55}
   .mem .none{color:#B5ABAF;font-size:14px}
   @media (max-width:760px){
@@ -382,7 +385,7 @@ function showTalent(v){
     <h3>회원 정보 고치기</h3>
     <div class="egrid">
       <label class="em">이름<input class="in" id="eName" required maxlength="20"></label>
-      <label class="em">성별<select class="in" id="eGender"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
+      <div class="em">성별<div class="gpick" role="group" aria-label="성별"><input type="hidden" id="eGender"><button type="button" data-g="남" aria-pressed="false"><i></i>남</button><button type="button" data-g="여" aria-pressed="false"><i></i>여</button></div></div>
       <label class="em">휴대폰 번호<input class="in" id="ePhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></label>
       <label class="em">생년월일 (선택)<input class="in" id="eBirth" type="date" min="1900-01-01" max="9999-12-31"></label>
       <label class="em">연락 이메일 (선택)<input class="in" id="eEmail" type="email" maxlength="100"></label>
@@ -413,7 +416,7 @@ function showTalent(v){
     <div class="kfrow">
       <label class="em">이름 *<input class="in" id="kfName" required maxlength="20" style="width:100%;margin-top:4px"></label>
       <label class="em">학년 *<select class="in" id="kfGrade" style="width:100%;margin-top:4px"></select></label>
-      <label class="em">성별<select class="in" id="kfGender" style="width:100%;margin-top:4px"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
+      <div class="em">성별<div class="gpick" role="group" aria-label="성별"><input type="hidden" id="kfGender"><button type="button" data-g="남" aria-pressed="false"><i></i>남</button><button type="button" data-g="여" aria-pressed="false"><i></i>여</button></div></div>
       <label class="em">생년월일<input class="in" id="kfBirth" type="date" min="1900-01-01" max="9999-12-31" style="width:100%;margin-top:4px"></label>
       <label class="em">상태<select class="in" id="kfStatus" style="width:100%;margin-top:4px"><option>재원</option><option>퇴소</option></select></label>
     </div>
@@ -759,13 +762,13 @@ function drawEditKids(){
     .map(k => ({ k, hit: want.some(w => k.name.includes(w) || w.includes(k.name)) }))
     .sort((a, b) => b.hit - a.hit || a.k.name.localeCompare(b.k.name, 'ko'));
   $('eKidAdd').innerHTML = `<option value="">${kids.length ? '+ 아동 명단에서 자녀 고르기' : '아동 명단이 비어 있어요 (아동 → 명단에서 먼저 등록)'}</option>`
-    + list.map(({ k, hit }) => `<option value="${k.id}">${hit ? '★ ' : ''}${esc(k.name)} (${esc(k.grade)})</option>`).join('');
+    + list.map(({ k, hit }) => `<option value="${k.id}">${hit ? '★ ' : ''}${esc(k.name)} (${esc(gradeName(k.grade))})</option>`).join('');
 }
 $('eKidAdd').onchange = e => { if(e.target.value){ editKids.push(e.target.value); drawEditKids() } };
 $('eKids').onclick = e => { const x = e.target.closest('[data-kx]'); if(x){ editKids = editKids.filter(id => id !== x.dataset.kx); drawEditKids() } };
 function openEdit(uid){
   const r = editing = rows.find(x => x.uid === uid); if(!r) return;
-  $('eName').value = r.name || ''; $('eGender').value = r.gender || ''; $('ePhone').value = fmtPhone(r.phone || ''); $('eBirth').value = r.birth || '';
+  $('eName').value = r.name || ''; setGender('eGender', r.gender); $('ePhone').value = fmtPhone(r.phone || ''); $('eBirth').value = r.birth || '';
   editKids = [...(r.kids || [])]; drawEditKids();
   $('eChildHint').innerHTML = r.childName ? `가입할 때 적은 자녀 이름: <b>${esc(r.childName)}</b> — 아래에서 같은 아이를 골라 이어 주세요.` : '';
   $('eErr').textContent = ''; $('ePw').value = '';
@@ -827,7 +830,12 @@ $('list').addEventListener('change', async e => {
 });
 /* ---------- 아동 명단 ---------- */
 let kids = [], kidsUnsub = null, editId = null, kidsErr = '';
-GRADES.forEach(g => { $('kGrade').insertAdjacentHTML('beforeend', `<option>${g}</option>`); $('kfGrade').insertAdjacentHTML('beforeend', `<option>${g}</option>`) });
+// 저장은 짧게(초2), 화면에는 풀네임(초등학교 2학년)으로 보여 줘요
+const gradeName = g => /^[초중고]\d$/.test(g || '') ? `${({ 초:'초등학교', 중:'중학교', 고:'고등학교' })[g[0]]} ${g[1]}학년` : g || '';
+for(const id of ['kGrade', 'kfGrade']) $(id).insertAdjacentHTML('beforeend', GRADES.map(g => `<option value="${g}">${gradeName(g)}</option>`).join(''));
+// 성별 체크: 처음엔 둘 다 비어 있고, 한번 고르면 남 ↔ 여로만 바뀌어요
+function setGender(id, v){ $(id).value = v || ''; $(id).parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === $(id).value)) }
+document.querySelectorAll('.gpick').forEach(p => p.onclick = e => { const b = e.target.closest('button'), i = p.querySelector('input'); if(b) setGender(i.id, b.dataset.g) });
 /* 보호자 연락처·건강 주의사항: 선생님은 보기만, 관리자는 고치기까지. 퇴소하면 바로 지우려고 명단(children)과 따로 childCare/{아동 id} 에 저장해요 */
 let care = {}, careUnsub = null;
 function watchCare(){
@@ -858,7 +866,7 @@ function renderKids(){
   $('kList').innerHTML = list.length ? list.map(k => `
     <tr class="mem${k.status === '퇴소' ? ' out' : ''}">
       <td class="nm"><b>${esc(k.name)}</b>${(p => p.length ? `<br><small class="kid">보호자 ${p.map(r => esc(r.name)).join(', ')}</small>` : '')(rows.filter(r => (r.kids || []).includes(k.id)))}</td>
-      <td data-l="학년">${esc(k.grade) || NONE}</td>
+      <td data-l="학년">${esc(gradeName(k.grade)) || NONE}</td>
       <td data-l="나이">${ageText(k.birth) || NONE}</td>
       <td data-l="성별">${esc(k.gender) || NONE}</td>
       <td data-l="생년월일">${esc((k.birth || '').replaceAll('-', '.')) || NONE}</td>
@@ -877,7 +885,7 @@ const leftOf = (k, status) => status === '퇴소' ? (k?.status === '퇴소' && k
 const CARE_GONE = '\n보호자 연락처와 건강 주의사항은 바로 지워지고 되돌릴 수 없어요.';
 // 팝업: 바깥을 눌러도 안 닫혀요. Esc는 고친 게 있으면 한 번 물어봐요
 let kfWas = '';
-const kfNow = () => [...document.querySelectorAll('#kForm .in')].map(e => e.value).join('\n');
+const kfNow = () => [...document.querySelectorAll('#kForm .in, #kfGender')].map(e => e.value).join('\n');
 function closeKid(){ editId = null; if($('kDlg').open) $('kDlg').close() }
 $('kDlg').addEventListener('cancel', e => { if($('kfSave').disabled || (kfNow() !== kfWas && !confirm('저장하지 않고 닫을까요?'))) e.preventDefault() });
 for(const d of ['kDlg', 'eDlg']) $(d).addEventListener('close', () => document.body.append($('toast')));   // 알림이 창과 함께 사라지지 않게
@@ -885,7 +893,7 @@ function openKidForm(k){
   editId = k ? k.id : null;
   $('kfTitle').textContent = k ? `${k.name} 정보 수정` : '아동 등록';
   $('kfName').value = k ? k.name : ''; $('kfGrade').value = k ? k.grade : GRADES[0];
-  $('kfBirth').value = k?.birth || ''; $('kfGender').value = k?.gender || ''; $('kfStatus').value = k?.status || '재원'; $('kfMemo').value = k?.memo || '';
+  $('kfBirth').value = k?.birth || ''; setGender('kfGender', k?.gender); $('kfStatus').value = k?.status || '재원'; $('kfMemo').value = k?.memo || '';
   const c = (k && care[k.id]) || {}; $('kfGuard').value = c.guard || ''; $('kfPhone').value = fmtPhone(c.phone || ''); $('kfHealth').value = c.health || '';
   if(!$('kDlg').open) $('kDlg').showModal();
   kfWas = kfNow(); $('kDlg').scrollTop = 0; $('kfName').focus();
@@ -910,7 +918,7 @@ $('kForm').onsubmit = async e => {
   $('kfSave').disabled = true;
   try{
     if(editId){ batch.update(doc(db, 'children', editId), { ...data, updatedAt: serverTimestamp() }); putCare(batch, editId); await batch.commit(); closeKid(); toast(`${data.name} 정보를 저장했어요`) }
-    else{ const ref = doc(collection(db, 'children')); batch.set(ref, { ...data, createdAt: serverTimestamp() }); putCare(batch, ref.id); await batch.commit(); toast(`${data.name} 아동을 등록했어요 (계속 입력할 수 있어요)`); $('kfName').value = ''; $('kfBirth').value = ''; $('kfGender').value = ''; $('kfMemo').value = ''; $('kfGuard').value = ''; $('kfPhone').value = ''; $('kfHealth').value = ''; kfWas = kfNow(); $('kfName').focus() }
+    else{ const ref = doc(collection(db, 'children')); batch.set(ref, { ...data, createdAt: serverTimestamp() }); putCare(batch, ref.id); await batch.commit(); toast(`${data.name} 아동을 등록했어요 (계속 입력할 수 있어요)`); $('kfName').value = ''; $('kfBirth').value = ''; setGender('kfGender', ''); $('kfMemo').value = ''; $('kfGuard').value = ''; $('kfPhone').value = ''; $('kfHealth').value = ''; kfWas = kfNow(); $('kfName').focus() }
   }catch(err){ toast(err.code === 'permission-denied' ? '권한이 없어요 · Firebase 보안 규칙을 새로 게시해 주세요' : errMsg(err)) }
   finally{ $('kfSave').disabled = false }
 };
@@ -989,7 +997,7 @@ function drawImport(){
     <tr${r.on ? '' : ' style="opacity:.5"'}>
       <td><input type="checkbox" data-ki="${i}" ${r.on ? 'checked' : ''} aria-label="${esc(r.name)} 등록"></td>
       <td><input class="in" data-kn="${i}" value="${esc(r.name)}" maxlength="20" style="width:110px"></td>
-      <td><select class="in${r.guess ? ' need' : ''}" data-kg="${i}">${GRADES.map(g => `<option ${g === r.grade ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
+      <td><select class="in${r.guess ? ' need' : ''}" data-kg="${i}">${GRADES.map(g => `<option value="${g}" ${g === r.grade ? 'selected' : ''}>${gradeName(g)}</option>`).join('')}</select></td>
       <td><input class="in" type="date" min="1900-01-01" max="${today()}" data-kb="${i}" value="${esc(r.birth)}"></td>
       <td><select class="in" data-kx="${i}"><option value="">-</option><option ${r.gender === '남' ? 'selected' : ''}>남</option><option ${r.gender === '여' ? 'selected' : ''}>여</option></select></td>
       <td class="em">${r.dup ? '이미 있음' : ''}</td>
