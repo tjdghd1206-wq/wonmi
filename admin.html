@@ -265,6 +265,7 @@
     <div class="bar">
       <input class="in grow" id="q" placeholder="이름·아이디·전화번호 검색">
       <select class="in" id="fType"><option value="">모든 구분</option></select>
+      <select class="in" id="fSort" aria-label="정렬"><option value="new">최근 신청순</option><option value="name">가나다순</option></select>
       <button class="ghost" id="reload">새로고침</button>
     </div>
     <div class="panel"><table>
@@ -376,7 +377,7 @@ async function fillNaverEmails(){
   }catch(e){ console.warn(e) }
 }
 $('reload').onclick = () => { orphans = null; load() };
-$('q').oninput = render; $('fType').onchange = render;
+$('q').oninput = render; $('fType').onchange = render; $('fSort').onchange = render;
 /* 큰 탭: 회원 관리 / 아동 관리 / 대문 사진 (주소 끝 #kids, #hero 로 바로 열 수 있어요) */
 const VIEWS = { members: ['membersView', '회원'], kids: ['kidsView', '아동 명단'], hero: ['heroView', '대문 사진'], trash: ['trashView', '휴지통'] };
 function showView(v){
@@ -541,6 +542,7 @@ function render(){
   const q = $('q').value.trim().toLowerCase(), qd = q.replace(/\D/g, ''), t = $('fType').value;
   const list = rows.filter(r => (filter === 'all' || r.status === filter) && (!t || r.type === t)
     && (!q || [r.name, r.email, r.loginId].some(v => (v || '').toLowerCase().includes(q)) || (qd.length >= 3 && (r.phone || '').includes(qd))));
+  if($('fSort').value === 'name') list.sort((a, b) => !a.name - !b.name || (a.name || '').localeCompare(b.name || '', 'ko'));   // 이름 없는 회원은 맨 아래. 아니면 최근 신청순 그대로
   $('list').innerHTML = list.length ? list.map(r => `
     <tr>
       <td><b>${esc(r.name)}</b>${r.gender ? `<span class="tag">${esc(r.gender)}</span>` : ''}${r.birth ? `<br><small class="em">${esc(r.birth)}${ageText(r.birth)}</small>` : ''}${childLine(r)}</td>
@@ -747,12 +749,10 @@ $('kList').addEventListener('click', async e => {
 /* ---------- 붙여넣기로 일괄 등록 (안심톡·엑셀 표) ---------- */
 // 표 한 줄에서 이름·학년·생년월일·성별만 골라내요. 등원 시각 같은 나머지는 버려요.
 const NOT_NAME = new Set(['초등부','중등부','고등부','전체그룹','등원','하원','미등원','결석','공결','캠프','남','여','남자','여자','재원','퇴소','이름','성명','학년','상태','사유','선택','전체','생년월일','생일','성별','그룹','번호','학교','비고','연락처','보호자','등원시간','하원시간','입소일','퇴소일','구분','반']);
-// 생년월일로 만 나이 계산 (생일이 지나면 한 살 늘어요. 날마다 새로 계산해요)
+// 세는 나이: 올해 연도 - 태어난 연도 + 1 (해가 바뀌면 한 살 늘어요. 2000년생은 2026년에 27살)
 function ageText(birth){
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth || ''); if(!m) return '';
-  const now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate();
-  const age = now.getFullYear() - +m[1] - (md < +m[2] * 100 + +m[3] ? 1 : 0);
-  return age >= 0 && age < 130 ? ` · 만 ${age}세` : '';
+  const y = +(/^(\d{4})-\d{2}-\d{2}$/.exec(birth || '')?.[1] || 0), age = new Date().getFullYear() - y + 1;
+  return y && age >= 1 && age < 130 ? ` · ${age}살` : '';
 }
 // 생년월일로 학년 계산 (3월에 새 학년, 초1 = 만 나이로 7살이 되는 해)
 function gradeFromBirth(birth){
