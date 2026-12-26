@@ -284,27 +284,33 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   .selbox{border-color:#D9414E;background:rgba(217,65,78,.08);border-radius:2px}
   /* 여러 명을 고르면 화면 아래에 늘 떠 있는 막대 */
   .bulk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 24px);margin:0;justify-content:center;gap:10px;padding:12px 16px}
-  /* 주기 막대와 확인 창: 같은 연분홍 바탕, 모서리 12px, 칸은 흰색·8px, 빨강은 실행 버튼에만 */
-  #bulk,#mAsk .mbox{border:1px solid #E8969C!important;border-radius:12px;color:#3A3236;box-shadow:0 12px 32px rgba(150,50,60,.2)}
+  /* 적용 막대와 모든 팝업: 같은 연분홍 바탕, 모서리 12px, 칸은 흰색·8px, 빨강은 실행 버튼에만 */
+  #bulk,.modal .mbox{border:1px solid #E8969C!important;border-radius:12px!important;color:#3A3236;box-shadow:0 12px 32px rgba(150,50,60,.2)}
   #bulk{background:rgba(255,226,225,.84);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);padding:8px;gap:8px}
-  #bulk b{color:#3A3236;font-size:15px;font-weight:700;white-space:nowrap;margin:0;padding:0 8px 0 10px}
+  #bulk b{color:#3A3236;font-size:15px;font-weight:700;white-space:nowrap;margin:0;padding:0 4px 0 8px}
   #bulk select,#bulk button,#bulk .stp,#bulk input{box-sizing:border-box;height:38px;margin:0;border:0;border-radius:8px;font:inherit;font-size:15px;font-weight:700;color:#3A3236;background-color:transparent}
   #bulk select,#bulk .stp,#bulk .clr{background-color:#fff;border:1px solid #EFCFCD}
-  #bulk select{padding:0 10px;max-width:180px;cursor:pointer}
+  #bulk select{padding:0 4px 0 8px;max-width:160px;field-sizing:content;cursor:pointer}
   #bulk .stp{display:flex;align-items:center}
-  #bulk button{padding:0 16px;cursor:pointer;white-space:nowrap} #bulk .stp button{width:36px;height:36px;padding:0;color:#D9414E}
-  #bulk .stp input{width:48px;height:36px;padding:0;text-align:center;-moz-appearance:textfield;appearance:textfield}
+  #bulk button{padding:0 16px;cursor:pointer;white-space:nowrap} #bulk .stp button{width:28px;height:36px;padding:0;color:#D9414E}
+  #bulk .stp input{width:44px;height:36px;padding:0;text-align:center;-moz-appearance:textfield;appearance:textfield}
   #bulk .stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   #bulk select:hover,#bulk .clr:hover,#bulk .stp button:hover{background-color:#FFF3F2}
   #bulk #bulkGo{background-color:#D9414E;color:#fff} #bulk #bulkGo:hover{background-color:#C53541}
-  #bulk :focus-visible,#mAsk :focus-visible{outline:2px solid #3A3236;outline-offset:1px}
-  #mAsk .mbox{background:#FFF0EF;padding:20px}
-  #mAsk h3{font-size:21px;color:#3A3236}
+  #bulk :focus-visible,.modal :focus-visible{outline:2px solid #3A3236;outline-offset:1px}
+  .modal .mbox{background:#FFF0EF;padding:20px}
+  .modal .mbox h3{font-size:21px;color:#3A3236;padding-right:34px} .modal .mbox .lbl{color:#3A3236}
+  .modal .mbox .in{box-sizing:border-box;border:1px solid #EFCFCD!important;border-radius:8px!important;background-color:#fff;font-size:15px;height:38px;padding-top:0;padding-bottom:0}
+  .modal .mbox .btn{height:38px;min-height:0;padding:0 16px;border-radius:8px!important;font-size:15px;font-weight:700;border:1px solid #EFCFCD} .modal .mbox label.btn{line-height:36px}
+  .modal .mbox .btn-p{background:#D9414E;border-color:#D9414E;color:#fff} .modal .mbox .btn-p:hover{background:#C53541}
+  .modal .mbox .btn-l,.modal .mbox .btn-v{background:#fff;color:#3A3236} .modal .mbox .btn-l:hover,.modal .mbox .btn-v:hover{background:#FFF8F7}
+  .modal .mbox .chip{background:#fff;border:1px solid #EFCFCD;border-radius:8px;color:#3A3236} .modal .mbox .chip:hover{border-color:#D9414E;color:#D9414E}
+  .modal .mbox .ifpv{background:#fff;border-color:#EFCFCD}
+  .modal .mbox .hist{background:#fff;border:1px solid #EFCFCD;border-radius:8px}
   #mAsk #askWho{margin:14px 0 0;padding:11px 14px 0;background:#fff;border:1px solid #EFCFCD;border-bottom:0;border-radius:8px 8px 0 0;font-size:16px}
   #mAsk #askWhat{margin:0;padding:2px 14px 11px;background:#fff;border:1px solid #EFCFCD;border-top:0;border-radius:0 0 8px 8px;font-size:15px}
   #mAsk #askWhat .neg{color:#3A3236}
-  #mAsk .askb{margin-top:14px;gap:8px} #mAsk .btn{height:42px;min-height:0;padding:0 16px;border-radius:8px;font-size:15px;font-weight:700}
-  #mAsk .btn-l{background:#fff;border:1px solid #EFCFCD;color:#3A3236} #mAsk .btn-l:hover{background:#FFF8F7}
+  #mAsk .askb{margin-top:14px;gap:8px}
   #bulk:not(.hide) ~ #kids{padding-bottom:95px}
   body:has(#bulk:not(.hide)) .toast{bottom:90px}
   @media(max-width:600px){ .bulk{width:calc(100vw - 24px);bottom:12px} #bulk select{flex:1 0 96px} #bulkGo{flex:1} #bulk:not(.hide) ~ #kids{padding-bottom:140px} body:has(#bulk:not(.hide)) .toast{bottom:130px} }
@@ -417,8 +423,8 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
       <b id="bulkN">0명 선택</b>
       <select id="bulkReason" aria-label="사유"></select>
       <span class="stp"><button type="button" onclick="bulkStep(-10)" aria-label="10 내리기">−</button><input id="bulkAmt" type="number" step="10" aria-label="달란트"><button type="button" onclick="bulkStep(10)" aria-label="10 올리기">+</button></span>
-      <button type="button" id="bulkGo" onclick="bulkApply()">달란트 주기</button>
-      <button type="button" class="clr" onclick="clearSel()">선택 해제</button>
+      <button type="button" id="bulkGo" onclick="bulkApply()">적용</button>
+      <button type="button" class="clr" aria-label="선택 해제" title="선택 해제" onclick="clearSel()">해제</button>
     </div>
     <div class="kids" id="kids"></div>
   </section>
@@ -663,10 +669,10 @@ let askDo = null, askAt = 0;
 function askGive(ids, amt, reason, done){
   ids = ids.filter(kidById); if(!ids.length) return;
   const give = amt > 0;
-  $('askT').textContent = give ? '달란트를 줄까요?' : '달란트를 뺄까요?';
+  $('askT').textContent = '달란트를 적용할까요?';
   $('askWho').textContent = (ids.length > 1 ? `${ids.length}명: ` : '') + ids.map(id => kidById(id).name).join(', ');
   $('askWhat').innerHTML = `${esc(reason)} <b class="${give ? 'pos' : 'neg'}">${sign(amt)}</b>${ids.length > 1 ? ' (한 명마다)' : ''}`;
-  $('askOk').textContent = give ? '주기' : '빼기';
+  $('askOk').textContent = '적용';
   askDo = () => {
     const ok = ids.filter(kidById); if(!ok.length) return toast('명단에서 빠진 아동이에요', false);
     done(ok.map(id => addTx(id, amt, reason)), ok);
@@ -727,7 +733,7 @@ function renderKids(){
         }).join('')
     : `<div class="empty">${D.kids.length ? '검색 결과가 없어요' : '아직 아동이 없어요.<br>아동은 <b>명단</b>에 등록하면 여기에 자동으로 생겨요.'}</div>`;
   $('bulk').classList.toggle('hide', !sel.size);
-  $('bulkN').textContent = `${sel.size}명 선택`; bulkLabel();
+  $('bulkN').textContent = `${sel.size}명 선택`;
 }
 
 /* 여러 명 고르기: 카드 누르기 · 마우스로 끌기(Alt+끌기는 빼기) · 묶음 '전체' · Ctrl+A · Esc */
@@ -780,10 +786,8 @@ function fillReasonSelect(){
   $('bulkReason').innerHTML = D.reasons.map((r,i)=>`<option value="${i}">${esc(r.label)}</option>`).join('');
   $('bulkAmt').value = D.reasons[0] ? D.reasons[0].amt : 1;
 }
-const bulkLabel = () => { $('bulkGo').textContent = Number($('bulkAmt').value) < 0 ? '달란트 빼기' : '달란트 주기' };
-function bulkStep(d){ let v = (Number($('bulkAmt').value) || 0) + d; $('bulkAmt').value = v || d; bulkLabel() }   // 0은 건너뛰어요
-$('bulkReason').onchange = () => { $('bulkAmt').value = D.reasons[$('bulkReason').value].amt; bulkLabel() };
-$('bulkAmt').oninput = bulkLabel;
+function bulkStep(d){ let v = (Number($('bulkAmt').value) || 0) + d; $('bulkAmt').value = v || d }   // 0은 건너뛰어요
+$('bulkReason').onchange = () => { $('bulkAmt').value = D.reasons[$('bulkReason').value].amt };
 function bulkApply(){
   const r = D.reasons[$('bulkReason').value], n = Number($('bulkAmt').value);
   if(!n) return toast('달란트 수를 입력해 주세요', false);
