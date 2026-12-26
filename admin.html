@@ -77,7 +77,7 @@
   .tag.p{background:var(--rose);color:var(--pink)}
   small.kid{display:inline-block;margin-top:3px;color:var(--purple2);font-size:12px;font-weight:700}
   small.kid.wait{color:#B07A00}
-  .adm:where(:not(th,td)){display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:#8A7F84;white-space:nowrap;cursor:pointer}
+  .adm:where(label){display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:#8A7F84;white-space:nowrap;cursor:pointer}
   .adm.on{color:#D9414E;font-weight:700}
   .adm input{accent-color:#D9414E;width:15px;height:15px;margin:0}
   .in.sug{border-color:#F0B8D4;border-style:dashed;background:#FFF7FB}
@@ -192,6 +192,7 @@
       <button data-v="kids">아동 명단<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></button>
       <button data-v="members" class="on adm">회원<span class="cnt" id="cPending" title="승인을 기다리는 회원 수"></span></button>
       <button data-v="hero" class="adm">대문 사진</button>
+      <button data-v="trash" class="adm">휴지통</button>
     </nav>
     <div class="right"></div>
   </div></header>
@@ -201,6 +202,14 @@
     <div class="hgrid" id="hSlots"></div>
     <p class="em" style="margin-top:12px">사진은 가로:세로 4:3으로 가운데를 잘라 작게 줄여서 저장해요. 사진을 비워 두면 기본 그림이 보여요.</p>
     <div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn ok" id="hSave" style="padding:11px 24px">대문에 저장</button><span class="em" id="hMsg" style="align-self:center"></span></div>
+  </main>
+  <!-- 휴지통 -->
+  <main class="wrap hide" id="trashView">
+    <p class="em" style="margin-bottom:14px">커뮤니티에서 삭제한 글이에요. <b>30일</b> 안에 되살릴 수 있고, 30일이 지난 글은 관리자가 이 관리 페이지를 열 때 완전히 지워져요.<br>보호자가 사진을 지워 달라고 하면 <b>완전히 삭제</b>를 눌러 주세요.</p>
+    <div class="panel"><table>
+      <thead><tr><th>제목</th><th>게시판</th><th>글쓴이</th><th>삭제한 날</th><th>남은 기간</th><th></th></tr></thead>
+      <tbody id="tList"><tr><td colspan="6" class="empty">불러오는 중…</td></tr></tbody>
+    </table></div>
   </main>
   <!-- 아동 명단 -->
   <main class="wrap hide" id="kidsView">
@@ -272,6 +281,7 @@
       <label class="em">이름<input class="in" id="eName" required maxlength="20"></label>
       <label class="em">성별<select class="in" id="eGender"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
       <label class="em">휴대폰 번호<input class="in" id="ePhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></label>
+      <label class="em">생년월일 (선택)<input class="in" id="eBirth" type="date"></label>
       <label class="em">연락 이메일 (선택)<input class="in" id="eEmail" type="email" maxlength="100"></label>
     </div>
     <div id="eKidsBox">
@@ -297,8 +307,8 @@
 
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, ADMIN_TYPES, STATUS_LABEL, GRADES, serverTimestamp,
-         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=10';
-import { storageUsage, QUOTA, fmtSize, roleOf, backfillBlobOwners } from './board.js?v=19';
+         adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=11';
+import { storageUsage, QUOTA, fmtSize, fmtDate as postDate, roleOf, backfillBlobOwners, BOARDS, TRASH_DAYS, listTrash, restorePost, purgePost, purgeOldTrash } from './board.js?v=20';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -330,6 +340,7 @@ watchMember(async (user, profile, admin) => {
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
   load(); loadUsage(); watchKids();
   if(location.hash === '#hero') loadHero();
+  purgeOldTrash().catch(e => console.warn('휴지통', e)).then(() => { if(location.hash === '#trash') loadTrash() });
   backfillBlobOwners().then(n => { if(n > 0) console.info(`예전 사진·파일 조각 ${n}개에 올린 사람을 적었어요`) }).catch(e => console.warn(e));
 });
 
@@ -367,16 +378,40 @@ async function fillNaverEmails(){
 $('reload').onclick = () => { orphans = null; load() };
 $('q').oninput = render; $('fType').onchange = render;
 /* 큰 탭: 회원 관리 / 아동 관리 / 대문 사진 (주소 끝 #kids, #hero 로 바로 열 수 있어요) */
-const VIEWS = { members: ['membersView', '회원'], kids: ['kidsView', '아동 명단'], hero: ['heroView', '대문 사진'] };
+const VIEWS = { members: ['membersView', '회원'], kids: ['kidsView', '아동 명단'], hero: ['heroView', '대문 사진'], trash: ['trashView', '휴지통'] };
 function showView(v){
   if(RO || !VIEWS[v]) v = RO ? 'kids' : (v === 'kids' ? 'kids' : 'members');
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   for(const [k, [id]] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== v);
   document.querySelector('.hd h1').textContent = '관리 페이지';
   document.title = `${VIEWS[v][1]} · 관리 페이지 · 원미지역아동센터`;
-  if(v === 'kids') renderKids(); else if(v === 'hero') loadHero(); else render();
+  if(v === 'kids') renderKids(); else if(v === 'hero') loadHero(); else if(v === 'trash') loadTrash(); else render();
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.v); showView(b.dataset.v) });
+
+/* ---------- 휴지통 (trash: 관리자만) ---------- */
+let trash = [];
+async function loadTrash(){
+  if(!auth.currentUser) return;   // 로그인 확인이 끝나면 다시 불러요
+  try{ trash = await listTrash() }
+  catch(e){ console.warn(e); $('tList').innerHTML = '<tr><td colspan="6" class="empty">휴지통을 불러오지 못했어요</td></tr>'; return }
+  $('tList').innerHTML = trash.map(t => {
+    const left = t.deletedAt ? Math.max(0, Math.ceil(TRASH_DAYS - (Date.now() - t.deletedAt.toMillis()) / 86400000)) : TRASH_DAYS;
+    const n = (t.post.images || []).length, f = (t.post.files || []).length;
+    return `<tr data-id="${esc(t.id)}"><td><b>${esc(t.post.title)}</b>${n ? ` <small class="em">사진 ${n}</small>` : ''}${f ? ` <small class="em">파일 ${f}</small>` : ''}</td><td>${esc(BOARDS[t.board]?.name || '')}</td><td>${esc(t.post.authorName)}</td><td>${postDate(t.deletedAt)}${t.byName ? `<br><small class="em">${esc(t.byName)}</small>` : ''}</td><td>${left}일</td>
+      <td><div class="acts"><button class="btn ok" data-t="restore">되살리기</button><button class="btn del" data-t="purge">완전히 삭제</button></div></td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="empty">휴지통이 비어 있어요</td></tr>';
+}
+$('tList').onclick = async e => {
+  const b = e.target.closest('button[data-t]'), t = b && trash.find(x => x.id === b.closest('tr').dataset.id);
+  if(!t) return;
+  const purge = b.dataset.t === 'purge';
+  if(purge && !confirm(`'${t.post.title}' 글을 완전히 삭제할까요?\n사진·파일도 함께 지워지고 되돌릴 수 없어요.`)) return;
+  b.closest('tr').querySelectorAll('button').forEach(x => x.disabled = true);
+  try{ await (purge ? purgePost(t) : restorePost(t)); toast(purge ? '완전히 삭제했어요' : '글을 되살렸어요') }
+  catch(err){ console.warn(err); toast(purge ? '삭제하지 못했어요' : '되살리지 못했어요') }
+  loadTrash();
+};
 
 /* ---------- 대문 사진 3장 (site/hero 문서: 누구나 읽고 관리자만 써요) ---------- */
 const HERO_DEF = [
@@ -508,7 +543,7 @@ function render(){
     && (!q || [r.name, r.email, r.loginId].some(v => (v || '').toLowerCase().includes(q)) || (qd.length >= 3 && (r.phone || '').includes(qd))));
   $('list').innerHTML = list.length ? list.map(r => `
     <tr>
-      <td><b>${esc(r.name)}</b>${r.gender ? `<span class="tag">${esc(r.gender)}</span>` : ''}${childLine(r)}</td>
+      <td><b>${esc(r.name)}</b>${r.gender ? `<span class="tag">${esc(r.gender)}</span>` : ''}${r.birth ? `<br><small class="em">${esc(r.birth)}</small>` : ''}${childLine(r)}</td>
       <td class="em">${loginLabel(r)}${r.phone ? `<br>${esc(fmtPhone(r.phone))}` : ''}${r.email && r.via !== 'naver' && r.via !== 'email' ? `<br>${esc(r.email)}` : ''}</td>
       <td>${typeSelect(r)}${adminBox(r)}</td>
       <td><span class="st ${r.status}">${STATUS_LABEL[r.status] || r.status}</span></td>
@@ -589,7 +624,7 @@ $('eKidAdd').onchange = e => { if(e.target.value){ editKids.push(e.target.value)
 $('eKids').onclick = e => { const x = e.target.closest('[data-kx]'); if(x){ editKids = editKids.filter(id => id !== x.dataset.kx); drawEditKids() } };
 function openEdit(uid){
   const r = editing = rows.find(x => x.uid === uid); if(!r) return;
-  $('eName').value = r.name || ''; $('eGender').value = r.gender || ''; $('ePhone').value = fmtPhone(r.phone || '');
+  $('eName').value = r.name || ''; $('eGender').value = r.gender || ''; $('ePhone').value = fmtPhone(r.phone || ''); $('eBirth').value = r.birth || '';
   editKids = [...(r.kids || [])]; drawEditKids();
   $('eChildHint').innerHTML = r.childName ? `가입할 때 적은 자녀 이름: <b>${esc(r.childName)}</b> — 아래에서 같은 아이를 골라 이어 주세요.` : '';
   $('eErr').textContent = ''; $('ePw').value = '';
@@ -610,7 +645,7 @@ $('eForm').onsubmit = async e => {
   if(!name) return err('이름을 적어 주세요.');
   if(phone && !PHONE_RE.test(phone)) return err('휴대폰 번호를 다시 확인해 주세요.');
   if(pw && pw.length < 8) return err('임시 비밀번호는 8자 이상이어야 해요.');
-  const data = { name, gender: $('eGender').value, phone, kids: editKids };
+  const data = { name, gender: $('eGender').value, birth: $('eBirth').value, phone, kids: editKids };
   if(!nv && r.via !== 'email') data.email = email;
   const oldLogin = r.via === 'id' ? (r.loginId || '') : (r.email || '');
   $('eSave').disabled = true;

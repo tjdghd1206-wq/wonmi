@@ -7,6 +7,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>커뮤니티 · 원미지역아동센터</title>
+<meta name="description" content="원미지역아동센터의 공지사항, 소식지, 월간 일정, 후원금 보고를 볼 수 있어요.">
+<link rel="canonical" href="https://www.wonmionnuri.org/board.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="원미지역아동센터">
+<meta property="og:title" content="커뮤니티 · 원미지역아동센터">
+<meta property="og:description" content="원미지역아동센터의 공지사항, 소식지, 월간 일정, 후원금 보고를 볼 수 있어요.">
+<meta property="og:url" content="https://www.wonmionnuri.org/board.html">
+<meta property="og:image" content="https://www.wonmionnuri.org/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -397,9 +405,9 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { auth, watchMember } from './fb.js?v=10';
+import { auth, watchMember } from './fb.js?v=11';
 import { BOARDS, MAX_FILE, MAX_FILES, MAX_IMAGES, roleOf, listPosts, getPost, createPost, updatePost, deletePost,
-         countPosts, bumpView, uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, safeCover, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=19';
+         countPosts, bumpView, uploadBlob, downloadBlob, deleteBlob, prepareImage, esc, safeCover, fmtDate, isNew, fmtSize, fileIcon, richText, sanitizeHTML } from './board.js?v=20';
 
 const $ = id => document.getElementById(id);
 const V = $('view');
@@ -557,9 +565,9 @@ async function postView(b, id){
       a.disabled = false; return;
     }
     if(e.target.id === 'delBtn'){
-      if(!confirm('이 글을 삭제할까요? 첨부된 사진·파일도 함께 지워져요.')) return;
+      if(!confirm('이 글을 삭제할까요?\n휴지통으로 옮겨지고, 30일 안에는 관리자가 되살릴 수 있어요.')) return;
       e.target.disabled = true; e.target.textContent = '삭제 중…';
-      try{ await deletePost(b, p); toast('삭제했어요'); location.hash = b }
+      try{ await deletePost(b, p, me.profile?.name); toast('휴지통으로 옮겼어요'); location.hash = b }
       catch(err){ console.warn(err); toast('삭제하지 못했어요'); e.target.disabled = false; e.target.textContent = '삭제' }
     }
   };

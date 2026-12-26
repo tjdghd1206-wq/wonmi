@@ -7,6 +7,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>원미지역아동센터</title>
+<meta name="description" content="경기도 부천시 원미구에 있는 원미지역아동센터입니다. 방과 후 돌봄, 프로그램, 이용 절차, 후원·봉사 안내와 센터 소식을 볼 수 있어요. 상담 032-614-8439">
+<link rel="canonical" href="https://www.wonmionnuri.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="원미지역아동센터">
+<meta property="og:title" content="원미지역아동센터">
+<meta property="og:description" content="경기도 부천시 원미구에 있는 원미지역아동센터입니다. 방과 후 돌봄, 프로그램, 이용 절차, 후원·봉사 안내와 센터 소식을 볼 수 있어요. 상담 032-614-8439">
+<meta property="og:url" content="https://www.wonmionnuri.org/">
+<meta property="og:image" content="https://www.wonmionnuri.org/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -839,7 +847,7 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
       <div class="fld"><label for="sEmail">이메일 <small class="hint">선택 · 센터 연락용</small></label><input id="sEmail" type="email" autocomplete="email" placeholder="example@naver.com"></div>
       <div class="fld"><label>어떤 분이세요? <small class="hint">센터에서 승인할 때 참고해요</small></label><div class="who" data-who="s"><label><input type="radio" name="sWish" value="학부모"><span>👨‍👩‍👧 학부모</span></label><label><input type="radio" name="sWish" value="선생님"><span>🧑‍🏫 선생님</span></label><label><input type="radio" name="sWish" value="자원봉사자"><span>🤝 봉사</span></label><label><input type="radio" name="sWish" value="후원자"><span>💝 후원</span></label><label><input type="radio" name="sWish" value="지역주민"><span>🏘️ 기타</span></label></div></div>
       <div class="fld hide" id="sChildBox"><label for="sChild">자녀 이름 <small class="hint">여럿이면 쉼표로 · 센터 아동 명단과 이어 드려요</small></label><input id="sChild" maxlength="40" placeholder="예: 김하늘, 김바다"></div>
-      <label class="chk"><input type="checkbox" id="sAgree"> 만 14세 이상이며, 개인정보(이름, 휴대폰 번호, 성별, 이메일) 수집·이용에 동의합니다 (필수) <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:underline">내용 보기</a></label>
+      <label class="chk"><input type="checkbox" id="sAgree"> 만 14세 이상이며, 개인정보(이름, 휴대폰 번호, 성별, 이메일, 자녀 이름) 수집·이용에 동의합니다 (필수) <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:underline">내용 보기</a></label>
       <div class="msg" id="sMsg"></div>
       <button class="btn btn-main" type="submit" id="sBtn">가입 신청</button>
       <div class="mfoot"><a href="#" onclick="showStep('fLogin');return false">← 로그인으로 돌아가기</a></div>
@@ -854,9 +862,10 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
         <div class="fld"><label>성별</label><div class="seg"><label><input type="radio" name="jGender" value="남"><span>남</span></label><label><input type="radio" name="jGender" value="여"><span>여</span></label></div></div>
       </div>
       <div class="fld"><label for="jPhone">휴대폰 번호 <small class="hint">번호 하나에 계정 하나</small></label><input id="jPhone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="010-0000-0000" maxlength="13" data-phone></div>
+      <div class="fld hide" id="jBirthBox"><label for="jBirth">생년월일</label><input id="jBirth" type="date" min="1900-01-01"></div>
       <div class="fld"><label>어떤 분이세요? <small class="hint">센터에서 승인할 때 참고해요</small></label><div class="who" data-who="j"><label><input type="radio" name="jWish" value="학부모"><span>👨‍👩‍👧 학부모</span></label><label><input type="radio" name="jWish" value="선생님"><span>🧑‍🏫 선생님</span></label><label><input type="radio" name="jWish" value="자원봉사자"><span>🤝 봉사</span></label><label><input type="radio" name="jWish" value="후원자"><span>💝 후원</span></label><label><input type="radio" name="jWish" value="지역주민"><span>🏘️ 기타</span></label></div></div>
       <div class="fld hide" id="jChildBox"><label for="jChild">자녀 이름 <small class="hint">여럿이면 쉼표로 · 센터 아동 명단과 이어 드려요</small></label><input id="jChild" maxlength="40" placeholder="예: 김하늘, 김바다"></div>
-      <label class="chk"><input type="checkbox" id="jAgree"> 만 14세 이상이며, 개인정보(이름, 휴대폰 번호, 성별, 이메일) 수집·이용에 동의합니다 (필수) <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:underline">내용 보기</a></label>
+      <label class="chk"><input type="checkbox" id="jAgree"> <span>만 14세 이상이며, 개인정보(이름, 휴대폰 번호, 성별, <span id="jAgBirth">생년월일, </span>이메일, 자녀 이름) 수집·이용에 동의합니다 (필수) <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:underline">내용 보기</a></span></label>
       <div class="msg" id="jMsg"></div>
       <button class="btn btn-main" type="submit" id="jBtn">가입 신청</button>
       <div class="mfoot"><a href="#" onclick="logout();return false">취소하고 로그아웃</a></div>
@@ -906,9 +915,9 @@ function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' 
 /* ---------- 회원 (Firebase · 관리자 승인제) ---------- */
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin,
-         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=10';
-import { listPosts, downloadBlob, esc as bEsc, safeCover, fmtDate as bDate, isNew as bNew } from './board.js?v=19';
-import { db } from './fb.js?v=10';
+         ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=11';
+import { listPosts, downloadBlob, esc as bEsc, safeCover, fmtDate as bDate, isNew as bNew } from './board.js?v=20';
+import { db } from './fb.js?v=11';
 import { doc as fsDoc, getDoc as fsGet } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 /* 그림일기: 대문 사진 3장 + 사진마다 한 줄 글. 관리자 페이지에서 바꾼 게 있으면 그걸로, 없으면 기본 그림 */
@@ -1109,6 +1118,14 @@ function openJoin(){
     ? '네이버 확인이 끝났어요. 몇 가지만 적으면 돼요.<br>가입 신청 후 <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.'
     : `<b>${esc(loginIdOf(me.user?.email))}</b> 계정의 가입 신청이 끝나지 않았어요.<br>아래 내용을 적으면 신청이 접수되고, <b>센터에서 확인하고 승인</b>하면 이용할 수 있어요.`;
   $id('jName').value = (nv ? naverInfo?.name : me.user?.displayName) || '';
+  // 네이버가 알려 준 정보 미리 채우기 (본인이 고칠 수 있어요)
+  $id('jBirthBox').classList.toggle('hide', !nv); $id('jAgBirth').classList.toggle('hide', !nv);
+  $id('jBirth').required = nv; $id('jBirth').max = new Date().toISOString().slice(0, 10);
+  if(nv && naverInfo){
+    if(naverInfo.phone) $id('jPhone').value = fmtPhone(naverInfo.phone);
+    if(naverInfo.birth) $id('jBirth').value = naverInfo.birth;
+    const g = document.querySelector(`input[name="jGender"][value="${naverInfo.gender}"]`); if(g) g.checked = true;
+  }
   msg('jMsg', ''); openM('fJoin');
 }
 async function doJoin(e){
@@ -1116,7 +1133,12 @@ async function doJoin(e){
   const name = $id('jName').value.trim(), phone = normPhone($id('jPhone').value);
   if(!name) return msg('jMsg','이름을 입력해 주세요.');
   if(!PHONE_RE.test(phone)) return msg('jMsg','휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)');
-  const info = { name, phone, gender: radio('jGender'), wish: radio('jWish'), childName: radio('jWish') === '학부모' ? $id('jChild').value.trim() : '' };
+  const birth = isNaverUser() ? $id('jBirth').value : '';
+  if(birth){   // 만 14세가 되는 날이 오늘이거나 지났는지
+    const d14 = `${+birth.slice(0, 4) + 14}${birth.slice(4)}`, now = new Date();
+    if(d14 > `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`) return msg('jMsg','홈페이지 회원 가입은 만 14세 이상만 할 수 있어요.');
+  }
+  const info = { name, phone, birth, gender: radio('jGender'), wish: radio('jWish'), childName: radio('jWish') === '학부모' ? $id('jChild').value.trim() : '' };
   if(!$id('jAgree').checked) return msg('jMsg','만 14세 이상 확인과 개인정보 수집·이용에 동의해 주세요.');
   $id('jBtn').disabled = true;
   try{

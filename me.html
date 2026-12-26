@@ -7,6 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>내 정보 · 원미지역아동센터</title>
+<meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -184,7 +185,7 @@ document.querySelectorAll('.dmenu .dsub a').forEach(a=>a.addEventListener('click
 addEventListener('resize',()=>{ if(innerWidth>1023) drawer(false); });
 </script>
 <script type="module">
-import { auth, db, watchMember, STATUS_LABEL, ID_DOMAIN, loginIdOf, naverIdOf, isNaverUser, fmtPhone, updateMyName, resendVerify, logOut, errMsg } from './fb.js?v=10';
+import { auth, db, watchMember, STATUS_LABEL, ID_DOMAIN, loginIdOf, naverIdOf, isNaverUser, fmtPhone, updateMyName, resendVerify, logOut, errMsg } from './fb.js?v=11';
 import { deleteUser, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { writeBatch, doc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -211,6 +212,7 @@ function draw(){
       ${isNaverUser() ? `<dt>가입 방법</dt><dd>네이버</dd>${naverIdOf(p) ? `<dt>네이버 아이디</dt><dd>${esc(naverIdOf(p))}</dd>` : ''}`
         : idUser() ? `<dt>아이디</dt><dd>${esc(loginIdOf(user.email))}</dd>` : `<dt>이메일</dt><dd>${esc(user.email || '')}</dd>`}
       ${p.email && idUser() ? `<dt>이메일</dt><dd>${esc(p.email)}</dd>` : ''}
+      ${p.birth ? `<dt>생년월일</dt><dd>${esc(p.birth)}</dd>` : ''}
       ${p.phone ? `<dt>휴대폰</dt><dd>${esc(fmtPhone(p.phone))}</dd>` : ''}
       <dt>회원 구분</dt><dd>${roleText(p)}</dd>
       <dt>상태</dt><dd class="st-${esc(p.status)}">${STATUS_LABEL[p.status] || '회원 정보 없음'}</dd>

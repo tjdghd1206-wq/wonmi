@@ -70,11 +70,12 @@ export const PHONE_RE = /^01[0-9]{8,9}$/;
 export const fmtPhone = p => { p = normPhone(p); return p.length === 11 ? `${p.slice(0,3)}-${p.slice(3,7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0,3)}-${p.slice(3,6)}-${p.slice(6)}` : p };
 
 /* 회원 정보 저장: 전화번호 하나에 계정 하나 (phones/전화번호 문서를 함께 만들어서, 이미 있으면 거절돼요) */
-async function saveProfile({ name, email, via, phone, gender, wish, childName, loginId }){
+async function saveProfile({ name, email, via, phone, gender, birth, wish, childName, loginId }){
   const u = auth.currentUser, p = normPhone(phone), b = writeBatch(db);
   b.set(doc(db, 'phones', p), { uid: u.uid });
   const data = { name, email: (email || '').toLowerCase(), type: '', status: 'pending', via, phone: p, gender: gender || '', wish: wish || '', childName: (childName || '').slice(0, 40), createdAt: serverTimestamp() };
   if(loginId) data.loginId = loginId;
+  if(birth) data.birth = birth;   // 네이버 가입 회원만 (2000-01-31 모양)
   b.set(doc(db, 'users', u.uid), data);
   try{ await b.commit() }
   catch(e){ if(e.code === 'permission-denied'){ const x = new Error('phone-taken'); x.code = 'phone-taken'; throw x } throw e }
@@ -138,7 +139,7 @@ export async function naverFinish(){
     if(!r.ok || !d.token) return { error: '네이버 회원 확인에 실패했어요. 잠시 후 다시 시도해 주세요.' };
     const cred = await signInWithCustomToken(auth, d.token);
     const s = await getDoc(doc(db, 'users', cred.user.uid));
-    return { uid: cred.user.uid, name: d.name, email: d.email, isNew: !s.exists() };
+    return { uid: cred.user.uid, name: d.name, email: d.email, gender: d.gender || '', birth: d.birth || '', phone: d.phone || '', isNew: !s.exists() };
   }catch(e){ return { error: '네이버 로그인 중 문제가 생겼어요. (' + (e.code || e.message) + ')' } }
 }
 

@@ -2,10 +2,10 @@
 // 사진·파일은 Firebase 데이터베이스(Firestore)에 원래 파일 형태(바이트)로 잘게 나눠 저장해요. (카드 등록 없는 무료 요금제용)
 // 누가 무엇을 볼 수 있는지는 보안 규칙(firestore.rules)이 지켜요.
 
-import { auth, db } from './fb.js?v=10';
+import { auth, db } from './fb.js?v=11';
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  query, orderBy, limit, startAfter, serverTimestamp, Bytes, getCountFromServer, increment
+  query, orderBy, limit, startAfter, serverTimestamp, Bytes, getCountFromServer, increment, writeBatch
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 export const BOARDS = {
@@ -67,10 +67,36 @@ export async function createPost(board, data){
   return ref.id;
 }
 export const updatePost = (board, id, data) => updateDoc(doc(db, BOARDS[board].col, id), { ...data, updatedAt: serverTimestamp() });
-export async function deletePost(board, post){
-  const metas = [...(post.files || []), ...(post.images || [])];
-  for(const m of metas) await deleteBlob(m).catch(() => {});
-  await deleteDoc(doc(db, BOARDS[board].col, post.id));
+/* 삭제: 글을 휴지통(trash)으로 옮겨요. 사진·파일 조각은 그대로 두고, 관리자가 되살리거나 완전히 지울 수 있어요 */
+export const TRASH_DAYS = 30;
+export async function deletePost(board, post, byName){
+  const ref = doc(db, BOARDS[board].col, post.id), s = await getDoc(ref);
+  if(!s.exists()) return;
+  const b = writeBatch(db);
+  b.set(doc(db, 'trash', post.id), { board, col: BOARDS[board].col, post: s.data(), by: auth.currentUser.uid, byName: String(byName || '').slice(0, 40), deletedAt: serverTimestamp() });
+  b.delete(ref);
+  await b.commit();
+}
+export async function listTrash(){
+  const s = await getDocs(query(collection(db, 'trash'), orderBy('deletedAt', 'desc')));
+  return s.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+export async function restorePost(t){
+  const b = writeBatch(db);
+  b.set(doc(db, t.col, t.id), t.post);
+  b.delete(doc(db, 'trash', t.id));
+  await b.commit();
+}
+/* 완전 삭제: 사진·파일부터 지우고 마지막에 휴지통 기록을 지워요 (중간에 끊기면 기록이 남아서 다시 할 수 있어요) */
+export async function purgePost(t){
+  for(const m of [...(t.post.files || []), ...(t.post.images || [])]) await deleteBlob(m);
+  await deleteDoc(doc(db, 'trash', t.id));
+}
+/* 30일 지난 글 비우기: 관리자가 관리 페이지를 열 때 */
+export async function purgeOldTrash(){
+  const old = (await listTrash()).filter(t => t.deletedAt && Date.now() - t.deletedAt.toMillis() > TRASH_DAYS * 86400000);
+  for(const t of old) await purgePost(t);
+  return old.length;
 }
 
 /* ---------- 파일 조각 저장 ---------- */
@@ -171,6 +197,10 @@ export async function storageUsage(){
       last = page.more ? page.last : null;
     }while(last);
   }
+  // 휴지통에 있는 글의 사진·파일도 자리를 차지해요
+  try{
+    for(const t of await listTrash()) for(const [k, a] of [['photos', t.post.images], ['files', t.post.files]]) for(const m of a || []){ r[k]++; r.bytes += m.size || 0 }
+  }catch(e){}
   // 메신저로 보낸 사진·파일 (90일 보관)
   try{
     const s = await getDocs(collection(db, "chatfiles"));

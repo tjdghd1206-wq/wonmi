@@ -67,6 +67,11 @@ service cloud.firestore {
     function canCreatePost() {
       return isStaff() && validPost() && request.resource.data.authorUid == request.auth.uid;
     }
+    // 되살리기: 관리자가 휴지통에 있는 글을 원래 게시판에 그대로 돌려놓을 때 (글쓴이가 달라도 돼요)
+    function canRestorePost(col, id) {
+      let t = get(/databases/$(database)/documents/trash/$(id)).data;
+      return isAdmin() && t.col == col && request.resource.data == t.post;
+    }
     // 수정·삭제: 글쓴이(선생님·관리자)나 관리자
     function canEditPost() {
       return isStaff() && validPost()
@@ -109,7 +114,7 @@ service cloud.firestore {
     // 공지사항: 누구나 읽기
     match /notices/{id} {
       allow read: if true;
-      allow create: if canCreatePost();
+      allow create: if canCreatePost() || canRestorePost('notices', id);
       allow update: if canEditPost() || viewBump();
       allow delete: if canDeletePost();
     }
@@ -117,7 +122,7 @@ service cloud.firestore {
     // 활동 갤러리: 승인된 회원만 읽기 (아이들 사진 보호)
     match /gallery/{id} {
       allow read: if isApproved();
-      allow create: if canCreatePost();
+      allow create: if canCreatePost() || canRestorePost('gallery', id);
       allow update: if canEditPost();
       allow delete: if canDeletePost();
     }
@@ -125,7 +130,7 @@ service cloud.firestore {
     // 선생님 자료실: 선생님·관리자만
     match /files/{id} {
       allow read: if isStaff();
-      allow create: if canCreatePost();
+      allow create: if canCreatePost() || canRestorePost('files', id);
       allow update: if canEditPost();
       allow delete: if canDeletePost();
     }
@@ -133,7 +138,7 @@ service cloud.firestore {
     // 후원금 보고: 누구나 읽기, 쓰기는 선생님·관리자 (수정·삭제는 글쓴이나 관리자)
     match /donations/{id} {
       allow read: if true;
-      allow create: if canCreatePost();
+      allow create: if canCreatePost() || canRestorePost('donations', id);
       allow update: if canEditPost() || viewBump();
       allow delete: if canDeletePost();
     }
@@ -141,15 +146,31 @@ service cloud.firestore {
     // 소식지·월간 일정: 누구나 읽기, 쓰기는 선생님·관리자
     match /newsletters/{id} {
       allow read: if true;
-      allow create: if canCreatePost();
+      allow create: if canCreatePost() || canRestorePost('newsletters', id);
       allow update: if canEditPost() || viewBump();
       allow delete: if canDeletePost();
     }
     match /schedules/{id} {
       allow read: if true;
-      allow create: if canCreatePost();
+      allow create: if canCreatePost() || canRestorePost('schedules', id);
       allow update: if canEditPost() || viewBump();
       allow delete: if canDeletePost();
+    }
+
+    // 휴지통: 삭제한 글을 30일 동안 보관해요. 보기·되살리기·완전 삭제는 관리자만
+    // 넣기: 글을 지울 수 있는 사람이, 원래 글과 똑같은 내용으로, 원래 글을 지우면서만 넣을 수 있어요
+    match /trash/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasOnly(['board', 'col', 'post', 'by', 'byName', 'deletedAt'])
+        && request.resource.data.col in ['notices', 'newsletters', 'schedules', 'gallery', 'files', 'donations']
+        && request.resource.data.board is string && request.resource.data.board.size() <= 20
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.byName is string && request.resource.data.byName.size() <= 40
+        && request.resource.data.deletedAt == request.time
+        && request.resource.data.post == get(/databases/$(database)/documents/$(request.resource.data.col)/$(id)).data
+        && (request.resource.data.post.authorUid == request.auth.uid || isAdmin())
+        && !existsAfter(/databases/$(database)/documents/$(request.resource.data.col)/$(id));
     }
 
     // 대문 사진 3장: 누구나 보고, 관리자만 바꿔요 (사진은 줄여서 이 문서 안에 함께 저장해요)
@@ -307,7 +328,7 @@ service cloud.firestore {
 
       // 가입 신청: 본인 문서만, 누구나 '승인 대기'로
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'email', 'type', 'status', 'via', 'createdAt', 'phone', 'gender', 'wish', 'childName', 'loginId'])
+        && request.resource.data.keys().hasOnly(['name', 'email', 'type', 'status', 'via', 'createdAt', 'phone', 'gender', 'birth', 'wish', 'childName', 'loginId'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
         && request.resource.data.email is string && request.resource.data.email.size() <= 100
@@ -327,6 +348,7 @@ service cloud.firestore {
         && request.resource.data.phone is string && request.resource.data.phone.matches('01[0-9]{8,9}')
         && getAfter(/databases/$(database)/documents/phones/$(request.resource.data.phone)).data.uid == uid
         && request.resource.data.gender in ['남', '여', '']
+        && (!('birth' in request.resource.data) || (request.resource.data.birth is string && request.resource.data.birth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
         // 어떤 분인지(참고용)와 자녀 이름
         && request.resource.data.wish in ['', '학부모', '선생님', '자원봉사자', '후원자', '지역주민']
         && request.resource.data.childName is string && request.resource.data.childName.size() <= 40

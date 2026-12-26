@@ -79,7 +79,14 @@ export default {
     // 3) Firebase 콘솔 '식별자' 칸에 누군지 보이게: 로그인 계정에 네이버 이메일·이름 적기 (실패해도 로그인은 계속)
     try { await warm; await labelNaverUser(sa, uid, (nv.email || '').toLowerCase(), nv.name || nv.nickname || ''); } catch (e) {}
 
-    return json({ token, name: nv.name || nv.nickname || '', email: nv.email || '' });
+    // 가입 칸을 미리 채울 정보 (여기에는 저장하지 않아요): 성별, 생년월일(출생연도+생일), 휴대전화번호
+    const birth = `${nv.birthyear || ''}-${nv.birthday || ''}`;
+    return json({
+      token, name: nv.name || nv.nickname || '', email: nv.email || '',
+      gender: { M: '남', F: '여' }[nv.gender] || '',
+      birth: /^\d{4}-\d{2}-\d{2}$/.test(birth) ? birth : '',
+      phone: String(nv.mobile || '').replace(/\D/g, '')
+    });
   }
 };
 
