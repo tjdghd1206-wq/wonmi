@@ -371,7 +371,7 @@
   form{padding:22px 28px 28px}
   .fld{margin-bottom:14px}
   .fld label{display:block;font-size:13px;font-weight:700;color:var(--purple);margin-bottom:5px}
-  .fld input,.fld select{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:15px;outline:none;background:#fff}
+  .fld input,.fld select{width:100%;box-sizing:border-box;height:56px;padding:0 14px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:15px;outline:none;background:#fff}
   .fld input:focus,.fld select:focus{border-color:var(--pink)}
   .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:4px 0 16px}
   .chk input{accent-color:var(--pink);width:17px;height:17px}
@@ -1299,6 +1299,6 @@ if(new URLSearchParams(location.search).has('login')){ history.replaceState(null
 <script type="module" src="chatdock.js?v=15"></script>
 <script src="noimgsave.js?v=2"></script>
 <script type="module" src="search.js?v=5"></script>
-<script type="module" src="calendar.js?v=7"></script>
+<script type="module" src="calendar.js?v=8"></script>
 </body>
 </html>

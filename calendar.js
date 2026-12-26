@@ -38,9 +38,11 @@ const css = `
 .cv-f{margin-bottom:12px}
 .cv-f>label,.cv-f>.lb{display:block;font-size:13px;font-weight:700;color:var(--purple);margin-bottom:5px}
 .cv-f input[type=text],.cv-f input[type=date],.cv-f input[type=time],.cv-f textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+.cv-f input:is([type=text],[type=date],[type=time]){box-sizing:border-box;height:46px;padding-top:0;padding-bottom:0}
 .cv-f input:focus,.cv-f textarea:focus{outline:2px solid var(--pink);outline-offset:-1px;border-color:transparent}
 .cv-f textarea{min-height:70px;resize:vertical}
-.cv-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cv-box form{padding:0}   /* 홈 화면 로그인 창의 여백이 섞이지 않게 */
+.cv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
 .cv-sw{display:flex;gap:8px}
 .cv-sw label{width:30px;height:30px;border-radius:50%;cursor:pointer;position:relative;display:grid;place-items:center}
 .cv-sw input{position:absolute;opacity:0;pointer-events:none}
@@ -53,7 +55,7 @@ const css = `
 .cv-vis label:has(input:focus-visible){outline:2px solid var(--pink);outline-offset:2px}
 .cv-help{font-size:12.5px;color:var(--muted);margin-top:5px}
 .cv-act{display:flex;gap:8px;margin-top:16px}
-.cv-act button{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px}
+.cv-act button{box-sizing:border-box;height:46px;border:0;border-radius:12px;padding:0 16px;font-weight:800;font-size:15px}
 .cv-act .ok{flex:1;background:var(--pink);color:#fff}
 .cv-act .ok:disabled{opacity:.6}
 .cv-act .del{background:#fff;color:#C62842;border:1.5px solid #F4C9CF}
