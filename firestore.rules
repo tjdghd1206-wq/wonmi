@@ -273,7 +273,8 @@ service cloud.firestore {
     // 아동 명단: 선생님·관리자가 볼 수 있고(달란트에서 아동 고르기), 등록·수정·삭제는 관리자만
     function validChild() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['name', 'grade', 'birth', 'gender', 'status', 'memo', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['name', 'grade', 'birth', 'gender', 'status', 'memo', 'leftAt', 'createdAt', 'updatedAt'])
+        && (!('leftAt' in d) || (d.leftAt is string && d.leftAt.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')))
         && d.name is string && d.name.size() > 0 && d.name.size() <= 20
         && d.grade in ['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3']
         && d.status in ['재원', '퇴소']
@@ -284,7 +285,7 @@ service cloud.firestore {
     match /children/{id} {
       allow read: if isStaff();
       allow create, update: if isAdmin() && validChild();
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() && resource.data.status == '퇴소';   // 먼저 퇴소로 바꾼 아동만
     }
 
     // 보호자 연락처·건강 주의사항: 관리자만 보고 고쳐요 (선생님은 읽을 수도 없어요)

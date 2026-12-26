@@ -137,8 +137,12 @@
   .mem .memo{white-space:normal;min-width:120px;max-width:260px;color:var(--muted);font-size:14px}
   .mem .hinfo{white-space:normal;min-width:120px;max-width:220px} .mem .hinfo b{color:#C22F3C;font-weight:700}
   .mem .tel{color:inherit;text-decoration:none} .mem .tel:hover{text-decoration:underline}
-  .care{border:1px solid #F2C5C8;border-radius:6px;background:#FFFAF9;padding:12px 14px 14px;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-  .care legend{color:#D9414E;font-weight:700;font-size:14px;padding:0 6px} .care .in{display:block;width:100%;height:auto;min-height:41px;padding:9px 12px;margin-top:4px} .care .wide{grid-column:1/-1} .care textarea{resize:vertical;font:inherit}
+  .care{border:1px solid #F2C5C8;border-radius:6px;background:#FFFAF9;padding:12px 14px 14px;margin:14px 0 0;max-width:723px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .care legend{color:#D9414E;font-weight:700;font-size:14px;padding:0 6px} .care .in{display:block;width:100%;padding:9px 12px;margin-top:4px} .care .wide{grid-column:1/-1} .care textarea{resize:vertical;font:inherit}
+  #kForm input.in,#kForm select.in{box-sizing:border-box;height:42px}   /* 입력 칸 높이를 똑같이, 너비는 내용만큼 */
+  .kfrow{display:grid;grid-template-columns:170px 100px 130px 165px 110px;gap:12px} #kfMemo{display:block;max-width:723px} #kForm .acts{justify-content:flex-start;flex-direction:row-reverse;width:max-content}
+  @media(max-width:860px){.kfrow{grid-template-columns:1fr 1fr} .kfrow label:first-child{grid-column:1/-1} #kfMemo{max-width:none}}
+  .mem.out td:not(:last-child){opacity:.55}
   .mem .none{color:#B5ABAF;font-size:14px}
   @media (max-width:760px){
     .mem td{padding:5px 4px} .mem .memo,.mem .hinfo{max-width:none} .mem .nm b{font-size:18px}
@@ -279,11 +283,11 @@
     </div>
     <form class="panel hide" id="kForm" style="padding:18px 20px;margin-bottom:16px">
       <h3 id="kfTitle" style="color:var(--purple);font-size:22px;margin-bottom:12px">아동 등록</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+      <div class="kfrow">
         <label class="em">이름 *<input class="in" id="kfName" required maxlength="20" style="width:100%;margin-top:4px"></label>
         <label class="em">학년 *<select class="in" id="kfGrade" style="width:100%;margin-top:4px"></select></label>
-        <label class="em">생년월일<input class="in" id="kfBirth" type="date" min="1900-01-01" max="9999-12-31" style="width:100%;margin-top:4px"></label>
         <label class="em">성별<select class="in" id="kfGender" style="width:100%;margin-top:4px"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
+        <label class="em">생년월일<input class="in" id="kfBirth" type="date" min="1900-01-01" max="9999-12-31" style="width:100%;margin-top:4px"></label>
         <label class="em">상태<select class="in" id="kfStatus" style="width:100%;margin-top:4px"><option>재원</option><option>퇴소</option></select></label>
       </div>
       <fieldset class="care adm"><legend>관리자만 보는 정보</legend>
@@ -840,21 +844,25 @@ function renderKids(){
   const list = kids.filter(k => (out || k.status !== '퇴소') && (!g || k.grade === g) && (!q || k.name.includes(q)))
     .sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) || a.name.localeCompare(b.name, 'ko'));
   $('kList').innerHTML = list.length ? list.map(k => `
-    <tr class="mem"${k.status === '퇴소' ? ' style="opacity:.55"' : ''}>
+    <tr class="mem${k.status === '퇴소' ? ' out' : ''}">
       <td class="nm"><b>${esc(k.name)}</b>${(p => p.length ? `<br><small class="kid">보호자 ${p.map(r => esc(r.name)).join(', ')}</small>` : '')(rows.filter(r => (r.kids || []).includes(k.id)))}</td>
       <td data-l="학년">${esc(k.grade) || NONE}</td>
       <td data-l="나이">${ageText(k.birth) || NONE}</td>
       <td data-l="성별">${esc(k.gender) || NONE}</td>
       <td data-l="생년월일">${esc((k.birth || '').replaceAll('-', '.')) || NONE}</td>
-      <td data-l="상태"><span class="st ${k.status === '퇴소' ? 'rejected' : 'approved'}">${esc(k.status)}</span></td>
+      <td data-l="상태"><span class="st ${k.status === '퇴소' ? 'rejected' : 'approved'}">${esc(k.status)}</span>${k.leftAt ? `<small class="em">&nbsp;${esc(k.leftAt.replaceAll('-', '.'))}</small>` : ''}</td>
       <td class="adm" data-l="연락처"><span>${care[k.id]?.phone ? `<a class="tel" href="tel:${esc(care[k.id].phone)}">${esc(fmtPhone(care[k.id].phone))}</a>` : NONE}${care[k.id]?.guard ? `<br><small class="em">${esc(care[k.id].guard)}</small>` : ''}</span></td>
       <td class="adm hinfo" data-l="건강"><span>${care[k.id]?.health ? `<b>${esc(care[k.id].health)}</b>` : NONE}</span></td>
       <td${k.memo ? ' data-l="메모"' : ''} class="memo"><span>${esc(k.memo || '')}</span></td>
-      <td class="adm"><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button><button class="btn del" data-kdel="${k.id}">삭제</button></div></td>
+      <td class="adm"><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button>${k.status === '퇴소' ? `<button class="btn no" data-kback="${k.id}" style="color:var(--purple);border-color:var(--line)">다시 재원</button><button class="btn del" data-kdel="${k.id}">삭제</button>` : `<button class="btn del" data-kout="${k.id}">퇴소</button>`}</div></td>
     </tr>`).join('')
     : `<tr><td colspan="10" class="empty">${kids.length ? '해당하는 아동이 없어요' : '아직 등록된 아동이 없어요. <b>+ 아동 등록</b>으로 시작해 주세요.'}</td></tr>`;
 }
 $('kq').oninput = renderKids; $('kGrade').onchange = renderKids; $('kShowOut').onchange = renderKids;
+// 퇴소한 날짜: 퇴소로 바꾼 날을 적고, 다시 재원이면 비워요
+const todayStr = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-') };
+const leftOf = (k, status) => status === '퇴소' ? (k?.status === '퇴소' && k.leftAt) || todayStr() : '';
+const CARE_GONE = '\n보호자 연락처와 건강 주의사항은 바로 지워지고 되돌릴 수 없어요.';
 function openKidForm(k){
   editId = k ? k.id : null;
   $('kfTitle').textContent = k ? `${k.name} 정보 수정` : '아동 등록';
@@ -873,6 +881,12 @@ $('kForm').onsubmit = async e => {
   if($('kfPhone').value.trim() && !/^0\d{8,10}$/.test(phone)){ toast('보호자 연락처를 다시 확인해 주세요'); return $('kfPhone').focus() }
   // 명단과 관리자만 보는 정보를 한 번에 저장해요. 모두 비우면 그 문서는 지워요
   const putCare = (b, id) => { const ref = doc(db, 'childCare', id); if(info.guard || info.phone || info.health) b.set(ref, { ...info, updatedAt: serverTimestamp() }); else if(care[id]) b.delete(ref) };
+  // 퇴소하면 보호자·건강 정보는 바로 지워요 (개인정보처리방침)
+  if(data.status === '퇴소'){
+    if((care[editId] || info.guard || info.phone || info.health) && !confirm(`${data.name} 아동은 퇴소 상태예요.${CARE_GONE}\n저장할까요?`)) return;
+    info.guard = info.phone = info.health = '';
+  }
+  data.leftAt = leftOf(kids.find(x => x.id === editId), data.status);
   const batch = writeBatch(db);
   $('kfSave').disabled = true;
   try{
@@ -883,10 +897,18 @@ $('kForm').onsubmit = async e => {
 };
 $('kList').addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return;
-  const k = kids.find(x => x.id === (b.dataset.kedit || b.dataset.kdel)); if(!k) return;
+  const k = kids.find(x => x.id === (b.dataset.kedit || b.dataset.kdel || b.dataset.kout || b.dataset.kback)); if(!k) return;
   if(b.dataset.kedit) return openKidForm(k);
-  if(!confirm(`${k.name} 아동을 삭제할까요?\n달란트와 지급·사용 내역도 함께 지워지고 되돌릴 수 없어요.\n센터를 그만둔 경우에는 삭제 대신 '퇴소'로 바꾸면 달란트 기록이 남아요.`)) return;
-  try{ const b = writeBatch(db); b.delete(doc(db, 'children', k.id)); b.delete(doc(db, 'childCare', k.id)); await b.commit(); toast('삭제했어요') }catch(err){ toast(errMsg(err)) }
+  // 재원 → 퇴소 → 삭제 차례로만 지울 수 있어요
+  if(b.dataset.kout || b.dataset.kback){
+    const out = !!b.dataset.kout;
+    if(!confirm(out ? `${k.name} 아동을 퇴소로 바꿀까요?\n목록에서 빠지지만 달란트 기록은 남고, 언제든 다시 재원으로 바꿀 수 있어요.${care[k.id] ? CARE_GONE : ''}` : `${k.name} 아동을 다시 재원으로 바꿀까요?`)) return;
+    try{ const w = writeBatch(db); w.update(doc(db, 'children', k.id), { status: out ? '퇴소' : '재원', leftAt: leftOf(k, out ? '퇴소' : '재원'), updatedAt: serverTimestamp() }); if(out) w.delete(doc(db, 'childCare', k.id)); await w.commit(); toast(out ? "퇴소로 바꿨어요 · '퇴소 아동도 보기'를 켜면 보여요" : '다시 재원으로 바꿨어요') }catch(err){ toast(errMsg(err)) }
+    return;
+  }
+  if(k.status !== '퇴소') return toast('먼저 퇴소로 바꿔 주세요');
+  if(!confirm(`퇴소한 ${k.name} 아동을 완전히 삭제할까요?\n달란트와 지급·사용 내역도 함께 지워지고 되돌릴 수 없어요.`)) return;
+  try{ const w = writeBatch(db); w.delete(doc(db, 'children', k.id)); w.delete(doc(db, 'childCare', k.id)); await w.commit(); toast('삭제했어요') }catch(err){ toast(errMsg(err)) }
 });
 
 /* ---------- 붙여넣기로 일괄 등록 (안심톡·엑셀 표) ---------- */
