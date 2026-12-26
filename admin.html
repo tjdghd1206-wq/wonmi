@@ -543,7 +543,7 @@ function render(){
     && (!q || [r.name, r.email, r.loginId].some(v => (v || '').toLowerCase().includes(q)) || (qd.length >= 3 && (r.phone || '').includes(qd))));
   $('list').innerHTML = list.length ? list.map(r => `
     <tr>
-      <td><b>${esc(r.name)}</b>${r.gender ? `<span class="tag">${esc(r.gender)}</span>` : ''}${r.birth ? `<br><small class="em">${esc(r.birth)}</small>` : ''}${childLine(r)}</td>
+      <td><b>${esc(r.name)}</b>${r.gender ? `<span class="tag">${esc(r.gender)}</span>` : ''}${r.birth ? `<br><small class="em">${esc(r.birth)}${ageText(r.birth)}</small>` : ''}${childLine(r)}</td>
       <td class="em">${loginLabel(r)}${r.phone ? `<br>${esc(fmtPhone(r.phone))}` : ''}${r.email && r.via !== 'naver' && r.via !== 'email' ? `<br>${esc(r.email)}` : ''}</td>
       <td>${typeSelect(r)}${adminBox(r)}</td>
       <td><span class="st ${r.status}">${STATUS_LABEL[r.status] || r.status}</span></td>
@@ -747,6 +747,13 @@ $('kList').addEventListener('click', async e => {
 /* ---------- 붙여넣기로 일괄 등록 (안심톡·엑셀 표) ---------- */
 // 표 한 줄에서 이름·학년·생년월일·성별만 골라내요. 등원 시각 같은 나머지는 버려요.
 const NOT_NAME = new Set(['초등부','중등부','고등부','전체그룹','등원','하원','미등원','결석','공결','캠프','남','여','남자','여자','재원','퇴소','이름','성명','학년','상태','사유','선택','전체','생년월일','생일','성별','그룹','번호','학교','비고','연락처','보호자','등원시간','하원시간','입소일','퇴소일','구분','반']);
+// 생년월일로 만 나이 계산 (생일이 지나면 한 살 늘어요. 날마다 새로 계산해요)
+function ageText(birth){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth || ''); if(!m) return '';
+  const now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate();
+  const age = now.getFullYear() - +m[1] - (md < +m[2] * 100 + +m[3] ? 1 : 0);
+  return age >= 0 && age < 130 ? ` · 만 ${age}세` : '';
+}
 // 생년월일로 학년 계산 (3월에 새 학년, 초1 = 만 나이로 7살이 되는 해)
 function gradeFromBirth(birth){
   const y = +birth.slice(0, 4); if(!y) return '';
