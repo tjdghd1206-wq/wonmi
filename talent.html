@@ -282,8 +282,17 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   .kid .ck{border-radius:0 5px 0 6px}
   .selhint{color:#8A7F84}
   .selbox{border-color:#D9414E;background:rgba(217,65,78,.08);border-radius:2px}
-  .bulk{background:#FFF6F5;border:1px solid #F2C5C8;border-radius:6px}
-  .bulk b{color:#D9414E}
+  /* 여러 명을 고르면 화면 아래에 늘 떠 있는 막대 */
+  .bulk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 24px);margin:0;justify-content:center;gap:10px;background:#fff;border:2px solid #D9414E;border-radius:10px;padding:12px 16px;box-shadow:0 8px 24px rgba(58,50,54,.18)}
+  .bulk b{color:#D9414E;font-size:16px}
+  #bulk:not(.hide) ~ #kids{padding-bottom:110px}
+  body:has(#bulk:not(.hide)) .toast{bottom:110px}
+  @media(max-width:600px){ .bulk{width:calc(100vw - 24px);bottom:12px;padding:10px} #bulk:not(.hide) ~ #kids{padding-bottom:170px} body:has(#bulk:not(.hide)) .toast{bottom:170px} }
+  #askWho{margin:12px 0 0;font-size:17px;font-weight:700;line-height:1.6;max-height:30vh;overflow-y:auto}
+  #askWhat{margin:6px 0 0;font-size:16px}
+  #askWhat b{font-size:22px}
+  #askWhat .pos{color:#D9414E} #askWhat .neg{color:#5F6B7A}
+  .askb{display:flex;gap:10px;margin-top:20px} .askb .btn{flex:1}
   .item .pr,.money{color:#D9414E}
   .item{text-align:center}
   @media (max-width:640px){ .lv .grid{grid-template-columns:repeat(2,1fr)} }
@@ -383,7 +392,7 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
       <b id="bulkN">0명 선택</b>
       <select class="in" id="bulkReason"></select>
       <input class="in" id="bulkAmt" type="number" style="width:80px">
-      <button class="btn btn-p" onclick="bulkApply()">한꺼번에 적용</button>
+      <button class="btn btn-p" id="bulkGo" onclick="bulkApply()">주기</button>
       <button class="btn btn-l" onclick="clearSel()">선택 해제</button>
     </div>
     <div class="kids" id="kids"></div>
@@ -517,6 +526,14 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   <button class="btn btn-p" style="width:100%" onclick="buy()">교환하기</button>
 </div></div>
 
+<!-- 점수를 올리기 전에 한 번 확인 -->
+<div class="modal" id="mAsk" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="mbox" style="max-width:400px">
+  <h3 id="askT"></h3>
+  <p id="askWho"></p>
+  <p id="askWhat"></p>
+  <div class="askb"><button class="btn btn-l" onclick="askEnd(false)">취소</button><button class="btn btn-p" id="askOk" onclick="askEnd(true)"></button></div>
+</div></div>
+
 <!-- 아이들에게 보여 주는 TV 화면 -->
 <dialog id="tv" aria-labelledby="tvT">
   <div class="tv-h"><img src="logo.png" alt=""><h2 id="tvT"></h2><button type="button" class="tv-b p" data-tv="names">내 달란트 보기</button><button type="button" class="tv-b hide" data-tv="home">처음으로</button><button type="button" class="tv-b" data-tv="close">닫기</button></div>
@@ -614,6 +631,26 @@ function commit(txs, message){
   if(curKid) renderDetail();
   toast(message, true);
 }
+/* 달란트를 주거나 빼기 전에 누구에게 몇 점인지 한 번 보여 줘요 */
+let askDo = null, askAt = 0;
+function askGive(ids, amt, reason, done){
+  ids = ids.filter(kidById); if(!ids.length) return;
+  const give = amt > 0;
+  $('askT').textContent = give ? '달란트를 줄까요?' : '달란트를 뺄까요?';
+  $('askWho').textContent = (ids.length > 1 ? `${ids.length}명: ` : '') + ids.map(id => kidById(id).name).join(', ');
+  $('askWhat').innerHTML = `${esc(reason)} <b class="${give ? 'pos' : 'neg'}">${sign(amt)}</b>${ids.length > 1 ? ' (한 명마다)' : ''}`;
+  $('askOk').textContent = give ? '주기' : '빼기';
+  askDo = () => {
+    const ok = ids.filter(kidById); if(!ok.length) return toast('명단에서 빠진 아동이에요', false);
+    done(ok.map(id => addTx(id, amt, reason)), ok);
+  };
+  askAt = Date.now(); $('mAsk').classList.add('on'); $('askOk').focus();
+}
+function askEnd(yes){
+  if(yes && Date.now() - askAt < 350) return;   // 두 번 빠르게 누른 것이 확인으로 넘어가지 않게
+  const f = askDo; askDo = null; $('mAsk').classList.remove('on');
+  if(yes && f) f();
+}
 function undo(){
   if(!lastTx.length) return;
   D.tx = D.tx.filter(t => !lastTx.includes(t.id)); lastTx = [];
@@ -662,7 +699,7 @@ function renderKids(){
         }).join('')
     : `<div class="empty">${D.kids.length ? '검색 결과가 없어요' : '아직 아동이 없어요.<br>아동은 <b>명단</b>에 등록하면 여기에 자동으로 생겨요.'}</div>`;
   $('bulk').classList.toggle('hide', !sel.size);
-  $('bulkN').textContent = `${sel.size}명 선택`;
+  $('bulkN').textContent = `${sel.size}명 선택`; bulkLabel();
 }
 
 /* 여러 명 고르기: 카드 누르기 · 마우스로 끌기(Alt+끌기는 빼기) · 묶음 '전체' · Ctrl+A · Esc */
@@ -707,7 +744,7 @@ function renderKids(){
     else if(e.key === 'Escape' && sel.size){ sel.clear(); renderKids() }
   });
 })();
-function quick(id, n){ const k=kidById(id); commit([addTx(id, n, n>0?'칭찬':'차감')], `${k.name} ${sign(n)} 달란트`) }
+function quick(id, n){ const k=kidById(id); askGive([id], n, n>0?'칭찬':'차감', txs => commit(txs, `${k.name} ${sign(n)} 달란트`)) }
 function toggleSel(id){ sel.has(id) ? sel.delete(id) : sel.add(id); renderKids() }
 function selectAll(){ const all = D.kids.every(k=>sel.has(k.id)); D.kids.forEach(k => all ? sel.delete(k.id) : sel.add(k.id)); renderKids() }
 function clearSel(){ sel.clear(); renderKids() }
@@ -715,13 +752,13 @@ function fillReasonSelect(){
   $('bulkReason').innerHTML = D.reasons.map((r,i)=>`<option value="${i}">${esc(r.label)} (${sign(r.amt)})</option>`).join('');
   $('bulkAmt').value = D.reasons[0] ? D.reasons[0].amt : 1;
 }
-$('bulkReason').onchange = () => $('bulkAmt').value = D.reasons[$('bulkReason').value].amt;
+const bulkLabel = () => { $('bulkGo').textContent = `${sel.size}명${Number($('bulkAmt').value) < 0 ? '에게서 빼기' : '에게 주기'}` };
+$('bulkReason').onchange = () => { $('bulkAmt').value = D.reasons[$('bulkReason').value].amt; bulkLabel() };
+$('bulkAmt').oninput = bulkLabel;
 function bulkApply(){
   const r = D.reasons[$('bulkReason').value], n = Number($('bulkAmt').value);
   if(!n) return toast('달란트 수를 입력해 주세요', false);
-  const txs = [...sel].map(id => addTx(id, n, r ? r.label : ''));
-  commit(txs, `${sel.size}명에게 ${r?r.label+' ':''}${sign(n)} 달란트`);
-  sel.clear(); renderKids();
+  askGive([...sel], n, r ? r.label : '', (txs, ids) => { commit(txs, `${ids.length}명에게 ${r?r.label+' ':''}${sign(n)} 달란트`); sel.clear(); renderKids() });
 }
 
 /* ====== 아동 상세 ====== */
@@ -735,12 +772,11 @@ function renderDetail(){
   const h = D.tx.filter(t=>t.kidId===k.id).slice(-50).reverse();
   $('dHist').innerHTML = h.length ? h.map(t=>`<div><span>${fmtDate(t.at)}</span><span>${esc(t.reason)}</span><span class="${t.amt>0?'pos':'neg'}">${sign(t.amt)}</span></div>`).join('') : '<div><span></span><span style="color:var(--muted)">아직 내역이 없어요</span><span></span></div>';
 }
-function chipApply(i){ const r=D.reasons[i], k=kidById(curKid); commit([addTx(curKid, r.amt, r.label)], `${k.name} ${r.label} ${sign(r.amt)}`) }
+function chipApply(i){ const r=D.reasons[i], k=kidById(curKid); askGive([curKid], r.amt, r.label, txs => commit(txs, `${k.name} ${r.label} ${sign(r.amt)}`)) }
 function detailApply(dir){
   const n = Math.abs(Number($('dAmt').value)); if(!n) return toast('달란트 수를 입력해 주세요', false);
   const k = kidById(curKid), reason = $('dReason').value.trim() || (dir>0?'지급':'차감');
-  commit([addTx(curKid, dir*n, reason)], `${k.name} ${reason} ${sign(dir*n)}`);
-  $('dAmt').value=''; $('dReason').value='';
+  askGive([curKid], dir*n, reason, txs => { commit(txs, `${k.name} ${reason} ${sign(dir*n)}`); $('dAmt').value=''; $('dReason').value='' });
 }
 
 /* ====== 아동 명단 (관리자 페이지에서 등록한 아동) ====== */
@@ -1015,10 +1051,10 @@ function settleDone(){
 function openM(id){ document.querySelectorAll('.modal').forEach(m=>m.classList.toggle('on', m.id===id)) }
 function closeM(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); curKid = null }
 document.querySelectorAll('.modal').forEach(m => {
-  m.addEventListener('click', e => { if(e.target===m) closeM() });
+  m.addEventListener('click', e => { if(e.target===m && m.id !== 'mAsk') closeM() });
   new MutationObserver(() => host.dim?.(!!document.querySelector('.modal.on'), getComputedStyle(m).backgroundColor)).observe(m, { attributes:true, attributeFilter:['class'] });
 });
-addEventListener('keydown', e => { if(e.key==='Escape' && document.querySelector('.modal.on')){ e.stopImmediatePropagation(); closeM() } }, true);
+addEventListener('keydown', e => { if(e.key==='Escape' && document.querySelector('.modal.on')){ e.stopImmediatePropagation(); $('mAsk').classList.contains('on') ? askEnd(false) : closeM() } }, true);
 
 /* ====== 전체 그리기 ====== */
 function render(){
@@ -1199,7 +1235,7 @@ function startCloud(){
       for(const [tid, v] of Object.entries(d.t || {})) tx.push({ id:tid, kidId:v[0], amt:v[1], reason:v[2], at:v[3] });
     D.tx = tx.sort((a, b) => a.at - b.at);
     fillDefaults(); synced = state(); window.cloudReady = true;
-    if(migrateReasons()) save();   // 예전 기본 배점(100)을 10으로 한 번 바꿔 저장   // 달란트 기록을 다 불러왔어요 (명단 자동 추가는 이 뒤에만)
+    if(isAdm() && migrateReasons()) save();   // 예전 기본 배점(100)을 10으로 한 번 바꿔 저장   // 달란트 기록을 다 불러왔어요 (명단 자동 추가는 이 뒤에만)
     if(!snap.metadata.hasPendingWrites) syncMark('ok');
     if(!ready){ ready = true; showLock(); host.ready?.() }
     else if(unlocked){ render(); if(curKid) renderDetail() }
