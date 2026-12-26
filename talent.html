@@ -284,14 +284,22 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   .selbox{border-color:#D9414E;background:rgba(217,65,78,.08);border-radius:2px}
   /* 여러 명을 고르면 화면 아래에 늘 떠 있는 막대 */
   .bulk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 24px);margin:0;justify-content:center;gap:10px;padding:12px 16px}
-  #bulk{background:rgba(58,50,54,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0;border-radius:10px;box-shadow:0 6px 20px rgba(58,50,54,.2)}   /* 흰 배경에 묻히지 않으면서 뒤가 은은하게 비치게 */
-  #bulk b{color:#fff;font-size:17px;margin:0 4px;text-shadow:0 1px 3px rgba(40,32,36,.55)}
-  #bulk .in{border-color:#fff;background-color:#fff}
-  #bulk .btn-l{background:rgba(40,32,36,.28);border-color:rgba(255,255,255,.6);color:#fff}
-  #bulk .btn-l:hover{background:rgba(255,255,255,.14)}
-  #bulk:not(.hide) ~ #kids{padding-bottom:110px}
-  body:has(#bulk:not(.hide)) .toast{bottom:110px}
-  @media(max-width:600px){ .bulk{width:calc(100vw - 24px);bottom:12px;padding:10px} #bulk:not(.hide) ~ #kids{padding-bottom:170px} body:has(#bulk:not(.hide)) .toast{bottom:170px} }
+  /* 어두운 유리 느낌 막대: 칸은 모두 높이 38px, 모서리 8px, 글자 15px, 같은 바탕색 */
+  #bulk{background:rgba(58,50,54,.72);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:0;border-radius:12px;box-shadow:0 10px 28px rgba(58,50,54,.22);padding:8px;gap:8px;color:#fff}
+  #bulk b{color:#fff;font-size:15px;font-weight:700;white-space:nowrap;margin:0;padding:0 8px 0 10px}
+  #bulk select,#bulk button,#bulk .stp,#bulk input{box-sizing:border-box;height:38px;margin:0;border:0;border-radius:8px;font:inherit;font-size:15px;font-weight:700;color:#fff;background-color:transparent}
+  #bulk select,#bulk .stp,#bulk .clr{background-color:rgba(255,255,255,.17)}
+  #bulk select{padding:0 10px;max-width:180px;cursor:pointer} #bulk select option{color:#3A3236;background:#fff}
+  #bulk .stp{display:flex;align-items:center}
+  #bulk button{padding:0 16px;cursor:pointer;white-space:nowrap} #bulk .stp button{width:36px;padding:0}
+  #bulk .stp input{width:48px;padding:0;text-align:center;-moz-appearance:textfield;appearance:textfield}
+  #bulk .stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  #bulk select:hover,#bulk .clr:hover,#bulk .stp button:hover{background-color:rgba(255,255,255,.27)}
+  #bulk #bulkGo{background-color:#D9414E} #bulk #bulkGo:hover{background-color:#C53541}
+  #bulk :focus-visible{outline:2px solid #fff;outline-offset:1px}
+  #bulk:not(.hide) ~ #kids{padding-bottom:95px}
+  body:has(#bulk:not(.hide)) .toast{bottom:90px}
+  @media(max-width:600px){ .bulk{width:calc(100vw - 24px);bottom:12px} #bulk select{flex:1 0 96px} #bulkGo{flex:1} #bulk:not(.hide) ~ #kids{padding-bottom:140px} body:has(#bulk:not(.hide)) .toast{bottom:130px} }
   #askWho{margin:12px 0 0;font-size:17px;font-weight:700;line-height:1.6;max-height:30vh;overflow-y:auto}
   #askWhat{margin:6px 0 0;font-size:16px}
   #askWhat b{font-size:22px}
@@ -399,10 +407,10 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
     </div>
     <div class="bar bulk hide" id="bulk">
       <b id="bulkN">0명 선택</b>
-      <select class="in" id="bulkReason"></select>
-      <input class="in" id="bulkAmt" type="number" step="10" style="width:80px">
-      <button class="btn btn-p" id="bulkGo" onclick="bulkApply()">주기</button>
-      <button class="btn btn-l" onclick="clearSel()">선택 해제</button>
+      <select id="bulkReason" aria-label="사유"></select>
+      <span class="stp"><button type="button" onclick="bulkStep(-10)" aria-label="10 내리기">−</button><input id="bulkAmt" type="number" step="10" aria-label="달란트"><button type="button" onclick="bulkStep(10)" aria-label="10 올리기">+</button></span>
+      <button type="button" id="bulkGo" onclick="bulkApply()">달란트 주기</button>
+      <button type="button" class="clr" onclick="clearSel()">선택 해제</button>
     </div>
     <div class="kids" id="kids"></div>
   </section>
@@ -761,10 +769,11 @@ function toggleSel(id){ sel.has(id) ? sel.delete(id) : sel.add(id); renderKids()
 function selectAll(){ const all = D.kids.every(k=>sel.has(k.id)); D.kids.forEach(k => all ? sel.delete(k.id) : sel.add(k.id)); renderKids() }
 function clearSel(){ sel.clear(); renderKids() }
 function fillReasonSelect(){
-  $('bulkReason').innerHTML = D.reasons.map((r,i)=>`<option value="${i}">${esc(r.label)} (${sign(r.amt)})</option>`).join('');
+  $('bulkReason').innerHTML = D.reasons.map((r,i)=>`<option value="${i}">${esc(r.label)}</option>`).join('');
   $('bulkAmt').value = D.reasons[0] ? D.reasons[0].amt : 1;
 }
-const bulkLabel = () => { $('bulkGo').textContent = `${sel.size}명${Number($('bulkAmt').value) < 0 ? '에게서 빼기' : '에게 주기'}` };
+const bulkLabel = () => { $('bulkGo').textContent = Number($('bulkAmt').value) < 0 ? '달란트 빼기' : '달란트 주기' };
+function bulkStep(d){ let v = (Number($('bulkAmt').value) || 0) + d; $('bulkAmt').value = v || d; bulkLabel() }   // 0은 건너뛰어요
 $('bulkReason').onchange = () => { $('bulkAmt').value = D.reasons[$('bulkReason').value].amt; bulkLabel() };
 $('bulkAmt').oninput = bulkLabel;
 function bulkApply(){

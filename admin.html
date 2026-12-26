@@ -135,6 +135,10 @@
   .mem .nm b{font-size:16px} .mem .nm{white-space:normal;min-width:72px}
   .mem .lid{white-space:normal;word-break:break-all;min-width:150px}
   .mem .memo{white-space:normal;min-width:120px;max-width:260px;color:var(--muted);font-size:14px}
+  #kForm input.in,#kForm select.in{box-sizing:border-box;height:42px}   /* 입력 칸 높이를 똑같이, 너비는 내용만큼 */
+  .kfrow{display:grid;grid-template-columns:170px 100px 130px 165px 110px;gap:12px} #kfMemo{display:block;max-width:723px} #kForm .acts{justify-content:flex-start;flex-direction:row-reverse;width:max-content}
+  @media(max-width:860px){.kfrow{grid-template-columns:1fr 1fr} .kfrow label:first-child{grid-column:1/-1} #kfMemo{max-width:none}}
+  .mem.out td:not(.adm){opacity:.55}
   .mem .none{color:#B5ABAF;font-size:14px}
   @media (max-width:760px){
     .mem td{padding:5px 4px} .mem .memo{max-width:none} .mem .nm b{font-size:18px}
@@ -275,11 +279,11 @@
     </div>
     <form class="panel hide" id="kForm" style="padding:18px 20px;margin-bottom:16px">
       <h3 id="kfTitle" style="color:var(--purple);font-size:22px;margin-bottom:12px">아동 등록</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+      <div class="kfrow">
         <label class="em">이름 *<input class="in" id="kfName" required maxlength="20" style="width:100%;margin-top:4px"></label>
         <label class="em">학년 *<select class="in" id="kfGrade" style="width:100%;margin-top:4px"></select></label>
-        <label class="em">생년월일<input class="in" id="kfBirth" type="date" min="1900-01-01" max="9999-12-31" style="width:100%;margin-top:4px"></label>
         <label class="em">성별<select class="in" id="kfGender" style="width:100%;margin-top:4px"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label>
+        <label class="em">생년월일<input class="in" id="kfBirth" type="date" min="1900-01-01" max="9999-12-31" style="width:100%;margin-top:4px"></label>
         <label class="em">상태<select class="in" id="kfStatus" style="width:100%;margin-top:4px"><option>재원</option><option>퇴소</option></select></label>
       </div>
       <label class="em" style="display:block;margin-top:12px">메모 (선택 · 200자까지)<input class="in" id="kfMemo" maxlength="200" style="width:100%;margin-top:4px" placeholder="예: 알레르기, 하원 시간 등"></label>
@@ -823,7 +827,7 @@ function renderKids(){
   const list = kids.filter(k => (out || k.status !== '퇴소') && (!g || k.grade === g) && (!q || k.name.includes(q)))
     .sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) || a.name.localeCompare(b.name, 'ko'));
   $('kList').innerHTML = list.length ? list.map(k => `
-    <tr class="mem"${k.status === '퇴소' ? ' style="opacity:.55"' : ''}>
+    <tr class="mem${k.status === '퇴소' ? ' out' : ''}">
       <td class="nm"><b>${esc(k.name)}</b>${(p => p.length ? `<br><small class="kid">보호자 ${p.map(r => esc(r.name)).join(', ')}</small>` : '')(rows.filter(r => (r.kids || []).includes(k.id)))}</td>
       <td data-l="학년">${esc(k.grade) || NONE}</td>
       <td data-l="나이">${ageText(k.birth) || NONE}</td>
@@ -831,7 +835,7 @@ function renderKids(){
       <td data-l="생년월일">${esc((k.birth || '').replaceAll('-', '.')) || NONE}</td>
       <td data-l="상태"><span class="st ${k.status === '퇴소' ? 'rejected' : 'approved'}">${esc(k.status)}</span></td>
       <td${k.memo ? ' data-l="메모"' : ''} class="memo"><span>${esc(k.memo || '')}</span></td>
-      <td class="adm"><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button><button class="btn del" data-kdel="${k.id}">삭제</button></div></td>
+      <td class="adm"><div class="acts"><button class="btn no" data-kedit="${k.id}" style="color:var(--purple);border-color:var(--line)">수정</button>${k.status === '퇴소' ? `<button class="btn no" data-kback="${k.id}" style="color:var(--purple);border-color:var(--line)">다시 재원</button><button class="btn del" data-kdel="${k.id}">삭제</button>` : `<button class="btn del" data-kout="${k.id}">퇴소</button>`}</div></td>
     </tr>`).join('')
     : `<tr><td colspan="8" class="empty">${kids.length ? '해당하는 아동이 없어요' : '아직 등록된 아동이 없어요. <b>+ 아동 등록</b>으로 시작해 주세요.'}</td></tr>`;
 }
@@ -858,9 +862,17 @@ $('kForm').onsubmit = async e => {
 };
 $('kList').addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return;
-  const k = kids.find(x => x.id === (b.dataset.kedit || b.dataset.kdel)); if(!k) return;
+  const k = kids.find(x => x.id === (b.dataset.kedit || b.dataset.kdel || b.dataset.kout || b.dataset.kback)); if(!k) return;
   if(b.dataset.kedit) return openKidForm(k);
-  if(!confirm(`${k.name} 아동을 삭제할까요?\n달란트와 지급·사용 내역도 함께 지워지고 되돌릴 수 없어요.\n센터를 그만둔 경우에는 삭제 대신 '퇴소'로 바꾸면 달란트 기록이 남아요.`)) return;
+  // 재원 → 퇴소 → 삭제 차례로만 지울 수 있어요
+  if(b.dataset.kout || b.dataset.kback){
+    const out = !!b.dataset.kout;
+    if(!confirm(out ? `${k.name} 아동을 퇴소로 바꿀까요?\n목록에서 빠지지만 달란트 기록은 남고, 언제든 다시 재원으로 바꿀 수 있어요.` : `${k.name} 아동을 다시 재원으로 바꿀까요?`)) return;
+    try{ await updateDoc(doc(db, 'children', k.id), { status: out ? '퇴소' : '재원', updatedAt: serverTimestamp() }); toast(out ? "퇴소로 바꿨어요 · '퇴소 아동도 보기'를 켜면 보여요" : '다시 재원으로 바꿨어요') }catch(err){ toast(errMsg(err)) }
+    return;
+  }
+  if(k.status !== '퇴소') return toast('먼저 퇴소로 바꿔 주세요');
+  if(!confirm(`퇴소한 ${k.name} 아동을 완전히 삭제할까요?\n달란트와 지급·사용 내역도 함께 지워지고 되돌릴 수 없어요.`)) return;
   try{ await deleteDoc(doc(db, 'children', k.id)); toast('삭제했어요') }catch(err){ toast(errMsg(err)) }
 });
 
