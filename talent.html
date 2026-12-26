@@ -318,7 +318,10 @@ if(self === top) location.replace('admin.html#' + (['market','settle','log','set
   #askWhat{margin:6px 0 0;font-size:16px}
   #askWhat b{font-size:22px}
   #askWhat .pos{color:#D9414E} #askWhat .neg{color:#5F6B7A}
-  tr.void td{color:var(--muted)!important} tr.void .amt{text-decoration:line-through;font-weight:400} .void small{display:block;font-size:12.5px} .void .tag{font-size:13px;font-weight:700;white-space:nowrap}
+  tr.void td{color:var(--muted)!important} tr.void .amt{text-decoration:line-through;font-weight:700}
+  .void small{font-size:13px;margin-left:8px} .void .voided{font-size:13px;white-space:nowrap}
+  #logBody .xbtn{padding:0;white-space:nowrap}
+  @media(max-width:700px){.void small{display:block;margin-left:0;white-space:nowrap} .void small span{display:none}}
   #reasons .in.bad{border-color:#D9414E;background:#FFF6F5}
   .askb{display:flex;gap:10px;margin-top:20px} .askb .btn{flex:1}
   .item .pr,.money{color:#D9414E}
@@ -970,7 +973,7 @@ function renderLog(){
   const rows = logRows().concat(cancelRows()).sort((a, b) => b.at - a.at);
   $('logBody').innerHTML = rows.length ? rows.slice(0,logMax).map(t=>{
     const k = kidById(t.kidId);
-    if(t.off) return `<tr class="void"><td>${logDate(t.at)}</td><td>${k?esc(k.name):'(삭제됨)'}</td><td>${esc(t.reason)}<small>${esc(t.by || '이름 없음')} 님이 ${logDate(t.cat)}에 ${t.how === 'undo' ? '되돌림' : '취소'}</small></td><td class="num amt">${sign(t.amt)}</td><td class="num"><span class="tag">취소됨</span></td></tr>`;
+    if(t.off) return `<tr class="void"><td>${logDate(t.at)}</td><td>${k?esc(k.name):'(삭제됨)'}</td><td>${esc(t.reason)}<small>${esc(t.by || '이름 없음')}<span> 님이 ${logDate(t.cat)}에 ${t.how === 'undo' ? '되돌림' : '취소'}</span></small></td><td class="num amt">${sign(t.amt)}</td><td class="num"><span class="voided">취소됨</span></td></tr>`;
     return `<tr><td>${logDate(t.at)}</td><td>${k?esc(k.name):'(삭제됨)'}</td><td>${esc(t.reason)}</td><td class="num ${t.amt>0?'pos':'neg'}">${sign(t.amt)}</td><td class="num"><button class="xbtn" onclick="delTx(${jsArg(t.id)})">취소</button></td></tr>`;
   }).join('') + (rows.length > logMax ? `<tr><td colspan="5" style="text-align:center"><button class="btn btn-l" onclick="logMax += 500; renderLog()">이전 기록 더 보기 (${fmt(rows.length - logMax)}개 남음)</button></td></tr>` : '') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:40px">내역이 없어요</td></tr>';
 }
