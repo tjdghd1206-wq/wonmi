@@ -1,4 +1,4 @@
-/* 원미지역아동센터 – 센터 안내·커뮤니티 공통: 아래 탭 줄 (theme.css 다음에 불러와요) */
+/* 원미지역아동센터 – 센터 안내·센터소식 공통: 아래 탭 줄 (theme.css 다음에 불러와요) */
 .ctabs{background:#fff;border-bottom:1px solid #EFE3E0}
 .ctabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none} .ctabs .wrap::-webkit-scrollbar{display:none}
 .ctabs a{padding:15px 18px 13px;font-weight:700;font-size:15px;color:#7A6F74;border-bottom:3px solid transparent;white-space:nowrap;text-decoration:none}

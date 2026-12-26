@@ -232,7 +232,7 @@
 </div>
 
 <div id="app" class="hide">
-<div class="ubar"><div class="wrap"><span class="ulinks"><a href="index.html">원미지역아동센터 홈페이지</a><a href="board.html">커뮤니티</a></span><span class="ubar-r"><div data-profile></div></span></div></div>
+<div class="ubar"><div class="wrap"><span class="ulinks"><a href="index.html">원미지역아동센터 홈페이지</a><a href="board.html">센터소식</a></span><span class="ubar-r"><div data-profile></div></span></div></div>
   <header><div class="wrap hd">
     <div class="left"><a href="index.html"><img src="logo.png" alt="원미지역아동센터 홈으로"></a><h1>관리 페이지</h1></div>
     <nav class="tabs gtabs" aria-label="관리 페이지 메뉴">
@@ -247,9 +247,9 @@
     <a href="#kids">명단<span class="cnt" id="cKids" style="background:var(--purple2)" title="재원 중인 아동 수"></span></a>
     <a href="#talent">달란트</a>
     <a href="#market">달란트 시장</a>
-    <a href="#settle" class="adm">연말 정산</a>
     <a href="#log">지급·사용 내역</a>
-    <a href="#settings" class="adm">설정</a>
+    <a href="#settle" class="adm">연말 정산</a>
+    <a href="#settings" class="adm">달란트 설정</a>
     <span id="syncState" class="hide" role="status"></span>
   </div></nav>
   <div class="abody">
@@ -263,7 +263,7 @@
   </main>
   <!-- 휴지통 -->
   <main class="wrap hide" id="trashView">
-    <p class="em" style="margin-bottom:14px">커뮤니티에서 삭제한 글이에요. <b>30일</b> 안에 되살릴 수 있고, 30일이 지난 글은 관리자가 이 관리 페이지를 열 때 완전히 지워져요.<br>보호자가 사진을 지워 달라고 하면 <b>완전히 삭제</b>를 눌러 주세요.</p>
+    <p class="em" style="margin-bottom:14px">센터소식에서 삭제한 글이에요. <b>30일</b> 안에 되살릴 수 있고, 30일이 지난 글은 관리자가 이 관리 페이지를 열 때 완전히 지워져요.<br>보호자가 사진을 지워 달라고 하면 <b>완전히 삭제</b>를 눌러 주세요.</p>
     <div class="panel"><table>
       <thead><tr><th>제목</th><th>게시판</th><th>글쓴이</th><th>삭제한 날</th><th>남은 기간</th><th></th></tr></thead>
       <tbody id="tList"><tr><td colspan="6" class="empty">불러오는 중…</td></tr></tbody>
@@ -435,7 +435,7 @@ function showTalent(v){
 <script type="module">
 import { auth, db, watchMember, signIn, logOut, resendVerify, listMembers, setMember, removeMember, errMsg, TYPES, ADMIN_TYPES, STATUS_LABEL, GRADES, serverTimestamp,
          adminCall, deleteMemberFully, editMember, fmtPhone, normPhone, PHONE_RE, ID_RE, loginIdOf, ID_DOMAIN } from './fb.js?v=11';
-import { storageUsage, QUOTA, fmtSize, fmtDate as postDate, roleOf, backfillBlobOwners, BOARDS, TRASH_DAYS, listTrash, restorePost, purgePost, purgeOldTrash } from './board.js?v=20';
+import { storageUsage, QUOTA, fmtSize, fmtDate as postDate, roleOf, backfillBlobOwners, BOARDS, TRASH_DAYS, listTrash, restorePost, purgePost, purgeOldTrash } from './board.js?v=21';
 import { collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1056,7 +1056,7 @@ showView(location.hash.slice(1));   // 처음 열 때 주소 끝(#kids 등)에 �
 
 </script>
 <script type="module" src="ask.js?v=1"></script>
-<script type="module" src="chatdock.js?v=15"></script>
-<script type="module" src="profile.js?v=12"></script>
+<script type="module" src="chatdock.js?v=16"></script>
+<script type="module" src="profile.js?v=13"></script>
 </body>
 </html>

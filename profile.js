@@ -1,7 +1,7 @@
 // 다른 페이지 맨 위 분홍 띠의 "이름 님 ▾" 계정 메뉴 (메인 홈페이지의 프로필 메뉴와 같은 모양)
-// 쓰는 법: 넣을 자리에 <div data-profile></div>, 페이지 끝에 <script type="module" src="profile.js?v=1"></script>
+// 쓰는 법: 넣을 자리에 <div data-profile></div>, 페이지 끝에 <script type="module" src="profile.js?v=2"></script>
 import { watchMember, logOut, STATUS_LABEL, loginIdOf, naverIdOf } from './fb.js?v=11';
-import { roleOf } from './board.js?v=20';
+import { roleOf } from './board.js?v=21';
 
 const css = `
 .pf{position:relative;display:inline-block}
@@ -29,7 +29,7 @@ const item = (href, label) => `<a href="${href}"${here === href ? ' aria-current
 
 function draw(user, profile, admin){
   const slots = document.querySelectorAll('[data-profile]');
-  // 위 메뉴의 선생님 자료실 같은 선생님·관리자 전용 메뉴
+  // 자료실 같은 선생님·관리자 전용 메뉴
   const staffNow = !!user && roleOf(profile, admin).staff;
   document.querySelectorAll('[data-role="teacher"]').forEach(el => el.classList.toggle('hide', !staffNow));
   if(!user){
@@ -44,7 +44,7 @@ function draw(user, profile, admin){
       <button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="내 계정 메뉴">${esc((profile?.name || nm) + ' 님')}<span class="car" aria-hidden="true">▾</span></button>
       <div class="pf-menu">
         <div class="pf-h"><b>${esc(profile ? profile.name + '님' : nm)}</b><small>${esc([...new Set(role)].join(' · ') || '회원 정보 없음')}</small></div>
-        ${staff ? `<a href="admin.html#talent">관리 페이지</a><a href="https://accounts.google.com/AccountChooser?Email=wonmii8439%40gmail.com&amp;continue=https%3A%2F%2Fmail.google.com%2Fmail%2F" target="_blank" rel="noopener">메일함</a><div class="pf-sep"></div>` : ''}
+        ${staff ? `<a href="admin.html#talent">관리 페이지</a><a href="board.html#files">자료실</a><a href="https://accounts.google.com/AccountChooser?Email=wonmii8439%40gmail.com&amp;continue=https%3A%2F%2Fmail.google.com%2Fmail%2F" target="_blank" rel="noopener">메일함</a><div class="pf-sep"></div>` : ''}
         <a href="index.html">홈페이지</a>
         <a href="me.html">내 정보</a>
         <button class="out" type="button" data-out>로그아웃</button>

@@ -3,7 +3,7 @@
 import { db, watchMember, listMembers } from './fb.js?v=11';
 import { askBox } from './ask.js?v=1';
 import { holidays, holidaysOn, isSunday } from './holiday.js?v=1';
-import { roleOf, esc } from './board.js?v=20';
+import { roleOf, esc } from './board.js?v=21';
 import { collection, query, where, onSnapshot, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const COLORS = { pink:'#F2606A', orange:'#F08A24', green:'#2FA36B', blue:'#2F8FCB', purple:'#8A55C9' };

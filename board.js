@@ -1,4 +1,4 @@
-// 원미지역아동센터 – 게시판 공통 기능 (공지사항 · 소식지 · 월간 일정 · 앨범 · 선생님 자료실 · 후원금 보고)
+// 원미지역아동센터 – 게시판 공통 기능 (공지사항 · 소식지 · 월간 일정 · 앨범 · 자료실 · 후원금 보고)
 // 사진·파일은 Firebase 데이터베이스(Firestore)에 원래 파일 형태(바이트)로 잘게 나눠 저장해요. (카드 등록 없는 무료 요금제용)
 // 누가 무엇을 볼 수 있는지는 보안 규칙(firestore.rules)이 지켜요.
 
@@ -13,7 +13,7 @@ export const BOARDS = {
   newsletter:{ col: 'newsletters', name: '소식지', icon: '📰', who: '누구나 볼 수 있어요 · 센터 소식지를 사진이나 PDF로 올려요', public: true, mixed: true },
   schedule:{ col: 'schedules', name: '월간 일정',   icon: '📅', who: '누구나 볼 수 있어요 · 달마다 일정표를 올려요', public: true, mixed: true },
   gallery: { col: 'gallery', name: '앨범',  icon: '📷', who: '승인된 회원만 볼 수 있어요' },
-  files:   { col: 'files',   name: '선생님 자료실', icon: '📁', who: '선생님·관리자만 볼 수 있어요' },
+  files:   { col: 'files',   name: '자료실', icon: '📁', who: '선생님·관리자만 볼 수 있어요' },
   donation:{ col: 'donations', name: '후원금 보고', icon: '💝', who: '누구나 볼 수 있어요 · 후원금 수입과 사용 내역을 투명하게 알려 드려요', public: true }
 };
 // mixed 게시판: 사진은 글 안에 바로 보이고, 그 밖의 파일(PDF 등)은 첨부 파일로 받아요

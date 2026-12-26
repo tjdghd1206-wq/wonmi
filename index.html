@@ -678,6 +678,7 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
           <!-- 선생님 공간: 선생님·관리자·센터장에게만 -->
           <div class="hide" data-role="teacher">
             <a href="admin.html#talent">관리 페이지</a>
+            <a href="board.html#files">자료실</a>
             <!-- 센터 메일이 새 주소로 바뀌면 여기와 profile.js의 주소를 함께 바꿔요 -->
             <a href="https://accounts.google.com/AccountChooser?Email=wonmii8439%40gmail.com&amp;continue=https%3A%2F%2Fmail.google.com%2Fmail%2F" target="_blank" rel="noopener">메일함</a>
             <div class="ddsep"></div>
@@ -690,11 +691,10 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
   <div class="wrap nav">
     <a href="#" class="brand"><img src="logo.png" alt="원미지역아동센터"></a>
     <ul class="gnb">
-      <li><a href="center.html#about">센터소개</a><div class="sub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
-      <li><a href="center.html#program">프로그램</a><div class="sub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
-      <li><a href="center.html#guide">이용안내</a><div class="sub"><a href="center.html#guide">이용 절차</a></div></li>
-      <li><a href="center.html#support">후원·봉사</a><div class="sub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
-      <li><a href="#news">커뮤니티</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a><a href="board.html#files" data-role="teacher" class="hide tonly">선생님 자료실</a></div></li>
+      <li><a href="center.html#about">센터소개</a><div class="sub"><a href="center.html#about">인사말·운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
+      <li><a href="center.html#guide">이용안내</a><div class="sub"><a href="center.html#guide">이용 절차</a><a href="center.html#program">프로그램</a><a href="center.html#daily">센터의 하루</a><a href="center.html#faq">자주 묻는 질문</a></div></li>
+      <li><a href="#news">센터소식</a><div class="sub"><a href="board.html#notice">공지사항</a><a href="board.html#schedule">월간 일정</a><a href="board.html#newsletter">소식지</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a></div></li>
+      <li><a href="center.html#support">후원·봉사</a><div class="sub"><a href="center.html#support">후원·봉사 안내</a><a href="board.html#donation">후원금 보고</a></div></li>
     </ul>
     <div class="hdr-r">
                 </div>
@@ -711,11 +711,10 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
     <div data-auth="in" class="hide"><p><b class="uname"></b>님, 반가워요!</p><div class="row"><button onclick="location.href='me.html'">내 정보</button><button class="ghost" onclick="logout()">로그아웃</button></div></div>
   </div>
   <ul class="dmenu">
-    <li><button>센터소개</button><div class="dsub"><a href="center.html#about">인사말</a><a href="center.html#about">운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
-    <li><button>프로그램</button><div class="dsub"><a href="center.html#program">영역별 프로그램</a><a href="center.html#daily">센터의 하루</a><a href="board.html#schedule">월간 일정</a></div></li>
-    <li><button>이용안내</button><div class="dsub"><a href="center.html#guide">이용 절차</a></div></li>
-    <li><button>후원·봉사</button><div class="dsub"><a href="center.html#support">후원 안내</a><a href="board.html#donation">후원금 보고</a><a href="center.html#support">자원봉사</a></div></li>
-    <li><button>커뮤니티</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#newsletter">소식지</a><a href="board.html#schedule">월간 일정</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a><a href="board.html#files" data-role="teacher" class="hide tonly">선생님 자료실</a></div></li>
+    <li><button>센터소개</button><div class="dsub"><a href="center.html#about">인사말·운영 안내</a><a href="center.html#location">오시는 길</a></div></li>
+    <li><button>이용안내</button><div class="dsub"><a href="center.html#guide">이용 절차</a><a href="center.html#program">프로그램</a><a href="center.html#daily">센터의 하루</a><a href="center.html#faq">자주 묻는 질문</a></div></li>
+    <li><button>센터소식</button><div class="dsub"><a href="board.html#notice">공지사항</a><a href="board.html#schedule">월간 일정</a><a href="board.html#newsletter">소식지</a><a href="board.html#gallery">앨범</a><a href="board.html#video">유튜브</a></div></li>
+    <li><button>후원·봉사</button><div class="dsub"><a href="center.html#support">후원·봉사 안내</a><a href="board.html#donation">후원금 보고</a></div></li>
   </ul>
   <a href="admin.html#talent" data-role="teacher" class="hide" style="display:block;padding:16px 24px;font-weight:700;color:var(--ink)">관리 페이지</a>
 </aside>
@@ -794,7 +793,7 @@ if(/[?&]code=/.test(location.search)){ document.documentElement.classList.add("n
 <footer>
   <div class="wrap">
     <img class="flogo" src="logo.png" alt="">
-    <p><a class="pp" href="privacy.html">개인정보처리방침</a> · <a href="#">이용약관</a> · <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a> · <a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a><br>
+    <p><a class="pp" href="privacy.html">개인정보처리방침</a> · <a href="https://cafe.naver.com/f-e/cafes/31137686" target="_blank" rel="noopener">네이버 카페</a> · <a href="https://www.youtube.com/@%EC%9B%90%EB%AF%B8%EC%A7%80%EC%97%AD%EC%95%84%EB%8F%99%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">유튜브</a><br>
       (14565) 경기도 부천시 원미구 원미로124번길 33-19 · 전화 032-614-8439 · 센터장 장희자<br>
       이메일 <a href="mailto:wonmii8439@gmail.com">wonmii8439@gmail.com</a>, <a href="mailto:plum8439@hanmail.net">plum8439@hanmail.net</a><br>
       시설신고번호 경기부천-아동-20230530-001 · 개인정보보호책임자 장희자 · © 2026 원미지역아동센터</p>
@@ -920,7 +919,7 @@ function goTop(){ const y = scrollY; window.scrollTo({ top:0, behavior:'smooth' 
 import { auth, watchMember, refreshMember, signUp, signIn, logOut, resetPw, resendVerify, updateMyName, errMsg, STATUS_LABEL,
          naverReady, naverStart, naverFinish, naverJoin, isNaverUser, naverIdOf, finishEmailJoin,
          ID_RE, PHONE_RE, normPhone, fmtPhone, loginIdOf, ID_DOMAIN } from './fb.js?v=11';
-import { listPosts, downloadBlob, esc as bEsc, safeCover, fmtDate as bDate, isNew as bNew } from './board.js?v=20';
+import { listPosts, downloadBlob, esc as bEsc, safeCover, fmtDate as bDate, isNew as bNew } from './board.js?v=21';
 import { db } from './fb.js?v=11';
 import { doc as fsDoc, getDoc as fsGet } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -1298,9 +1297,9 @@ document.querySelector('.feed-tabs').addEventListener('click', e => {
 loadPublic();
 if(new URLSearchParams(location.search).has('login')){ history.replaceState(null, '', location.pathname); openM('fLogin') }
 </script>
-<script type="module" src="chatdock.js?v=15"></script>
+<script type="module" src="chatdock.js?v=16"></script>
 <script src="noimgsave.js?v=2"></script>
-<script type="module" src="search.js?v=5"></script>
-<script type="module" src="calendar.js?v=9"></script>
+<script type="module" src="search.js?v=6"></script>
+<script type="module" src="calendar.js?v=10"></script>
 </body>
 </html>
